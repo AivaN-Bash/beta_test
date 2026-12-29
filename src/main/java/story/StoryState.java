@@ -1,0 +1,109 @@
+package story;
+
+import java.util.*;
+import world.MapId;
+
+public final class StoryState {
+    public enum BossOutcome { UNRESOLVED, SPARED, KILLED }
+
+    public int act = 1;
+    public final Set<MapId> unlockedMaps = EnumSet.of(MapId.LOWLAND_PIER, MapId.GORGE_BRIDGE);
+    public final Map<String, BossOutcome> bossOutcomes = new LinkedHashMap<>();
+    public final Map<String, String> journalClues = new LinkedHashMap<>();
+    public final Set<String> spokenMemories = new HashSet<>(); // Butterfly-effect cross-story memories
+    public final Set<String> seenCutscenes = new HashSet<>();
+    public final Set<String> defeatedRoaming = new HashSet<>();
+    public boolean spokeToHanaInKeep = false;
+    public boolean spokeToSorenInKeep = false;
+    public boolean confessedBlankPage = false;
+    public EndingType ending = EndingType.NONE;
+
+    public StoryState() {
+        bossOutcomes.put("voss", BossOutcome.UNRESOLVED);
+        bossOutcomes.put("marta", BossOutcome.UNRESOLVED);
+        bossOutcomes.put("dain", BossOutcome.UNRESOLVED);
+        bossOutcomes.put("soren", BossOutcome.UNRESOLVED);
+    }
+
+    public void discoverClue(String id, String summary) {
+        journalClues.putIfAbsent(id, summary);
+    }
+
+    public int wardKeysHeld() {
+        int keys = 0;
+        if (isBossResolved("voss")) keys++;
+        if (isBossResolved("marta")) keys++;
+        if (isBossResolved("dain")) keys++;
+        return keys;
+    }
+
+    public int sparedWardens() {
+        int c = 0;
+        if (bossOutcomes.get("voss") == BossOutcome.SPARED) c++;
+        if (bossOutcomes.get("marta") == BossOutcome.SPARED) c++;
+        if (bossOutcomes.get("dain") == BossOutcome.SPARED) c++;
+        return c;
+    }
+
+    public String currentObjective() {
+        if (!isBossResolved("voss")) return "Check Hana's clinic, then cross the Frozen Gorge Bridge for Ward Key #1.";
+        if (!isBossResolved("marta")) return "Enter Veyr Granary Yard and obtain Ward Key #2 from Marta.";
+        if (!isBossResolved("dain")) return "Reach Veyr Old Barracks and claim Ward Key #3 from Captain Dain.";
+        if (!unlockedMaps.contains(MapId.SLUICE_BRIDGE)) return "Enter Veyr Keep, find Hana in the cold infirmary, and face Soren in the War Room.";
+        if (!isBossResolved("soren")) return "Step onto the Sluice Bridge before the royal vanguard arrives.";
+        return "The Frost-Weir stands silent.";
+    }
+
+    public boolean isBossResolved(String id) {
+        return bossOutcomes.getOrDefault(id, BossOutcome.UNRESOLVED) != BossOutcome.UNRESOLVED;
+    }
+
+    public void resolveBoss(String id, boolean spared) {
+        bossOutcomes.put(id, spared ? BossOutcome.SPARED : BossOutcome.KILLED);
+        switch (id) {
+            case "voss" -> {
+                act = Math.max(act, 2);
+                unlockedMaps.add(MapId.VEYR_GRANARY);
+                discoverClue("ward_key_1", "Iron Ward Key #1 (Voss) — Earned at the Gorge Bridge beside his family's dry coal crate.");
+            }
+            case "marta" -> {
+                unlockedMaps.add(MapId.VEYR_BARRACKS);
+                discoverClue("ward_key_2", "Iron Ward Key #2 (Marta) — Granary key surrendered while her feverish child rested in the hayloft.");
+            }
+            case "dain" -> {
+                act = Math.max(act, 3);
+                unlockedMaps.add(MapId.VEYR_KEEP);
+                discoverClue("ward_key_3", "Iron Ward Key #3 (Captain Dain) — Dain revealed the commander in Veyr is the Kalt captain's 17-year-old son, Soren.");
+            }
+            case "soren" -> {
+                act = 4;
+                unlockedMaps.add(MapId.SLUICE_BRIDGE);
+            }
+        }
+    }
+
+    public void unlockSluiceBridge() {
+        act = 4;
+        unlockedMaps.add(MapId.SLUICE_BRIDGE);
+    }
+
+    public int resolvedBossCount() {
+        int c = 0;
+        for (BossOutcome o : bossOutcomes.values()) {
+            if (o != BossOutcome.UNRESOLVED) c++;
+        }
+        return c;
+    }
+
+    public EndingType evaluateEnding(int killCount, int forceCount, int calm, int honestyScore) {
+        if (killCount >= 2 || forceCount >= 8 || bossOutcomes.get("soren") == BossOutcome.KILLED) {
+            ending = EndingType.RULE_FOUR;
+        } else if (killCount == 0 && sparedWardens() >= 2 && calm >= 64
+            && (confessedBlankPage || spokenMemories.contains("soren_blank_page") || honestyScore >= 6)) {
+            ending = EndingType.SPRING_MELT;
+        } else {
+            ending = EndingType.THE_DEBT;
+        }
+        return ending;
+    }
+}

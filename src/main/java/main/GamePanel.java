@@ -1,0 +1,967 @@
+package main;
+
+import audio.SoundManager;
+import combat.CombatEngine;
+import combat.Difficulty;
+import combat.EnemyUnit;
+import combat.Skill;
+import entity.Direction;
+import entity.NPC;
+import entity.Player;
+import entity.PlayerClass;
+import java.awt.*;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import javax.swing.JPanel;
+import render.HD2DRenderer;
+import render.ParticleSystem;
+import render.SpriteAtlas;
+import story.CutsceneData;
+import story.DialogueNode;
+import story.EndingType;
+import story.SaveManager;
+import story.StoryScript;
+import story.StoryState;
+import ui.*;
+import util.SpringValue;
+import world.*;
+
+/**
+ * Core 60fps RPG panel structured on tiduswr/2D-RPG-GAME_JAVA conventions:
+ *  - Seamless F11 Fullscreen, Save/Load Ledger pedestals, 2-step Z/Enter JRPG Menu
+ *  - Pokemon-style Tall Grass / Frost-Brush XP farming encounters
+ *  - Sharp tactical combat with non-blocking enemy talk-back audio cues
+ */
+public final class GamePanel extends JPanel implements Runnable {
+    public static final int SCREEN_W = 1280;
+    public static final int SCREEN_H = 720;
+    private static final int FPS = 60;
+
+    private Thread gameThread;
+    private final KeyHandler keyH = new KeyHandler();
+    private final CollisionChecker cChecker = new CollisionChecker(MapFactory.TILE);
+    private final TransitionManager transition = new TransitionManager();
+    private final SoundManager sound = new SoundManager();
+    private final Random rng = new Random();
+
+    private final SpriteAtlas atlas = new SpriteAtlas();
+    private final HD2DRenderer hd2d = new HD2DRenderer(atlas);
+    private final ParticleSystem particles = new ParticleSystem(SCREEN_W, SCREEN_H);
+
+    private final TitleUI titleUI = new TitleUI();
+    private final WorldMapUI worldMapUI = new WorldMapUI();
+    private final DialogueUI dialogueUI = new DialogueUI();
+    private final CutsceneUI cutsceneUI = new CutsceneUI();
+    private final BattleUI battleUI = new BattleUI();
+    private final StatusUI statusUI = new StatusUI();
+
+    private Map<MapId, GameMap> maps;
+    private volatile MapId currentMapId = MapId.LOWLAND_PIER;
+    private Player player = new Player();
+    private StoryState story = new StoryState();
+    private Difficulty difficulty = Difficulty.NORMAL;
+    private volatile GameState state = GameState.TITLE;
+
+    private volatile CombatEngine combat;
+    private Runnable afterCutsceneAction;
+    private Runnable fullscreenHandler;
+    private volatile boolean fullscreen = false;
+    private String activeNpcId;
+    private float timeSec = 0f;
+    private float stepSfxTimer = 0f;
+    private float arrivalTimer = 0f;
+    private String toastText = "";
+    private float toastTimer = 0f;
+    private String menuToast = "";
+
+    // Wild Tall-Grass / Frost-Brush XP encounter pacing
+    private int wildStepPixels = 0;
+    private float wildGraceTimer = 0f;
+
+    public GamePanel() {
+        setPreferredSize(new Dimension(SCREEN_W, SCREEN_H));
+        setBackground(Theme.INK_BG);
+        setDoubleBuffered(true);
+        setFocusable(true);
+        addKeyListener(keyH);
+        addFocusListener(new FocusAdapter() {
+            @Override
+            public void focusLost(FocusEvent e) {
+                keyH.clearAll();
+            }
+        });
+        addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                requestFocusInWindow();
+            }
+        });
+        initWorld();
+    }
+
+    public void setFullscreenHandler(Runnable handler) { this.fullscreenHandler = handler; }
+    public void setFullscreenState(boolean fs) { this.fullscreen = fs; }
+    private void toggleFullscreen() { if (fullscreenHandler != null) fullscreenHandler.run(); }
+
+    private void initWorld() {
+        maps = MapFactory.createAllMaps();
+        player = new Player();
+        story = new StoryState();
+        currentMapId = MapId.LOWLAND_PIER;
+        placePlayerAt(MapId.LOWLAND_PIER, maps.get(MapId.LOWLAND_PIER).spawnCol, maps.get(MapId.LOWLAND_PIER).spawnRow);
+        titleUI.titleCursor = 0;
+        titleUI.resetAnim();
+        state = GameState.TITLE;
+        sound.playMusic("pastoral");
+    }
+
+    private boolean loadSavedJourney() {
+        maps = MapFactory.createAllMaps();
+        story = new StoryState();
+        player = new Player();
+        SaveManager.SaveSnapshot snap = SaveManager.load(player, story);
+        if (snap == null) return false;
+        difficulty = snap.difficulty;
+        currentMapId = snap.mapId;
+        player.worldX = snap.worldX;
+        player.worldY = snap.worldY;
+        player.direction = Direction.DOWN;
+        syncDefeatedActorsOnMaps();
+        wildStepPixels = 0;
+        wildGraceTimer = 2.0f;
+        sound.playSfx("save_chime");
+        transition.start(currentMapId.title, () -> {
+            state = GameState.PLAY;
+            showToast("Journal Restored — " + currentMapId.title);
+            sound.playMusic(currentMapId.bgmTrack);
+        });
+        return true;
+    }
+
+    private void syncDefeatedActorsOnMaps() {
+        for (GameMap m : maps.values()) {
+            for (NPC n : m.npcs) {
+                if (n.combatEnemyId == null) continue;
+                if (story.defeatedRoaming.contains(n.combatEnemyId)) n.removed = true;
+                if (story.bossOutcomes.get(n.combatEnemyId) == StoryState.BossOutcome.KILLED) n.removed = true;
+            }
+        }
+    }
+
+    private void showToast(String text) {
+        this.toastText = text;
+        this.toastTimer = 2.6f;
+    }
+
+    public void startGameThread() {
+        if (gameThread != null) return;
+        gameThread = new Thread(this, "LedgerOfVeyr-Loop");
+        gameThread.start();
+    }
+
+    public void shutdown() {
+        gameThread = null;
+        sound.shutdown();
+    }
+
+    @Override
+    public void run() {
+        double drawInterval = 1_000_000_000.0 / FPS;
+        long lastTime = System.nanoTime();
+        double accumulator = 0;
+
+        while (gameThread != null) {
+            long now = System.nanoTime();
+            // Cap frame delta at 80ms & accumulator at 3 ticks so OS focus/drag hiccups NEVER stall or fast-forward!
+            double elapsed = Math.min(now - lastTime, 80_000_000.0);
+            lastTime = now;
+            accumulator = Math.min(accumulator + elapsed / drawInterval, 3.0);
+
+            while (accumulator >= 1.0) {
+                update(1f / FPS);
+                accumulator -= 1.0;
+            }
+            repaint();
+
+            try {
+                Thread.sleep(4);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+    }
+
+    private void update(float dt) {
+        timeSec += dt;
+        if (arrivalTimer > 0f) arrivalTimer = Math.max(0f, arrivalTimer - dt);
+        if (toastTimer > 0f) toastTimer = Math.max(0f, toastTimer - dt);
+        if (wildGraceTimer > 0f) wildGraceTimer = Math.max(0f, wildGraceTimer - dt);
+        particles.update(dt, SCREEN_W, SCREEN_H);
+
+        if (keyH.consumeFullscreen()) toggleFullscreen();
+        if (keyH.consumeMute()) sound.toggleMute();
+        if (keyH.consumeReducedMotion()) SpringValue.reducedMotion = !SpringValue.reducedMotion;
+
+        if (transition.isActive()) {
+            transition.update(dt);
+            keyH.clearEdgeTriggers();
+            return;
+        }
+
+        switch (state) {
+            case TITLE -> updateTitle(dt);
+            case CLASS_SELECT -> updateClassSelect();
+            case CUTSCENE -> updateCutscene(dt);
+            case PLAY -> updatePlay(dt);
+            case DIALOGUE -> updateDialogue(dt);
+            case WORLD_MAP -> updateWorldMap();
+            case BATTLE -> updateBattle(dt);
+            case STATUS -> updateStatus();
+            case ENDING -> updateEnding();
+        }
+    }
+
+    private void updateTitle(float dt) {
+        titleUI.update(dt);
+        boolean hasSave = SaveManager.hasSave();
+        int count = hasSave ? 4 : 3;
+        if (titleUI.titleCursor >= count) titleUI.titleCursor = 0;
+
+        if (keyH.consumeUp()) {
+            titleUI.titleCursor = (titleUI.titleCursor + count - 1) % count;
+            sound.playSfx("click");
+        } else if (keyH.consumeDown()) {
+            titleUI.titleCursor = (titleUI.titleCursor + 1) % count;
+            sound.playSfx("click");
+        }
+        if (keyH.consumeConfirm()) {
+            sound.playSfx("confirm");
+            int idx = hasSave ? titleUI.titleCursor : (titleUI.titleCursor + 1);
+            switch (idx) {
+                case 0 -> loadSavedJourney();
+                case 1 -> {
+                    titleUI.pickingDifficulty = false;
+                    state = GameState.CLASS_SELECT;
+                }
+                case 2 -> toggleFullscreen();
+                default -> {
+                    shutdown();
+                    System.exit(0);
+                }
+            }
+        }
+    }
+
+    private void updateClassSelect() {
+        if (!titleUI.pickingDifficulty) {
+            if (keyH.consumeUp()) {
+                titleUI.classCursor = (titleUI.classCursor + 2) % 3;
+                sound.playSfx("click");
+            } else if (keyH.consumeDown()) {
+                titleUI.classCursor = (titleUI.classCursor + 1) % 3;
+                sound.playSfx("click");
+            } else if (keyH.consumeConfirm()) {
+                titleUI.pickingDifficulty = true;
+                sound.playSfx("confirm");
+            } else if (keyH.consumeEsc()) {
+                state = GameState.TITLE;
+                sound.playSfx("click");
+            }
+        } else {
+            if (keyH.consumeUp()) {
+                titleUI.diffCursor = (titleUI.diffCursor + 2) % 3;
+                sound.playSfx("click");
+            } else if (keyH.consumeDown()) {
+                titleUI.diffCursor = (titleUI.diffCursor + 1) % 3;
+                sound.playSfx("click");
+            } else if (keyH.consumeEsc()) {
+                titleUI.pickingDifficulty = false;
+                sound.playSfx("click");
+            } else if (keyH.consumeConfirm()) {
+                sound.playSfx("confirm");
+                maps = MapFactory.createAllMaps();
+                story = new StoryState();
+                player = new Player();
+                player.applyClass(PlayerClass.values()[titleUI.classCursor]);
+                difficulty = Difficulty.values()[titleUI.diffCursor];
+                placePlayerAt(MapId.LOWLAND_PIER, maps.get(MapId.LOWLAND_PIER).spawnCol, maps.get(MapId.LOWLAND_PIER).spawnRow);
+                transition.start("Act I — The Tally Coin", () -> playCutscene(CutsceneData.act1TallyCoin(), () -> {
+                    state = GameState.PLAY;
+                    arrivalTimer = 3.8f;
+                    sound.playMusic(currentMapId.bgmTrack);
+                }));
+            }
+        }
+    }
+
+    private void playCutscene(CutsceneData data, Runnable onDone) {
+        story.seenCutscenes.add(data.id);
+        cutsceneUI.start(data);
+        afterCutsceneAction = onDone;
+        state = GameState.CUTSCENE;
+        sound.playMusic(data.bgmTrack);
+    }
+
+    private void updateCutscene(float dt) {
+        cutsceneUI.update(dt);
+        if (keyH.consumeEsc()) {
+            finishCutscene();
+        } else if (keyH.consumeConfirm()) {
+            sound.playSfx("click");
+            if (!cutsceneUI.advance()) finishCutscene();
+        }
+    }
+
+    private void finishCutscene() {
+        keyH.clearEdgeTriggers();
+        Runnable r = afterCutsceneAction;
+        afterCutsceneAction = null;
+        if (r != null) r.run();
+        else state = GameState.PLAY;
+    }
+
+    private void updatePlay(float dt) {
+        GameMap map = maps.get(currentMapId);
+
+        if (keyH.consumeMap()) {
+            worldMapUI.syncToCurrent(currentMapId);
+            state = GameState.WORLD_MAP;
+            sound.playSfx("click");
+            return;
+        }
+        if (keyH.consumeStatus() || keyH.consumeEsc()) {
+            statusUI.openDefault();
+            menuToast = "";
+            state = GameState.STATUS;
+            sound.playSfx("confirm");
+            return;
+        }
+
+        player.moving = false;
+        if (keyH.up || keyH.down || keyH.left || keyH.right) {
+            if (keyH.up) player.direction = Direction.UP;
+            else if (keyH.down) player.direction = Direction.DOWN;
+            else if (keyH.left) player.direction = Direction.LEFT;
+            else if (keyH.right) player.direction = Direction.RIGHT;
+
+            player.collisionOn = false;
+            cChecker.checkTile(player, map);
+            cChecker.checkNpc(player, map);
+
+            if (!player.collisionOn) {
+                switch (player.direction) {
+                    case UP -> player.worldY -= player.speed;
+                    case DOWN -> player.worldY += player.speed;
+                    case LEFT -> player.worldX -= player.speed;
+                    case RIGHT -> player.worldX += player.speed;
+                    default -> {}
+                }
+                player.moving = true;
+                stepSfxTimer -= dt;
+                if (stepSfxTimer <= 0f) {
+                    sound.playSfx("step");
+                    stepSfxTimer = 0.34f;
+                }
+
+                // Pokemon-style Wild Tall Grass / Frost-Brush XP Encounter Check!
+                int pCol = player.tileCol(MapFactory.TILE);
+                int pRow = player.tileRow(MapFactory.TILE);
+                if (wildGraceTimer <= 0f && map.isWildBrush(pCol, pRow)) {
+                    wildStepPixels += player.speed;
+                    if (wildStepPixels >= 120) {
+                        wildStepPixels = 0;
+                        if (rng.nextInt(100) < 38) {
+                            String wildId = StoryScript.pickWildEnemyId(currentMapId);
+                            startBattle(wildId, true);
+                            return;
+                        }
+                    }
+                } else {
+                    wildStepPixels = Math.max(0, wildStepPixels - 1);
+                }
+            }
+        }
+
+        player.spriteCounter++;
+        if (player.spriteCounter > (player.moving ? 7 : 14)) {
+            player.spriteNum = (player.spriteNum + 1) % 6;
+            player.spriteCounter = 0;
+        }
+
+        if (keyH.consumeConfirm()) {
+            NPC nearNpc = cChecker.findFacingOrNearbyNpc(player, map);
+            if (nearNpc != null) {
+                startDialogue(nearNpc);
+                return;
+            }
+            int col = player.tileCol(MapFactory.TILE);
+            int row = player.tileRow(MapFactory.TILE);
+            GameMap.SavePoint nearSave = map.findNearbySavePoint(col, row);
+            if (nearSave != null) {
+                player.stats.fullRestore();
+                boolean ok = SaveManager.save(currentMapId, player, story, difficulty);
+                sound.playSfx(ok ? "save_chime" : "denied");
+                showToast(ok ? "Journey Saved & Wounds Rested" : "Could not write journal file.");
+                return;
+            }
+            GameMap.WorldClue nearClue = map.findNearbyClue(col, row);
+            if (nearClue != null) {
+                story.discoverClue(nearClue.id, nearClue.journalSummary);
+                activeNpcId = null;
+                dialogueUI.start(List.of(new DialogueNode(nearClue.title, nearClue.inspectText, null)));
+                state = GameState.DIALOGUE;
+                sound.playSfx("confirm");
+                return;
+            }
+            Waypoint wp = map.findNearbyWaypoint(col, row);
+            if (wp != null) handleWaypoint(wp);
+        }
+    }
+
+    private void handleWaypoint(Waypoint wp) {
+        if (wp.targetMap == null) {
+            worldMapUI.syncToCurrent(currentMapId);
+            state = GameState.WORLD_MAP;
+            sound.playSfx("confirm");
+            return;
+        }
+        if (wp.requiresUnlock && !story.unlockedMaps.contains(wp.targetMap)) {
+            sound.playSfx("denied");
+            dialogueUI.start(List.of(new DialogueNode("Frost-Weir Seal",
+                "Frozen mist and iron ward bars seal the pass toward " + wp.label + ". Settle what holds this checkpoint first.", null)));
+            activeNpcId = null;
+            state = GameState.DIALOGUE;
+            return;
+        }
+        travelToMap(wp.targetMap, wp.targetCol, wp.targetRow);
+    }
+
+    private void travelToMap(MapId target, int col, int row) {
+        sound.playSfx("confirm");
+        wildStepPixels = 0;
+        wildGraceTimer = 1.6f;
+        transition.start(target.title, () -> {
+            placePlayerAt(target, col, row);
+            if (target == MapId.GORGE_BRIDGE && !story.seenCutscenes.contains("cutscene_02")) {
+                playCutscene(CutsceneData.act1GorgeBridge(), () -> {
+                    state = GameState.PLAY;
+                    arrivalTimer = 3.8f;
+                    sound.playMusic(target.bgmTrack);
+                });
+            } else if (target == MapId.VEYR_KEEP && !story.seenCutscenes.contains("cutscene_03")) {
+                playCutscene(CutsceneData.act3MissingPage(), () -> {
+                    state = GameState.PLAY;
+                    arrivalTimer = 3.8f;
+                    sound.playMusic(target.bgmTrack);
+                });
+            } else if (target == MapId.SLUICE_BRIDGE && !story.seenCutscenes.contains("cutscene_04")) {
+                playCutscene(CutsceneData.act4SluiceBridge(), () -> {
+                    state = GameState.PLAY;
+                    arrivalTimer = 3.8f;
+                    sound.playMusic(target.bgmTrack);
+                });
+            } else {
+                state = GameState.PLAY;
+                arrivalTimer = 3.8f;
+                sound.playMusic(target.bgmTrack);
+            }
+        });
+    }
+
+    private void placePlayerAt(MapId target, int col, int row) {
+        currentMapId = target;
+        player.worldX = col * MapFactory.TILE;
+        player.worldY = row * MapFactory.TILE;
+        player.direction = Direction.DOWN;
+    }
+
+    private void startDialogue(NPC npc) {
+        activeNpcId = npc.id;
+        List<DialogueNode> lines = StoryScript.buildNpcDialogue(npc.id, player, story);
+        dialogueUI.start(lines);
+        state = GameState.DIALOGUE;
+        DialogueNode first = dialogueUI.current();
+        if (first != null && first.voiceKey != null) sound.playVoice(first.voiceKey);
+    }
+
+    private void updateDialogue(float dt) {
+        dialogueUI.update(dt);
+        keyH.consumeMap();
+        keyH.consumeStatus();
+        keyH.consumeEsc();
+        DialogueNode cur = dialogueUI.current();
+        if (cur == null) {
+            sound.stopVoice();
+            keyH.clearEdgeTriggers();
+            state = GameState.PLAY;
+            return;
+        }
+
+        if (cur.choices != null && dialogueUI.isFullyRevealed()) {
+            if (keyH.consumeUp() || keyH.consumeDown()) {
+                dialogueUI.choiceCursor = (dialogueUI.choiceCursor + 1) % cur.choices.length;
+                sound.playSfx("click");
+            }
+        }
+
+        if (keyH.consumeConfirm()) {
+            if (!dialogueUI.isFullyRevealed()) {
+                dialogueUI.finishReveal();
+                return;
+            }
+            if (cur.choices != null && "soren_final".equals(activeNpcId)) {
+                if (dialogueUI.choiceCursor == 0) {
+                    story.confessedBlankPage = true;
+                    player.honestyScore += 3;
+                    player.adjustCalm(+8);
+                }
+            }
+            if (cur.healsPlayer) player.stats.fullRestore();
+            if (cur.grantsSalve) player.salves++;
+            if (cur.triggersPromotion) {
+                int targetTier = story.resolvedBossCount() >= 3 ? 3 : 2;
+                player.promoteIfEligible(targetTier);
+                sound.playSfx("chime");
+            }
+            if (cur.unlocksClearing) story.unlockSluiceBridge();
+
+            String launchEnemy = cur.combatEnemyId;
+            boolean launchEnding = cur.triggersEnding;
+
+            if (dialogueUI.advance()) {
+                DialogueNode next = dialogueUI.current();
+                if (next != null && next.voiceKey != null) sound.playVoice(next.voiceKey);
+                else {
+                    sound.stopVoice();
+                    sound.playSfx("click");
+                }
+            } else if (launchEnemy != null) {
+                sound.stopVoice();
+                startBattle(launchEnemy, false);
+            } else if (launchEnding) {
+                sound.stopVoice();
+                triggerEnding();
+            } else {
+                sound.stopVoice();
+                keyH.clearEdgeTriggers();
+                state = GameState.PLAY;
+            }
+        }
+    }
+
+    private void updateWorldMap() {
+        if (keyH.consumeUp()) {
+            worldMapUI.cursor = (worldMapUI.cursor + WorldMapData.ORDERED_NODES.size() - 1) % WorldMapData.ORDERED_NODES.size();
+            sound.playSfx("click");
+        } else if (keyH.consumeDown()) {
+            worldMapUI.cursor = (worldMapUI.cursor + 1) % WorldMapData.ORDERED_NODES.size();
+            sound.playSfx("click");
+        } else if (keyH.consumeEsc() || keyH.consumeMap()) {
+            state = GameState.PLAY;
+            sound.playSfx("click");
+        } else if (keyH.consumeConfirm()) {
+            MapId dest = worldMapUI.selectedMap();
+            if (!story.unlockedMaps.contains(dest)) {
+                sound.playSfx("denied");
+                return;
+            }
+            if (dest == currentMapId) {
+                state = GameState.PLAY;
+                sound.playSfx("click");
+                return;
+            }
+            GameMap m = maps.get(dest);
+            travelToMap(dest, m.spawnCol, m.spawnRow);
+        }
+    }
+
+    private void startBattle(String enemyId, boolean wildBrush) {
+        EnemyUnit enemy = StoryScript.createEnemy(enemyId);
+        combat = new CombatEngine(player, enemy, difficulty, !enemy.humanBoss, wildBrush);
+        atlas.vfx.clearActive();
+        battleUI.resetForBattle();
+        String track = ("soren".equals(enemyId) || "marta".equals(enemyId) || "dain".equals(enemyId))
+            ? "waltz" : "battle";
+        transition.start(enemy.name + " — " + enemy.title, () -> {
+            state = GameState.BATTLE;
+            sound.playMusic(track);
+            sound.playSfx("whoosh");
+        });
+    }
+
+    private void updateBattle(float dt) {
+        battleUI.update(dt);
+        combat.update(dt);
+        atlas.vfx.update(dt);
+
+        for (CombatEngine.VfxTrigger vt : combat.consumePendingVfx()) {
+            int cx = vt.onSelf ? 780 : 326;
+            int cy = vt.headEmote ? 330 : (vt.groundAnchored ? 448 : (vt.onSelf ? 398 : 394));
+            atlas.vfx.spawn(vt.clipId, cx, cy, vt.scale, vt.flipX);
+        }
+
+        String sfx = combat.consumeSfx();
+        if (sfx != null) sound.playSfx(sfx);
+        String talkAudio = combat.consumeTalkAudio();
+        if (talkAudio != null) sound.playSfx(talkAudio);
+
+        if (combat.phase == CombatEngine.Phase.VICTORY_KILL || combat.phase == CombatEngine.Phase.VICTORY_MERCY) {
+            if (keyH.consumeConfirm()) concludeBattleVictory(combat.phase == CombatEngine.Phase.VICTORY_MERCY);
+            return;
+        }
+        if (combat.phase == CombatEngine.Phase.FLED) {
+            if (keyH.consumeConfirm()) {
+                wildGraceTimer = 2.6f;
+                wildStepPixels = 0;
+                transition.start(currentMapId.title, () -> {
+                    state = GameState.PLAY;
+                    sound.playMusic(currentMapId.bgmTrack);
+                });
+            }
+            return;
+        }
+        if (combat.phase == CombatEngine.Phase.DEFEAT) {
+            if (keyH.consumeConfirm()) {
+                player.stats.fullRestore();
+                GameMap pier = maps.get(MapId.LOWLAND_PIER);
+                travelToMap(MapId.LOWLAND_PIER, pier.spawnCol, pier.spawnRow);
+            }
+            return;
+        }
+
+        if (combat.phase == CombatEngine.Phase.SPEAK_CHOICE) {
+            if (keyH.consumeUp()) {
+                battleUI.speakCursor = (battleUI.speakCursor + 2) % 3;
+                sound.playSfx("click");
+            } else if (keyH.consumeDown()) {
+                battleUI.speakCursor = (battleUI.speakCursor + 1) % 3;
+                sound.playSfx("click");
+            } else if (keyH.consumeEsc()) {
+                combat.cancelTalkChoices();
+                battleUI.speakCursor = 0;
+            } else if (keyH.consumeConfirm()) {
+                combat.doSpeakChoice(battleUI.speakCursor);
+                battleUI.speakCursor = 0;
+                battleUI.subMenu = BattleUI.SubMenu.ROOT;
+            }
+            return;
+        }
+
+        if (combat.phase != CombatEngine.Phase.PLAYER_MENU) {
+            // Drain stray non-battle / premature keys during combat animations so nothing leaks into overworld!
+            keyH.clearEdgeTriggers();
+            return;
+        }
+
+        switch (battleUI.subMenu) {
+            case ROOT -> {
+                if (keyH.consumeUp()) {
+                    battleUI.rootCursor = (battleUI.rootCursor + 3) % 4;
+                    sound.playSfx("click");
+                } else if (keyH.consumeDown()) {
+                    battleUI.rootCursor = (battleUI.rootCursor + 1) % 4;
+                    sound.playSfx("click");
+                } else if (keyH.consumeConfirm()) {
+                    switch (battleUI.rootCursor) {
+                        case 0 -> combat.doBladeStrike();
+                        case 1 -> {
+                            if (combat.enemy.canLayArms()) combat.doLayArms();
+                            else {
+                                battleUI.speakCursor = 0;
+                                combat.openTalkChoices();
+                            }
+                        }
+                        case 2 -> {
+                            battleUI.subMenu = BattleUI.SubMenu.SKILLS;
+                            battleUI.subCursor = 0;
+                            sound.playSfx("confirm");
+                        }
+                        case 3 -> {
+                            battleUI.subMenu = BattleUI.SubMenu.GUARD_HEAL;
+                            battleUI.subCursor = 0;
+                            sound.playSfx("confirm");
+                        }
+                    }
+                }
+            }
+            case GUARD_HEAL -> {
+                int optCount = combat.canFlee ? 3 : 2;
+                if (keyH.consumeUp()) {
+                    battleUI.subCursor = (battleUI.subCursor + optCount - 1) % optCount;
+                    sound.playSfx("click");
+                } else if (keyH.consumeDown()) {
+                    battleUI.subCursor = (battleUI.subCursor + 1) % optCount;
+                    sound.playSfx("click");
+                } else if (keyH.consumeEsc()) {
+                    battleUI.subMenu = BattleUI.SubMenu.ROOT;
+                    sound.playSfx("cancel");
+                } else if (keyH.consumeConfirm()) {
+                    if (battleUI.subCursor == 0) {
+                        combat.doEndure();
+                        battleUI.subMenu = BattleUI.SubMenu.ROOT;
+                    } else if (battleUI.subCursor == 1) {
+                        if (combat.useSalve()) battleUI.subMenu = BattleUI.SubMenu.ROOT;
+                    } else if (battleUI.subCursor == 2 && combat.canFlee) {
+                        combat.doFlee();
+                        battleUI.subMenu = BattleUI.SubMenu.ROOT;
+                    }
+                }
+            }
+            case SKILLS -> {
+                List<Skill> skills = combat.getPlayerSkills();
+                int count = skills.size();
+                if (keyH.consumeUp()) {
+                    battleUI.subCursor = (battleUI.subCursor + count - 1) % count;
+                    sound.playSfx("click");
+                } else if (keyH.consumeDown()) {
+                    battleUI.subCursor = (battleUI.subCursor + 1) % count;
+                    sound.playSfx("click");
+                } else if (keyH.consumeEsc()) {
+                    battleUI.subMenu = BattleUI.SubMenu.ROOT;
+                    sound.playSfx("cancel");
+                } else if (keyH.consumeConfirm() && count > 0) {
+                    if (combat.executeSkill(skills.get(battleUI.subCursor))) {
+                        battleUI.subMenu = BattleUI.SubMenu.ROOT;
+                    }
+                }
+            }
+        }
+    }
+
+    private void concludeBattleVictory(boolean mercy) {
+        sound.stopVoice();
+        story.spokenMemories.addAll(combat.triggeredButterflyTags);
+        EnemyUnit e = combat.enemy;
+        boolean leveled = player.stats.addXp(e.xpReward);
+
+        // Snappy return from Tall Grass / Frost-Brush XP farming encounters!
+        if (combat.wildEncounter) {
+            wildGraceTimer = 2.6f;
+            wildStepPixels = 0;
+            boolean foundTonic = rng.nextInt(100) < 42;
+            if (foundTonic) player.salves++;
+            String reward = (mercy ? "Calmed " : "Cleared ") + e.name + "  (+" + e.xpReward + " EXP"
+                + (leveled ? " · LEVEL UP Lv." + player.stats.level + "!" : "")
+                + (foundTonic ? " · +1 Tonic" : "") + ")";
+            transition.start(currentMapId.title, () -> {
+                state = GameState.PLAY;
+                showToast(reward);
+                sound.playMusic(currentMapId.bgmTrack);
+            });
+            return;
+        }
+
+        if (e.humanBoss) {
+            story.resolveBoss(e.id, mercy);
+            if (!mercy) removeNpcByEnemyId(e.id);
+        } else {
+            story.defeatedRoaming.add(e.id);
+            removeNpcByEnemyId(e.id);
+        }
+
+        final List<DialogueNode> postLines = StoryScript.buildPostBattleDialogue(
+            e.id, mercy, e.xpReward, leveled, player, story);
+        transition.start(currentMapId.title, () -> {
+            sound.playMusic("soren".equals(e.id) ? "kalt" : currentMapId.bgmTrack);
+            dialogueUI.start(postLines);
+            activeNpcId = null;
+            state = GameState.DIALOGUE;
+            DialogueNode first = dialogueUI.current();
+            if (first != null && first.voiceKey != null) sound.playVoice(first.voiceKey);
+        });
+    }
+
+    private void removeNpcByEnemyId(String enemyId) {
+        GameMap map = maps.get(currentMapId);
+        for (NPC n : map.npcs) {
+            if (enemyId.equals(n.combatEnemyId)) n.removed = true;
+        }
+    }
+
+    private void triggerEnding() {
+        story.evaluateEnding(player.killCount, player.forceCount, player.calm, player.honestyScore);
+        transition.start("Epilogue", () -> {
+            state = GameState.ENDING;
+            sound.playMusic(story.ending == EndingType.RULE_FOUR ? "kalt" : "pastoral");
+        });
+    }
+
+    /**
+     * Intuitive 2-Step JRPG Menu:
+     *  - Left Column (!inSubPanel): [W/S] move tab, [Z / ENTER / SPACE] ENTER selected section, [X / ESC] close Menu.
+     *  - Inside Section (inSubPanel): [W/S] move inside section, [Z / ENTER] activate/toggle, [X / ESC] back to Left Menu.
+     */
+    private void updateStatus() {
+        if (!statusUI.inSubPanel) {
+            if (keyH.consumeUp()) {
+                statusUI.menuTab = (statusUI.menuTab + StatusUI.TAB_COUNT - 1) % StatusUI.TAB_COUNT;
+                menuToast = "";
+                sound.playSfx("click");
+                return;
+            }
+            if (keyH.consumeDown()) {
+                statusUI.menuTab = (statusUI.menuTab + 1) % StatusUI.TAB_COUNT;
+                menuToast = "";
+                sound.playSfx("click");
+                return;
+            }
+            if (keyH.consumeConfirm()) {
+                statusUI.inSubPanel = true;
+                statusUI.subCursor = 0;
+                menuToast = "";
+                sound.playSfx("confirm");
+                return;
+            }
+            if (keyH.consumeEsc() || keyH.consumeStatus()) {
+                state = GameState.PLAY;
+                sound.playSfx("cancel");
+            }
+            return;
+        }
+
+        // Inside Selected Menu Section!
+        if (keyH.consumeEsc() || keyH.consumeStatus()) {
+            statusUI.inSubPanel = false;
+            menuToast = "";
+            sound.playSfx("cancel");
+            return;
+        }
+
+        int items = statusUI.subItemCount(player, story);
+        if (items > 1) {
+            if (keyH.consumeUp()) {
+                statusUI.subCursor = (statusUI.subCursor + items - 1) % items;
+                sound.playSfx("click");
+                return;
+            }
+            if (keyH.consumeDown()) {
+                statusUI.subCursor = (statusUI.subCursor + 1) % items;
+                sound.playSfx("click");
+                return;
+            }
+        }
+
+        if (keyH.consumeConfirm()) {
+            switch (statusUI.menuTab) {
+                case 0 -> { // Fast travel directly from World Map list!
+                    MapId dest = WorldMapData.ORDERED_NODES.get(statusUI.subCursor);
+                    if (!story.unlockedMaps.contains(dest)) {
+                        sound.playSfx("denied");
+                    } else if (dest == currentMapId) {
+                        statusUI.inSubPanel = false;
+                        state = GameState.PLAY;
+                        sound.playSfx("click");
+                    } else {
+                        GameMap m = maps.get(dest);
+                        statusUI.inSubPanel = false;
+                        travelToMap(dest, m.spawnCol, m.spawnRow);
+                    }
+                }
+                case 4 -> { // Promotion
+                    int eligibleTier = story.resolvedBossCount() >= 3 ? 3 : (story.resolvedBossCount() >= 1 ? 2 : 1);
+                    if (eligibleTier > player.classTier) {
+                        player.promoteIfEligible(eligibleTier);
+                        sound.playSfx("chime");
+                    } else {
+                        sound.playSfx("denied");
+                    }
+                }
+                case 5 -> { // Save / Load Journal
+                    if (statusUI.subCursor == 0) {
+                        boolean ok = SaveManager.save(currentMapId, player, story, difficulty);
+                        menuToast = ok ? "Journey Saved cleanly!" : "Save failed.";
+                        sound.playSfx(ok ? "save_chime" : "denied");
+                    } else {
+                        if (SaveManager.hasSave()) {
+                            statusUI.inSubPanel = false;
+                            loadSavedJourney();
+                        } else {
+                            menuToast = "No saved journal found yet.";
+                            sound.playSfx("denied");
+                        }
+                    }
+                }
+                case 6 -> { // Settings toggles
+                    if (statusUI.subCursor == 0) toggleFullscreen();
+                    else if (statusUI.subCursor == 1) sound.toggleMute();
+                    else SpringValue.reducedMotion = !SpringValue.reducedMotion;
+                    sound.playSfx("confirm");
+                }
+                default -> {
+                    // Read-only sections (Journal, Status, Skills): pressing Z again steps neatly back out
+                    statusUI.inSubPanel = false;
+                    sound.playSfx("click");
+                }
+            }
+        }
+    }
+
+    private void updateEnding() {
+        if (keyH.consumeConfirm()) {
+            transition.start("The Ledger of Veyr", this::initWorld);
+        }
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setColor(Theme.INK_BG);
+        g2.fillRect(0, 0, getWidth(), getHeight());
+
+        double scale = Math.min(getWidth() / (double) SCREEN_W, getHeight() / (double) SCREEN_H);
+        int ox = (int) Math.round((getWidth() - SCREEN_W * scale) / 2.0);
+        int oy = (int) Math.round((getHeight() - SCREEN_H * scale) / 2.0);
+        g2.translate(ox, oy);
+        g2.scale(scale, scale);
+        g2.setClip(0, 0, SCREEN_W, SCREEN_H);
+
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+
+        GameState snapState = state;
+        CombatEngine snapCombat = combat;
+        MapId snapMap = currentMapId;
+
+        switch (snapState) {
+            case TITLE -> titleUI.drawTitle(g2, SCREEN_W, SCREEN_H, hd2d, maps.get(MapId.LOWLAND_PIER), particles, timeSec, sound.isMuted(), fullscreen);
+            case CLASS_SELECT -> titleUI.drawClassSelect(g2, SCREEN_W, SCREEN_H, atlas, timeSec);
+            case CUTSCENE -> cutsceneUI.draw(g2, SCREEN_W, SCREEN_H, atlas);
+            case PLAY, DIALOGUE, STATUS -> {
+                GameMap map = maps.get(snapMap);
+                hd2d.renderWorld(g2, map, player, particles, SCREEN_W, SCREEN_H, timeSec, true, player.coldness());
+                int pCol = player.tileCol(MapFactory.TILE);
+                int pRow = player.tileRow(MapFactory.TILE);
+                if (snapState == GameState.PLAY) {
+                    Waypoint nearWp = map.findNearbyWaypoint(pCol, pRow);
+                    GameMap.SavePoint nearSave = map.findNearbySavePoint(pCol, pRow);
+                    NPC nearNpc = cChecker.findFacingOrNearbyNpc(player, map);
+                    GameMap.WorldClue nearClue = map.findNearbyClue(pCol, pRow);
+                    statusUI.drawOverworldHud(g2, SCREEN_W, SCREEN_H, map, player, difficulty, story,
+                        nearWp, nearSave, nearNpc, nearClue, map.isWildBrush(pCol, pRow),
+                        toastText, toastTimer, atlas, timeSec, arrivalTimer, sound.isMuted());
+                } else {
+                    statusUI.drawOverworldHud(g2, SCREEN_W, SCREEN_H, map, player, difficulty, story,
+                        null, null, null, null, false, "", 0f, atlas, timeSec, -1f, sound.isMuted());
+                }
+                if (snapState == GameState.DIALOGUE) dialogueUI.draw(g2, SCREEN_W, SCREEN_H, player.isForceRoute(), atlas, timeSec);
+                if (snapState == GameState.STATUS) {
+                    statusUI.drawStatusOverlay(g2, SCREEN_W, SCREEN_H, player, story, difficulty, snapMap, atlas, timeSec, fullscreen, sound.isMuted(), menuToast);
+                }
+            }
+            case WORLD_MAP -> worldMapUI.draw(g2, SCREEN_W, SCREEN_H, atlas.worldMapImg, snapMap, story, timeSec);
+            case BATTLE -> {
+                if (snapCombat != null) battleUI.draw(g2, SCREEN_W, SCREEN_H, snapCombat, snapMap, hd2d, atlas, particles, timeSec);
+            }
+            case ENDING -> statusUI.drawEnding(g2, SCREEN_W, SCREEN_H, story.ending, player, atlas);
+        }
+
+        transition.draw(g2, SCREEN_W, SCREEN_H);
+    }
+}

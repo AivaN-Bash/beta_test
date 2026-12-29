@@ -1,0 +1,143 @@
+package ui;
+
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.util.List;
+import render.SpriteAtlas;
+import story.DialogueNode;
+import util.SpringValue;
+
+/**
+ * Octopath Traveler Smoky Translucent Dialogue Banner with:
+ *  - Animated Pixel Crawler speaker portrait framed in an antique vellum medallion
+ *  - Tapered nameplate ribbon, diamond-capped ivory rules, gloved choice cursor
+ */
+public final class DialogueUI {
+    public List<DialogueNode> queue;
+    public int index = 0;
+    public int choiceCursor = 0;
+    private float revealChars = 0f;
+    private final SpringValue ySpring = new SpringValue(24f);
+
+    public void start(List<DialogueNode> nodes) {
+        this.queue = nodes;
+        this.index = 0;
+        this.choiceCursor = 0;
+        this.revealChars = 0f;
+        this.ySpring.snap(24f);
+        this.ySpring.setTarget(0f);
+    }
+
+    public DialogueNode current() {
+        if (queue == null || index >= queue.size()) return null;
+        return queue.get(index);
+    }
+
+    public boolean isFullyRevealed() {
+        DialogueNode n = current();
+        return n == null || revealChars >= n.text.length();
+    }
+
+    public void finishReveal() {
+        DialogueNode n = current();
+        if (n != null) revealChars = n.text.length();
+    }
+
+    public boolean advance() {
+        index++;
+        revealChars = 0f;
+        choiceCursor = 0;
+        return queue != null && index < queue.size();
+    }
+
+    public void update(float dt) {
+        ySpring.update(dt);
+        DialogueNode n = current();
+        if (n != null && revealChars < n.text.length()) {
+            revealChars = Math.min(n.text.length(), revealChars + dt * 58f);
+        }
+    }
+
+    public void draw(Graphics2D g2, int w, int h, boolean forceRoute, SpriteAtlas atlas, float timeSec) {
+        DialogueNode n = current();
+        if (n == null) return;
+
+        int oy = Math.round(ySpring.get());
+        int px = 112, pw = w - 224, ph = (n.choices != null) ? 228 : 162;
+        int py = h - ph - 40 + oy;
+
+        g2.setColor(new Color(14, 12, 11, 228));
+        g2.fillRect(px, py, pw, ph);
+        Theme.drawOctoDivider(g2, px - 12, py, pw + 24, Theme.HAIRLINE_BRIGHT);
+        Theme.drawOctoDivider(g2, px - 12, py + ph, pw + 24, Theme.HAIRLINE);
+
+        // Speaker Portrait Medallion on left side (real animated Pixel Crawler sprite!)
+        BufferedImage portrait = resolvePortrait(n.speaker, atlas, timeSec);
+        int textLeft = px + 34;
+        if (portrait != null) {
+            int bx = px + 22, by = py + 24, bs = 104;
+            g2.setColor(new Color(24, 21, 18, 235));
+            g2.fillRect(bx, by, bs, bs);
+            g2.setColor(Theme.GOLD_DIM);
+            g2.drawRect(bx, by, bs, bs);
+            g2.setColor(new Color(245, 239, 226, 40));
+            g2.drawRect(bx + 3, by + 3, bs - 6, bs - 6);
+            int dw = portrait.getWidth() <= 32 ? 78 : 108;
+            g2.drawImage(portrait, bx + (bs - dw) / 2, by + (bs - dw) / 2 + 4, dw, dw, null);
+            textLeft = bx + bs + 26;
+        }
+
+        // Tapered Speaker Nameplate Ribbon
+        g2.setFont(Theme.SUBHEADER);
+        int sw = g2.getFontMetrics().stringWidth(n.speaker) + 52;
+        Polygon tab = new Polygon(
+            new int[]{px + 18, px + 18 + sw - 16, px + 18 + sw, px + 18 + sw - 16, px + 18},
+            new int[]{py - 20, py - 20, py - 4, py + 12, py + 12},
+            5
+        );
+        g2.setColor(new Color(22, 19, 17, 244));
+        g2.fillPolygon(tab);
+        g2.setColor(Theme.GOLD_DIM);
+        g2.drawPolygon(tab);
+        g2.setColor(Theme.GOLD);
+        g2.drawString(n.speaker, px + 36, py + 2);
+
+        // Prose text
+        String visible = n.text.substring(0, Math.min(n.text.length(), (int) revealChars));
+        g2.setFont(Theme.BODY);
+        g2.setColor(Theme.IVORY);
+        int textWidth = (px + pw - 34) - textLeft;
+        Theme.drawWrappedText(g2, visible, textLeft, py + 48, textWidth, 27);
+
+        if (n.choices != null && isFullyRevealed()) {
+            for (int i = 0; i < n.choices.length; i++) {
+                String clean = n.choices[i].length() > 4 && Character.isDigit(n.choices[i].charAt(0))
+                    ? n.choices[i].substring(4) : n.choices[i];
+                Theme.drawListRow(g2, textLeft, py + 122 + i * 44, textWidth, 38,
+                    clean, "", null, i == choiceCursor, false, forceRoute);
+            }
+        } else if (isFullyRevealed()) {
+            int bob = Math.round((float) Math.sin(timeSec * 6.0) * 3f);
+            Theme.drawDiamond(g2, px + pw - 30, py + ph - 20 + bob, 5, Theme.GOLD);
+        }
+    }
+
+    private BufferedImage resolvePortrait(String speaker, SpriteAtlas atlas, float timeSec) {
+        if (speaker == null) return null;
+        String s = speaker.toLowerCase();
+        int f = ((int) (timeSec * 4.5f)) % 4;
+        if (s.startsWith("bram")) return atlas.playerIdleDown[f % atlas.playerIdleDown.length];
+        if (s.contains("hana") || s.contains("marta") || s.contains("nora")) return atlas.actors.get("tavern_a").idleRight[f % 4];
+        if (s.contains("aldric") || s.contains("edith") || s.contains("garrick") || s.contains("tomasz")
+            || s.contains("rowan") || s.contains("orin") || s.contains("willem") || s.contains("resident")) {
+            return atlas.actors.get("peasant").idleRight[f % 4];
+        }
+        if (s.contains("courier") || s.contains("henrik")) return atlas.actors.get("tavern_b").idleRight[f % 4];
+        if (s.contains("voss") || s.contains("prowler")) return atlas.actors.get("rogue").idleLeft[f % 4];
+        if (s.contains("dain")) return atlas.actors.get("knight").idleLeft[f % 4];
+        if (s.contains("soren")) return atlas.actors.get("soren").idleLeft[f % 4];
+        if (s.contains("lookout") || s.contains("scavenger") || s.contains("marauder")) return atlas.actors.get("orc_rogue").idleLeft[f % 4];
+        if (s.contains("deserter")) return atlas.actors.get("skel_warrior").idleLeft[f % 4];
+        return null;
+    }
+}
