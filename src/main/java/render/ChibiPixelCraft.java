@@ -4,10 +4,10 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 /**
- * High-craft 96x96 Japanese Chibi Pixel-Art Animator & Enamel Sticker-Rim Engine.
- * Takes crisp hand-refined 96x96 sprites (foot-locked at FOOT_Y = 84) from resources/sprites/chibi/
- * and synthesizes zero-blur, pixel-exact breathing idles, 4-beat walk cycles, combat strikes,
- * hit recoils, defeat drops, and 1px outer sticker rims — all cached once at boot!
+ * High-craft 96x96 Soren-Style Anime-Chibi Pixel-Art Animator & Enamel Sticker-Rim Engine.
+ * Synthesizes seam-free, reverse-mapped 8-frame anatomical walk cycles (Contact -> Down -> Passing -> Up),
+ * natural 16-frame breathing + crisp 165ms human blink idles, smooth 8-frame combat strike arcs,
+ * and boot-cached 1px outer sticker rims — zero per-frame GC allocation and 0px foot jitter.
  */
 public final class ChibiPixelCraft {
     public static final int W = 96;
@@ -40,7 +40,7 @@ public final class ChibiPixelCraft {
         return out;
     }
 
-    /** Reinforces exterior alpha boundary of existing Pixel Crawler wild monster sheets with matching #1D1722 ink. */
+    /** Reinforces exterior alpha boundary of pixel sheets with matching #1D1722 ink. */
     public static BufferedImage[] reinforceInkOutline(BufferedImage[] frames) {
         if (frames == null) return null;
         BufferedImage[] out = new BufferedImage[frames.length];
@@ -67,152 +67,224 @@ public final class ChibiPixelCraft {
         return out;
     }
 
-    /** Maps a 4-frame drawn idle strip (where frame 3 is blink) into a natural 6-beat breath + blink loop. */
+    /**
+     * Builds a smooth 16-frame natural breathing + crisp single-beat blink idle cycle (designed for 6.0 FPS = 2.67s loop).
+     * Eliminates robotic 2-beat sleepy blinks while keeping boots 100% locked to FOOT_Y.
+     */
     public static BufferedImage[] smoothIdleCycle(BufferedImage[] f4) {
         if (f4 == null || f4.length == 0) return new BufferedImage[]{ fallback() };
-        if (f4.length < 4) return expandBlinkCycle(f4);
-        return new BufferedImage[]{ f4[0], f4[1], f4[2], f4[1], f4[0], f4[3] };
+        BufferedImage open  = f4[0];
+        BufferedImage blink = (f4.length >= 4) ? f4[3] : (f4.length >= 2 ? f4[1] : open);
+        return buildNaturalIdle(open, blink);
     }
 
-    /** Maps a 2-frame drawn NPC/Calmed strip (0=open, 1=smile/blink) into a natural 6-beat loop (blinks every ~2s). */
+    /** Maps a 2-frame drawn NPC/Calmed strip (0=open, 1=blink) into a smooth 16-frame breathing + quick-blink loop. */
     public static BufferedImage[] expandBlinkCycle(BufferedImage[] f2) {
         if (f2 == null || f2.length == 0) return new BufferedImage[]{ fallback() };
-        if (f2.length == 1) return animateIdle(f2[0]);
-        BufferedImage breath = animateIdle(f2[0])[1];
-        return new BufferedImage[]{ f2[0], breath, f2[0], f2[0], f2[1], f2[1] };
+        BufferedImage open  = f2[0];
+        BufferedImage blink = (f2.length >= 2) ? f2[1] : open;
+        return buildNaturalIdle(open, blink);
     }
 
-    /** Maps a 4-frame drawn attack strip (0=windup, 1=peak, 2=follow-through, 3=recover) into a punchy 6-frame arc. */
+    /** 16-frame silky breathing + quick 165ms human blink cycle (seam-free reverse-mapped torso settle!). */
+    public static BufferedImage[] buildNaturalIdle(BufferedImage openBase, BufferedImage blinkBase) {
+        if (openBase == null) return new BufferedImage[]{ fallback() };
+        BufferedImage blink = (blinkBase != null) ? blinkBase : openBase;
+        BufferedImage exhale = deformUpperSmooth(openBase, 0f, 1.0f);
+        BufferedImage sway   = deformUpperSmooth(openBase, 0.55f, 0.65f);
+        return new BufferedImage[]{
+            openBase, openBase, openBase, openBase,
+            sway, exhale, exhale, exhale,
+            exhale, sway, openBase, openBase,
+            openBase, blink, openBase, openBase
+        };
+    }
+
+    /** Smooth 8-frame combat strike curve: anticipation -> windup -> mid-cut -> lunge peak -> impact hold -> follow -> recover. */
     public static BufferedImage[] punchyAttackCycle(BufferedImage[] f4) {
         if (f4 == null || f4.length == 0) return new BufferedImage[]{ fallback() };
         if (f4.length < 4) return f4;
-        return new BufferedImage[]{ f4[0], f4[0], f4[1], f4[1], f4[2], f4[3] };
+        BufferedImage windDeep = deformUpperSmooth(f4[0], -1.5f, 0.6f);
+        BufferedImage peakPush = deformUpperSmooth(f4[2], 1.5f, 0f);
+        return new BufferedImage[]{ windDeep, f4[0], f4[1], peakPush, f4[2], f4[2], f4[3], f4[3] };
     }
 
-    /** 4-frame subtle breathing idle: boots 100% locked to footY, torso+head exhale +1px on beats 1..2. */
+    /** 4-frame subtle breathing idle for compact previews (boots 100% locked to footY). */
     public static BufferedImage[] animateIdle(BufferedImage base) {
         if (base == null) return new BufferedImage[]{ fallback() };
-        int[] b = SpriteAtlas.measureOpaqueBounds(base);
-        int footY = b[3];
-        int legCut = footY - Math.max(8, Math.round((footY - b[1]) * 0.22f));
-        BufferedImage exhale = shiftUpper(base, legCut, footY, 0, 1);
+        BufferedImage exhale = deformUpperSmooth(base, 0f, 1.0f);
         return new BufferedImage[]{ base, exhale, exhale, base };
     }
 
-    /** 4-frame crisp JRPG pixel walk cycle: alternating boot stride + lively -1px head bounce. */
+    /**
+     * Silky 8-frame anatomical JRPG walk cycle using reverse-mapped vertical displacement blending
+     * (Contact -> Down-Weight -> Passing-Rise -> Reach-Up x Left/Right).
+     * ZERO torn skirt/coat seams, ZERO blinking during walk, ZERO floating pixel gaps!
+     */
     public static BufferedImage[] animateWalk(BufferedImage base) {
         if (base == null) return new BufferedImage[]{ fallback() };
         int[] b = SpriteAtlas.measureOpaqueBounds(base);
         int footY = b[3];
-        int midX = (b[0] + b[2]) / 2;
-        int legCut = footY - Math.max(10, Math.round((footY - b[1]) * 0.25f));
-        BufferedImage stepL = buildWalkFrame(base, legCut, footY, midX, -2, -1, +2, 0, -1);
-        BufferedImage stepR = buildWalkFrame(base, legCut, footY, midX, +2, 0, -2, -1, -1);
-        return new BufferedImage[]{ base, stepL, base, stepR };
+        int bodyH = Math.max(36, footY - b[1]);
+        int midX  = (b[0] + b[2]) / 2;
+        int waistY = footY - Math.max(13, Math.round(bodyH * 0.30f));
+
+        // 8-beat Richard Williams walk cycle table: {bodyDy, upperSwayX, leftFootDx, leftFootDy, rightFootDx, rightFootDy}
+        float[][] poses = {
+            {  0.0f,  0.4f, -2.0f,  0.0f,  2.0f,  0.0f }, // 0: Left Contact
+            {  0.9f,  0.7f, -1.2f,  0.0f,  1.2f, -0.4f }, // 1: Left Down (weight settle)
+            { -0.9f,  0.2f,  0.0f,  0.0f,  0.0f, -1.4f }, // 2: Left Passing (right foot lifts)
+            { -0.6f, -0.3f,  1.2f,  0.0f, -1.2f, -1.0f }, // 3: Left Up / Reach
+            {  0.0f, -0.4f,  2.0f,  0.0f, -2.0f,  0.0f }, // 4: Right Contact
+            {  0.9f, -0.7f,  1.2f, -0.4f, -1.2f,  0.0f }, // 5: Right Down (weight settle)
+            { -0.9f, -0.2f,  0.0f, -1.4f,  0.0f,  0.0f }, // 6: Right Passing (left foot lifts)
+            { -0.6f,  0.3f, -1.2f, -1.0f,  1.2f,  0.0f }  // 7: Right Up / Reach
+        };
+
+        BufferedImage[] frames = new BufferedImage[8];
+        for (int i = 0; i < 8; i++) {
+            float[] p = poses[i];
+            frames[i] = renderSmoothWalkFrame(base, waistY, footY, midX, p[0], p[1], p[2], p[3], p[4], p[5]);
+        }
+        return frames;
+    }
+
+    /** Seam-free reverse-mapped walk frame: garments flex smoothly from waist to boots with zero horizontal shear! */
+    private static BufferedImage renderSmoothWalkFrame(BufferedImage src, int waistY, int footY, int midX,
+                                                       float bodyDy, float swayX,
+                                                       float lDx, float lDy, float rDx, float rDy) {
+        int w = src.getWidth(), h = src.getHeight();
+        BufferedImage dst = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        float legSpan = Math.max(6f, footY - waistY);
+
+        for (int dy = 1; dy <= footY && dy < h - 1; dy++) {
+            float legT = (dy <= waistY) ? 0f : Math.min(1f, (dy - waistY) / legSpan);
+            // Smoothstep curve so upper waist stays seamless while lower boots hit full stride!
+            float blend = legT * legT * (3f - 2f * legT);
+            for (int dx = 1; dx < w - 1; dx++) {
+                float ox, oy;
+                if (blend <= 0.001f) {
+                    // Upper body & head: subtle rhythmic bounce + tiny overlapping sway near shoulders/hair
+                    float headFactor = (dy < waistY - 14) ? 1.0f : 0.45f;
+                    ox = swayX * headFactor;
+                    oy = bodyDy;
+                } else {
+                    // Soft 4px horizontal blend across midX so skirts/coats flex naturally without splitting!
+                    float sideT = Math.max(0f, Math.min(1f, (dx - (midX - 2f)) / 4f));
+                    float footOx = lDx * (1f - sideT) + rDx * sideT;
+                    float footOy = lDy * (1f - sideT) + rDy * sideT;
+                    ox = swayX * 0.35f * (1f - blend) + footOx * blend;
+                    oy = bodyDy * (1f - blend) + footOy * blend;
+                }
+                int sx = Math.round(dx - ox);
+                int sy = Math.round(dy - oy);
+                if (sx >= 0 && sx < w && sy >= 0 && sy < h) {
+                    int argb = src.getRGB(sx, sy);
+                    if (((argb >>> 24) & 0xFF) >= 96) {
+                        dst.setRGB(dx, dy, argb);
+                    }
+                }
+            }
+        }
+        return restoreCleanInk(dst, footY);
+    }
+
+    /** Reverse-mapped smooth torso breathing/lean shift (boots 100% locked at footY, zero waist crack!). */
+    public static BufferedImage deformUpperSmooth(BufferedImage src, float dxOff, float dyOff) {
+        int w = src.getWidth(), h = src.getHeight();
+        int[] b = SpriteAtlas.measureOpaqueBounds(src);
+        int footY = b[3];
+        int legCut = footY - Math.max(11, Math.round((footY - b[1]) * 0.25f));
+        float blendBand = 7f;
+
+        BufferedImage dst = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int dy = 1; dy <= footY && dy < h - 1; dy++) {
+            float upperW;
+            if (dy >= legCut) upperW = 0f;
+            else if (dy >= legCut - blendBand) {
+                float t = (legCut - dy) / blendBand;
+                upperW = t * t * (3f - 2f * t);
+            } else {
+                upperW = 1f;
+            }
+            int sxShift = Math.round(dxOff * upperW);
+            int syShift = Math.round(dyOff * upperW);
+            for (int dx = 1; dx < w - 1; dx++) {
+                int sx = dx - sxShift;
+                int sy = dy - syShift;
+                if (sx >= 0 && sx < w && sy >= 0 && sy < h) {
+                    int argb = src.getRGB(sx, sy);
+                    if (((argb >>> 24) & 0xFF) >= 96) {
+                        dst.setRGB(dx, dy, argb);
+                    }
+                }
+            }
+        }
+        return restoreCleanInk(dst, footY);
+    }
+
+    /** Ensures 1px crisp dark-plum exterior outline stays unbroken after smooth reverse-mapped deformation. */
+    private static BufferedImage restoreCleanInk(BufferedImage src, int footY) {
+        int w = src.getWidth(), h = src.getHeight();
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int argb = src.getRGB(x, y);
+                if (((argb >>> 24) & 0xFF) >= 128) {
+                    out.setRGB(x, y, argb);
+                } else if (y <= footY && x > 0 && x < w - 1 && y > 0 && y < h - 1) {
+                    boolean n = alphaAt(src, x - 1, y) >= 128 || alphaAt(src, x + 1, y) >= 128
+                        || alphaAt(src, x, y - 1) >= 128 || alphaAt(src, x, y + 1) >= 128;
+                    if (n) {
+                        // Only seal missing exterior ink where neighbor isn't already ink!
+                        boolean allInk = isInkOrClear(src, x - 1, y) && isInkOrClear(src, x + 1, y)
+                            && isInkOrClear(src, x, y - 1) && isInkOrClear(src, x, y + 1);
+                        if (!allInk) out.setRGB(x, y, INK);
+                    }
+                }
+            }
+        }
+        return out;
+    }
+
+    private static boolean isInkOrClear(BufferedImage img, int x, int y) {
+        int argb = img.getRGB(x, y);
+        if (((argb >>> 24) & 0xFF) < 128) return true;
+        int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+        return r < 42 && g < 36 && b < 48;
     }
 
     /** 6-frame combat attack sequence blending idle windup -> crisp dynamic strike pose -> follow-through. */
     public static BufferedImage[] animateAttack(BufferedImage idleBase, BufferedImage actionBase, int variant) {
         BufferedImage idle = (idleBase != null) ? idleBase : fallback();
         BufferedImage act  = (actionBase != null) ? actionBase : idle;
-        int[] b = SpriteAtlas.measureOpaqueBounds(idle);
-        int footY = b[3];
-        int legCut = footY - Math.max(10, Math.round((footY - b[1]) * 0.24f));
-        BufferedImage windup = shiftUpper(idle, legCut, footY, -3, 1);
+        BufferedImage windup  = deformUpperSmooth(idle, -3f, 1f);
         BufferedImage strike1 = shiftWholeX(act, variant == 1 ? 4 : 2);
         BufferedImage strike2 = shiftWholeX(act, variant == 1 ? 6 : 4);
-        BufferedImage recover = shiftUpper(idle, legCut, footY, 2, 0);
+        BufferedImage recover = deformUpperSmooth(idle, 2f, 0f);
         return new BufferedImage[]{ windup, strike1, strike2, strike2, act, recover };
     }
 
-    /** 4-frame guarded brace idle (slight breathing crouch while holding forearms locked). */
-    public static BufferedImage[] animateGuard(BufferedImage guardBase) {
-        return animateIdle(guardBase);
-    }
+    public static BufferedImage[] animateGuard(BufferedImage guardBase) { return animateIdle(guardBase); }
 
-    /** 4-frame flinch hit recoil keeping feet rooted on the ground. */
     public static BufferedImage[] animateHit(BufferedImage base) {
         if (base == null) return new BufferedImage[]{ fallback() };
-        int[] b = SpriteAtlas.measureOpaqueBounds(base);
-        int footY = b[3];
-        int legCut = footY - Math.max(10, Math.round((footY - b[1]) * 0.24f));
-        BufferedImage h0 = shiftUpper(base, legCut, footY, -4, -1);
-        BufferedImage h1 = shiftUpper(base, legCut, footY, -3, 1);
-        BufferedImage h2 = shiftUpper(base, legCut, footY, -1, 0);
-        return new BufferedImage[]{ h0, h1, h2, base };
+        return new BufferedImage[]{
+            deformUpperSmooth(base, -4f, -1f),
+            deformUpperSmooth(base, -3f, 1f),
+            deformUpperSmooth(base, -1f, 0f),
+            base
+        };
     }
 
-    /** 4-frame kneel/drop defeat animation pinned strictly to footY. */
     public static BufferedImage[] animateDeath(BufferedImage base) {
         if (base == null) return new BufferedImage[]{ fallback() };
-        int[] b = SpriteAtlas.measureOpaqueBounds(base);
-        int footY = b[3];
-        int legCut = footY - Math.max(8, Math.round((footY - b[1]) * 0.20f));
-        BufferedImage d0 = shiftUpper(base, legCut, footY, -2, 3);
-        BufferedImage d1 = shiftUpper(base, legCut, footY, -3, 6);
-        BufferedImage d2 = shiftUpper(base, legCut, footY, -4, 9);
-        BufferedImage d3 = shiftUpper(base, legCut, footY, -4, 11);
-        return new BufferedImage[]{ d0, d1, d2, d3 };
-    }
-
-    private static BufferedImage shiftUpper(BufferedImage src, int legCut, int footY, int dx, int dy) {
-        int w = src.getWidth(), h = src.getHeight();
-        BufferedImage dst = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-        // 1. Copy rooted lower boots/legs unchanged (0px foot jitter!)
-        for (int y = legCut; y <= footY && y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                int argb = src.getRGB(x, y);
-                if (((argb >>> 24) & 0xFF) > 16) dst.setRGB(x, y, argb);
-            }
-        }
-        // 2. Shift torso + head cleanly with pixel-exact integer offset
-        for (int y = 0; y < legCut; y++) {
-            int ny = y + dy;
-            if (ny < 0 || ny > footY || ny >= h) continue;
-            for (int x = 0; x < w; x++) {
-                int argb = src.getRGB(x, y);
-                if (((argb >>> 24) & 0xFF) > 16) {
-                    int nx = x + dx;
-                    if (nx >= 0 && nx < w) dst.setRGB(nx, ny, argb);
-                }
-            }
-        }
-        // Fill 1px seam gap if torso moved upward
-        if (dy < 0 && legCut < h) {
-            for (int x = 0; x < w; x++) {
-                if (alphaAt(dst, x, legCut - 1) < 16 && alphaAt(src, x, legCut) > 16) {
-                    dst.setRGB(x, legCut - 1, src.getRGB(x, legCut));
-                }
-            }
-        }
-        return dst;
-    }
-
-    private static BufferedImage buildWalkFrame(BufferedImage src, int legCut, int footY, int midX,
-                                                int lDx, int lDy, int rDx, int rDy, int bodyDy) {
-        int w = src.getWidth(), h = src.getHeight();
-        BufferedImage dst = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
-        // 1. Left & right boots stride cleanly
-        for (int y = legCut; y <= footY && y < h; y++) {
-            for (int x = 0; x < w; x++) {
-                int argb = src.getRGB(x, y);
-                if (((argb >>> 24) & 0xFF) <= 16) continue;
-                int dx = (x < midX) ? lDx : rDx;
-                int dy = (x < midX) ? lDy : rDy;
-                int nx = x + dx, ny = Math.min(footY, y + dy);
-                if (nx >= 0 && nx < w && ny >= 0 && ny < h) dst.setRGB(nx, ny, argb);
-            }
-        }
-        // 2. Upper body + head bouncy step
-        for (int y = 0; y < legCut + 2 && y < h; y++) {
-            int ny = y + bodyDy;
-            if (ny < 0 || ny >= h) continue;
-            for (int x = 0; x < w; x++) {
-                int argb = src.getRGB(x, y);
-                if (((argb >>> 24) & 0xFF) > 16) dst.setRGB(x, ny, argb);
-            }
-        }
-        return dst;
+        return new BufferedImage[]{
+            deformUpperSmooth(base, -2f, 3f),
+            deformUpperSmooth(base, -3f, 6f),
+            deformUpperSmooth(base, -4f, 9f),
+            deformUpperSmooth(base, -4f, 11f)
+        };
     }
 
     private static BufferedImage shiftWholeX(BufferedImage src, int dx) {

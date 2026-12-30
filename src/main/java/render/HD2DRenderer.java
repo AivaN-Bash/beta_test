@@ -55,7 +55,7 @@ public final class HD2DRenderer {
     }
 
     private BufferedImage buildLinearGrad(int w, int h, boolean horiz, Color c0, Color c1) {
-        BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g2 = img.createGraphics();
         g2.setPaint(horiz ? new GradientPaint(0, 0, c0, w, 0, c1) : new GradientPaint(0, 0, c0, 0, h, c1));
         g2.fillRect(0, 0, w, h);
@@ -64,7 +64,7 @@ public final class HD2DRenderer {
     }
 
     private BufferedImage buildRadialGlow(int size, Color inner, Color outer) {
-        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB_PRE);
         Graphics2D g2 = img.createGraphics();
         RadialGradientPaint rgp = new RadialGradientPaint(
             new Point2D.Float(size / 2f, size / 2f),
@@ -93,8 +93,8 @@ public final class HD2DRenderer {
         int tile = MapFactory.TILE;
         int camX, camY;
         if (drawPlayerAndTags && player != null) {
-            camX = player.worldX - screenW / 2 + tile / 2;
-            camY = player.worldY - screenH / 2 + tile / 2;
+            camX = Math.round(player.fx) - screenW / 2 + tile / 2;
+            camY = Math.round(player.fy) - screenH / 2 + tile / 2;
         } else {
             int centerX = (map.cols * tile - screenW) / 2;
             int centerY = (map.rows * tile - screenH) / 2;
@@ -118,7 +118,7 @@ public final class HD2DRenderer {
             g2.setColor(new Color(14, 12, 10)); // Clean deep black frame around cozy room (exact Tavern.png!)
             g2.fillRect(0, 0, screenW, screenH);
         } else {
-            g2.setPaint(new GradientPaint(0, 0, map.skyTop, 0, screenH, map.skyBottom));
+            g2.setColor(map.skyBottom);
             g2.fillRect(0, 0, screenW, screenH);
         }
 
@@ -568,23 +568,24 @@ public final class HD2DRenderer {
                 && Math.abs(npc.worldX - player.worldX) <= tile * 2
                 && Math.abs(npc.worldY - player.worldY) <= tile * 2;
             renderQueue.add(new DrawableItem(sortY, () -> {
-                int nx = npc.worldX - fCamX;
-                int ny = npc.worldY - fCamY;
-                drawShadow(g2, nx + 7, ny + 35, 34, 11);
-                if (npc.moving) {
-                    // Subtle animated footstep dust / alpine snow fleck trailing walking NPC boots!
-                    g2.setColor(map.id.alpine ? new Color(214, 226, 238, 128) : new Color(184, 166, 134, 112));
-                    int stepSide = (npc.direction == entity.Direction.LEFT) ? 30 : 12;
-                    g2.fillRect(nx + stepSide, ny + 38, 4, 3);
-                }
+                int nx = Math.round(npc.fx) - fCamX;
+                int ny = Math.round(npc.fy) - fCamY;
                 SpriteAtlas.AnimSet set = atlas.actors.getOrDefault(npc.spriteKey, atlas.actors.get("peasant"));
                 boolean faceLeft = (npc.direction == entity.Direction.LEFT);
                 BufferedImage[] seq = npc.moving
                     ? (faceLeft ? set.runLeft : set.runRight)
                     : (faceLeft ? set.idleLeft : set.idleRight);
                 int fIdx = npc.moving
-                    ? ((int) (npc.walkAnimTime * 7.0f)) % seq.length
-                    : ((int) (timeSec * 2.8f + Math.abs(npc.id.hashCode() % 7))) % seq.length;
+                    ? Math.floorMod((int) npc.walkPhase, seq.length)
+                    : Math.floorMod((int) ((timeSec + npc.animSeed) * 6.0f), seq.length);
+                // Subtle shadow breath during passing step lift (fIdx 2 & 6) + crisp footstep dust on push-off!
+                boolean lifted = npc.moving && (fIdx == 2 || fIdx == 6);
+                drawShadow(g2, nx + (lifted ? 9 : 7), ny + 35, lifted ? 30 : 34, lifted ? 9 : 11);
+                if (npc.moving && (fIdx == 1 || fIdx == 5)) {
+                    g2.setColor(map.id.alpine ? new Color(214, 226, 238, 118) : new Color(184, 166, 134, 102));
+                    int stepSide = (npc.direction == entity.Direction.LEFT) ? 31 : 11;
+                    g2.fillRect(nx + stepSide, ny + 38, 3, 2);
+                }
                 BufferedImage frame = seq[fIdx];
                 if (npc.triggersCombat) frame = atlas.withStickerRim(frame, hostileRim);
                 else if (nearPlayer) frame = atlas.withStickerRim(frame, talkRim);
@@ -608,13 +609,20 @@ public final class HD2DRenderer {
             }));
         }
 
-        // Player (Bram — exact 1:1 native 96x96 chibi scaling + subtle warm ivory tabletop rim!)
+        // Player (Bram — exact 1:1 native 96x96 Soren-style chibi + distance-locked 8-frame walk & footstep shadow!)
         if (drawPlayerAndTags && player != null) {
             final int sortY = player.worldY + tile - 4;
             renderQueue.add(new DrawableItem(sortY, () -> {
-                int px = player.worldX - fCamX;
-                int py = player.worldY - fCamY;
-                drawShadow(g2, px + 7, py + 35, 34, 11);
+                int px = Math.round(player.fx) - fCamX;
+                int py = Math.round(player.fy) - fCamY;
+                int pBeat = Math.floorMod((int) player.walkPhase, 8);
+                boolean lifted = player.moving && (pBeat == 2 || pBeat == 6);
+                drawShadow(g2, px + (lifted ? 9 : 7), py + 35, lifted ? 30 : 34, lifted ? 9 : 11);
+                if (player.moving && (pBeat == 1 || pBeat == 5)) {
+                    g2.setColor(map.id.alpine ? new Color(214, 226, 238, 124) : new Color(184, 166, 134, 108));
+                    int sxOff = (player.direction == entity.Direction.LEFT) ? 31 : 12;
+                    g2.fillRect(px + sxOff, py + 38, 3, 2);
+                }
                 BufferedImage pFrame = atlas.withStickerRim(selectPlayerOverworldFrame(player, timeSec), bramRim);
                 g2.drawImage(pFrame, px - 24, py - 44, 96, 96, null);
             }));
@@ -1607,8 +1615,8 @@ public final class HD2DRenderer {
             case RIGHT -> p.moving ? atlas.playerWalkRight : atlas.playerIdleRight;
             default -> p.moving ? atlas.playerWalkDown : atlas.playerIdleDown;
         };
-        int idx = p.moving ? Math.abs(p.spriteNum) : (int) (timeSec * 2.8f);
-        return arr[idx % arr.length];
+        int idx = p.moving ? Math.floorMod((int) p.walkPhase, arr.length) : Math.floorMod((int) (timeSec * 6.0f), arr.length);
+        return arr[idx];
     }
 
     private void drawShadow(Graphics2D g2, int x, int y, int w, int h) {

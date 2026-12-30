@@ -203,24 +203,23 @@ public final class SpriteAtlas {
         BufferedImage[] crush4    = sliceHorizontal(c + "bram_crush.png",       96, 96);
         BufferedImage[] voc4      = sliceHorizontal(c + "bram_vocations.png",   96, 96);
 
-        // Overworld 4-way real walk cycles + natural 6-beat standing breathing/blink idles!
-        playerWalkDown  = walkDown;
-        playerWalkUp    = walkUp;
-        playerWalkRight = walkSide;
+        // Silky 8-frame anatomical overworld walk cycles (ZERO blink-while-walking!) + smooth 16-frame breathing/blink idles!
+        playerWalkDown  = ChibiPixelCraft.animateWalk(walkDown[0]);
+        playerWalkUp    = ChibiPixelCraft.animateWalk(walkUp[0]);
+        playerWalkRight = ChibiPixelCraft.animateWalk(walkSide[0]);
         playerWalkLeft  = flipAll(playerWalkRight);
 
-        BufferedImage downBreath = ChibiPixelCraft.animateIdle(walkDown[0])[1];
-        BufferedImage downBlink  = walkDown.length >= 4 ? walkDown[3] : walkDown[0];
-        playerIdleDown  = new BufferedImage[]{ walkDown[0], downBreath, walkDown[0], walkDown[0], downBreath, downBlink };
-        playerIdleUp    = ChibiPixelCraft.animateIdle(walkUp[0]);
+        BufferedImage downBlink = walkDown.length >= 2 ? walkDown[1] : walkDown[0];
+        playerIdleDown  = ChibiPixelCraft.buildNaturalIdle(walkDown[0], downBlink);
+        playerIdleUp    = ChibiPixelCraft.buildNaturalIdle(walkUp[0], walkUp[0]);
         playerIdleRight = ChibiPixelCraft.smoothIdleCycle(cbtIdle);
         playerIdleLeft  = flipAll(playerIdleRight);
 
-        // Full Frame-by-Frame Combat Suite (with action-synced anime facial expressions!)
+        // Full Smooth Frame-by-Frame Combat Suite (with action-synced anime facial expressions!)
         battleIdle   = playerIdleRight;
-        battleRun    = walkSide;
+        battleRun    = playerWalkRight;
         battleSlice  = ChibiPixelCraft.punchyAttackCycle(slash4);
-        battlePierce = new BufferedImage[]{ slash4[0], slash4[1], slash4[2], slash4[2], slash4[2], slash4[3] };
+        battlePierce = ChibiPixelCraft.punchyAttackCycle(slash4);
         battleCrush  = ChibiPixelCraft.punchyAttackCycle(crush4);
         battleCast   = new BufferedImage[]{ open4[0], open4[1], open4[2], open4[2], open4[2], open4[3] };
         battleGuard  = guard4; // [0]=plant, [1]=forearms up, [2]=impact > < brace!, [3]=hold firm!

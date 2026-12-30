@@ -141,7 +141,7 @@ public final class DialogueUI {
     private BufferedImage resolvePortrait(String speaker, SpriteAtlas atlas, float timeSec, boolean forceRoute) {
         if (speaker == null) return null;
         String s = speaker.toLowerCase();
-        int f = (int) (timeSec * 2.8f);
+        int f = Math.floorMod((int) (timeSec * 6.0f), 16);
         if (s.startsWith("bram") || s.startsWith("บราม")) {
             if (forceRoute && atlas.bramSternFace != null) return atlas.bramSternFace;
             return atlas.playerIdleDown[f % atlas.playerIdleDown.length];

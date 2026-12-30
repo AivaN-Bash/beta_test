@@ -338,42 +338,56 @@ public final class BattleUI {
             }
         } else if (eng.phase == CombatEngine.Phase.ENEMY_ANIM) {
             if (eng.activeEnemyVfxOnSelf) {
-                int idx = ((int) (pFrac * eset.idleRight.length * 2)) % eset.idleRight.length;
+                int idx = Math.min(eset.idleRight.length - 1, Math.min(6, (int) (pFrac * 6f)));
                 enemyFrame = eset.idleRight[idx];
                 enemyFootPx = eset.idleFootY;
             } else if (eng.activeEnemyRanged) {
-                // Ranged spell/ember/flour throw: brief 28px forward cast step (NEVER 330px melee dash!)
+                // Ranged spell/ember/flour throw: smooth 28px forward cast step (NEVER 330px melee dash or rapid blink!)
                 float step = (float) Math.sin(Math.min(1f, pFrac) * Math.PI);
                 enemyCenterX = enemyAnchorX + Math.round(step * 28f);
-                int idx = ((int) (pFrac * eset.idleRight.length * 2)) % eset.idleRight.length;
+                int idx = Math.min(eset.idleRight.length - 1, Math.min(6, (int) (pFrac * 6f)));
                 enemyFrame = eset.idleRight[idx];
                 enemyFootPx = eset.idleFootY;
             } else {
-                // Synchronized Melee Lunge: 0..0.26 dash in -> 0.26..0.78 strike -> 0.78..1.00 run back!
+                // Smooth Eased Melee Lunge: 0..0.26 smoothstep dash -> 0.26..0.78 pullback-lunge strike -> 0.78..1.00 smoothstep retreat!
                 if (pFrac < 0.26f) {
                     float t = pFrac / 0.26f;
-                    float ease = 1f - (1f - t) * (1f - t);
+                    float ease = t * t * (3f - 2f * t);
                     enemyCenterX = enemyAnchorX + Math.round(ease * 336f);
-                    int idx = ((int) (t * eset.runRight.length * 1.4f)) % eset.runRight.length;
+                    int idx = ((int) (t * eset.runRight.length * 1.15f)) % eset.runRight.length;
                     enemyFrame = eset.runRight[idx];
                     enemyFootPx = eset.runFootY;
                 } else if (pFrac < 0.78f) {
                     float aFrac = (pFrac - 0.26f) / 0.52f;
-                    int lungeExtra = (aFrac >= 0.28f && aFrac <= 0.58f) ? 20 : 0;
-                    enemyCenterX = enemyAnchorX + 336 + lungeExtra;
+                    // Smooth anticipation pullback (-10px) -> rapid lunge (+24px) -> cushioned follow-through (0px)!
+                    float lungeCurve;
+                    if (aFrac < 0.22f) {
+                        float u = aFrac / 0.22f;
+                        lungeCurve = -10f * (float) Math.sin(u * Math.PI * 0.5);
+                    } else if (aFrac < 0.48f) {
+                        float u = (aFrac - 0.22f) / 0.26f;
+                        float s = u * u * (3f - 2f * u);
+                        lungeCurve = -10f + 34f * s;
+                    } else {
+                        float u = (aFrac - 0.48f) / 0.52f;
+                        float s = u * u * (3f - 2f * u);
+                        lungeCurve = 24f * (1f - s);
+                    }
+                    enemyCenterX = enemyAnchorX + 336 + Math.round(lungeCurve);
                     if (eset.bodyA) {
                         int idx = Math.min(eset.attackRight.length - 1, (int) (aFrac * eset.attackRight.length));
                         enemyFrame = eset.attackRight[idx];
                         enemyFootPx = eset.idleFootY;
                     } else {
-                        int idx = ((int) (aFrac * eset.runRight.length * 1.5f)) % eset.runRight.length;
+                        int idx = ((int) (aFrac * eset.runRight.length * 1.2f)) % eset.runRight.length;
                         enemyFrame = eset.runRight[idx];
                         enemyFootPx = eset.runFootY;
                     }
                 } else {
                     float t = (pFrac - 0.78f) / 0.22f;
-                    enemyCenterX = enemyAnchorX + Math.round((1f - t) * 336f);
-                    int idx = ((int) (t * eset.runLeft.length * 1.4f)) % eset.runLeft.length;
+                    float ease = t * t * (3f - 2f * t);
+                    enemyCenterX = enemyAnchorX + Math.round((1f - ease) * 336f);
+                    int idx = ((int) (t * eset.runLeft.length * 1.15f)) % eset.runLeft.length;
                     enemyFrame = eset.runLeft[idx];
                     enemyFootPx = eset.runFootY;
                     enemySteppingBack = true;
@@ -387,17 +401,17 @@ public final class BattleUI {
             enemyFrame = eset.hitRight[idx];
             enemyFootPx = eset.idleFootY;
         } else if (e.canLayArms() || e.spared) {
-            // Ticket-04 IDLE_CALMED posture state: visibly lowered weapon / relieved blinking expression locked to idleFootY!
+            // Ticket-04 IDLE_CALMED posture state: visibly lowered weapon / relieved smooth breathing & quick blink!
             BufferedImage[] calmed = (eset.idleCalmedRight != null && eset.idleCalmedRight.length > 0)
                 ? eset.idleCalmedRight : eset.idleRight;
-            int idx = ((int) (timeSec * 2.6f)) % calmed.length;
+            int idx = Math.floorMod((int) (timeSec * 5.4f), calmed.length);
             enemyFrame = calmed[idx];
             enemyFootPx = eset.idleFootY;
         } else {
             boolean halfway = e.trust > 0 && e.trust * 2 >= e.trustGoal;
             if (halfway) enemyCenterX -= 3;
-            float idleFps = halfway ? 2.6f : 3.2f;
-            int idx = ((int) (timeSec * idleFps)) % eset.idleRight.length;
+            float idleFps = halfway ? 5.6f : 6.2f;
+            int idx = Math.floorMod((int) (timeSec * idleFps), eset.idleRight.length);
             enemyFrame = eset.idleRight[idx];
             enemyFootPx = eset.idleFootY;
         }
@@ -543,19 +557,33 @@ public final class BattleUI {
                 };
                 if (pFrac < 0.24f) {
                     float t = pFrac / 0.24f;
-                    float ease = 1f - (1f - t) * (1f - t);
+                    float ease = t * t * (3f - 2f * t);
                     bramX = bramBaseX - Math.round(ease * 316f);
-                    int idx = ((int) (t * atlas.battleRunL.length * 1.4f)) % atlas.battleRunL.length;
+                    int idx = ((int) (t * atlas.battleRunL.length * 1.15f)) % atlas.battleRunL.length;
                     bramFrame = atlas.battleRunL[idx];
                 } else if (pFrac < 0.78f) {
                     float aFrac = (pFrac - 0.24f) / 0.54f;
-                    bramX = bramBaseX - 316;
+                    float strikeShift;
+                    if (aFrac < 0.22f) {
+                        float u = aFrac / 0.22f;
+                        strikeShift = 8f * (float) Math.sin(u * Math.PI * 0.5);
+                    } else if (aFrac < 0.50f) {
+                        float u = (aFrac - 0.22f) / 0.28f;
+                        float s = u * u * (3f - 2f * u);
+                        strikeShift = 8f - 26f * s;
+                    } else {
+                        float u = (aFrac - 0.50f) / 0.50f;
+                        float s = u * u * (3f - 2f * u);
+                        strikeShift = -18f * (1f - s);
+                    }
+                    bramX = bramBaseX - 316 + Math.round(strikeShift);
                     int idx = Math.min(atkSheet.length - 1, (int) (aFrac * atkSheet.length));
                     bramFrame = atkSheet[idx];
                 } else {
                     float t = (pFrac - 0.78f) / 0.22f;
-                    bramX = bramBaseX - Math.round((1f - t) * 316f);
-                    int idx = ((int) (t * atlas.battleRun.length * 1.4f)) % atlas.battleRun.length;
+                    float ease = t * t * (3f - 2f * t);
+                    bramX = bramBaseX - Math.round((1f - ease) * 316f);
+                    int idx = ((int) (t * atlas.battleRun.length * 1.15f)) % atlas.battleRun.length;
                     bramFrame = atlas.battleRun[idx];
                 }
             } else if (eng.currentPlayerAnim == Skill.AnimAction.ENDURE) {
@@ -591,7 +619,7 @@ public final class BattleUI {
             int gIdx = (((int) (timeSec * 2.5f)) % 2 == 0) ? 1 : Math.min(3, atlas.battleGuardL.length - 1);
             bramFrame = atlas.battleGuardL[Math.min(gIdx, atlas.battleGuardL.length - 1)];
         } else {
-            bramFrame = atlas.battleIdleL[((int) (timeSec * 3.0f)) % atlas.battleIdleL.length];
+            bramFrame = atlas.battleIdleL[Math.floorMod((int) (timeSec * 6.0f), atlas.battleIdleL.length)];
         }
 
         g2.setColor(new Color(8, 7, 6, 168));

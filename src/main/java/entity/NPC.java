@@ -6,9 +6,13 @@ import world.GameMap;
 import world.Waypoint;
 
 /**
- * Living overworld NPC / visible regional encounter with autonomous strolling & patrolling.
- * Story anchors (bar counter, infirmary, bosses) stay anchored; townspeople stroll naturally
- * within their work zone and regional foes patrol 1-tile choke points without ever blocking doorways or Bram.
+ * Living overworld NPC / visible regional encounter with silky sub-pixel momentum-eased strolling.
+ * Features:
+ *  - Floating-point sub-pixel movement (fx, fy) with smooth ease-in acceleration & ease-out braking (ZERO choppy 1px/2px jitter!)
+ *  - Natural multi-tile stroll paths (1..3 connected safe tiles) with forward-momentum bias instead of robotic 1-tile stop-and-go
+ *  - Distance-locked 8-frame gait cadence (walkPhase += moved / 6.8f -> ZERO ice-skating when slowing down!)
+ *  - Organic idle micro-life: subtle environmental glances & polite proximity turn when Bram walks nearby
+ *  - Strict safety: never blocks doorways, waypoints, save pedestals, clues, solids, other NPCs, or Bram
  */
 public final class NPC extends Entity {
     public final String id;
@@ -23,10 +27,16 @@ public final class NPC extends Entity {
     public final int homeCol;
     public final int homeRow;
     public final int wanderRadius;
-    public boolean moving = false;
+    public final float animSeed;
     public float walkAnimTime = 0f;
+
+    private final float maxSpeed;
+    private float currentSpeed = 0f;
     private int targetX, targetY;
+    private int lastDirCol = 0, lastDirRow = 0;
+    private int stepsRemaining = 0;
     private float pauseTimer;
+    private float lookTimer;
     private final Random rng;
 
     public NPC(String id, String name, String roleTag, String spriteKey,
@@ -38,8 +48,7 @@ public final class NPC extends Entity {
         this.spriteKey = spriteKey;
         this.homeCol = col;
         this.homeRow = row;
-        this.worldX = col * tileSize;
-        this.worldY = row * tileSize;
+        setPosition(col * tileSize, row * tileSize);
         this.targetX = this.worldX;
         this.targetY = this.worldY;
         this.femaleVoice = femaleVoice;
@@ -48,17 +57,29 @@ public final class NPC extends Entity {
         this.direction = Direction.DOWN;
         this.wanderRadius = defaultWanderRadius(id, triggersCombat);
         this.rng = new Random(id.hashCode() * 31L + col * 17L + row * 13L);
-        this.pauseTimer = 1.2f + rng.nextFloat() * 2.6f;
+        this.animSeed = rng.nextFloat() * 5.0f;
+        this.maxSpeed = triggersCombat ? 36f : (38f + rng.nextFloat() * 6f);
+        this.pauseTimer = 0.9f + rng.nextFloat() * 2.4f;
+        this.lookTimer = 1.4f + rng.nextFloat() * 2.2f;
     }
 
     private static int defaultWanderRadius(String id, boolean triggersCombat) {
-        // Stationary narrative anchors (behind bars, clinic cot, collapsed courier, 4 main boss choke points)
+        // Stationary narrative anchors (bar counter, clinic cot, collapsed courier, 4 main boss choke points)
         if ("tavern_barkeep".equals(id) || "clinic_patient".equals(id) || "courier_npc".equals(id)
             || "hana_keep".equals(id) || "soren_warroom".equals(id) || "soren_final".equals(id)
             || "voss_npc".equals(id) || "marta_npc".equals(id) || "dain_npc".equals(id)) {
             return 0;
         }
         return triggersCombat ? 1 : 2;
+    }
+
+    public void haltForDialogue(int px, int py) {
+        this.moving = false;
+        this.currentSpeed = 0f;
+        this.stepsRemaining = 0;
+        this.targetX = this.worldX;
+        this.targetY = this.worldY;
+        faceToward(px, py);
     }
 
     public void faceToward(int px, int py) {
@@ -72,65 +93,152 @@ public final class NPC extends Entity {
     }
 
     public void updateWander(float dt, GameMap map, Player player, int tileSize) {
-        if (removed || wanderRadius <= 0 || map == null) {
+        if (removed || map == null) {
             moving = false;
+            currentSpeed = 0f;
             return;
         }
+        float clampedDt = Math.min(0.05f, Math.max(0f, dt));
+
+        // Stationary narrative anchors still gently turn to acknowledge Bram nearby!
+        if (wanderRadius <= 0) {
+            moving = false;
+            currentSpeed = 0f;
+            if (!triggersCombat && player != null && !"clinic_patient".equals(id) && !"courier_npc".equals(id)) {
+                double dist = Math.hypot(player.worldX - worldX, player.worldY - worldY);
+                if (dist < tileSize * 1.85) faceToward(player.worldX, player.worldY);
+            }
+            return;
+        }
+
         if (moving) {
-            // Abort step cleanly if Bram steps into our destination so NPC never overlaps/pushes Bram
+            // Politely yield & slow down if Bram steps right in front of our destination
             if (player != null) {
-                Rectangle destBox = new Rectangle(targetX + solidArea.x, targetY + solidArea.y, solidArea.width, solidArea.height);
+                Rectangle destBox = new Rectangle(targetX + solidArea.x - 4, targetY + solidArea.y - 4,
+                    solidArea.width + 8, solidArea.height + 8);
                 Rectangle pBox = new Rectangle(player.worldX + player.solidArea.x, player.worldY + player.solidArea.y,
                     player.solidArea.width, player.solidArea.height);
                 if (destBox.intersects(pBox)) {
                     moving = false;
+                    currentSpeed = 0f;
+                    stepsRemaining = 0;
                     targetX = worldX;
                     targetY = worldY;
-                    pauseTimer = 1.4f + rng.nextFloat() * 1.4f;
+                    if (!triggersCombat) faceToward(player.worldX, player.worldY);
+                    pauseTimer = 1.6f + rng.nextFloat() * 1.4f;
                     return;
                 }
             }
-            float step = Math.max(1f, (triggersCombat ? 48f : 56f) * dt);
-            int dx = targetX - worldX;
-            int dy = targetY - worldY;
-            if (Math.abs(dx) <= step && Math.abs(dy) <= step) {
+
+            float dx = targetX - fx;
+            float dy = targetY - fy;
+            float dist = (float) Math.hypot(dx, dy);
+
+            // Smooth ease-in acceleration & ease-out braking (only brake on final tile of a multi-tile stroll!)
+            float desiredSpeed = maxSpeed;
+            if (stepsRemaining <= 1 && dist < 16f) {
+                desiredSpeed = Math.max(11f, maxSpeed * (dist / 16f));
+            }
+            if (currentSpeed < desiredSpeed) {
+                currentSpeed = Math.min(desiredSpeed, currentSpeed + 135f * clampedDt);
+            } else {
+                currentSpeed = Math.max(desiredSpeed, currentSpeed - 175f * clampedDt);
+            }
+
+            float step = currentSpeed * clampedDt;
+            if (dist <= step + 0.35f) {
+                fx = targetX;
+                fy = targetY;
                 worldX = targetX;
                 worldY = targetY;
+                walkPhase += dist / 6.8f;
+                walkAnimTime += clampedDt;
+                stepsRemaining--;
+
+                // Seamlessly chain next stroll tile without halting if stepsRemaining > 0!
+                if (stepsRemaining > 0 && pickNextTile(map, player, tileSize, true)) {
+                    return;
+                }
                 moving = false;
-                pauseTimer = (triggersCombat ? 1.8f : 2.2f) + rng.nextFloat() * 2.6f;
+                currentSpeed = 0f;
+                stepsRemaining = 0;
+                pauseTimer = (triggersCombat ? 2.1f : 2.5f) + rng.nextFloat() * 2.8f;
+                lookTimer = 0.9f + rng.nextFloat() * 1.4f;
             } else {
-                int movePx = Math.max(1, Math.round(step));
-                if (dx != 0) worldX += (dx > 0) ? Math.min(movePx, dx) : Math.max(-movePx, dx);
-                if (dy != 0) worldY += (dy > 0) ? Math.min(movePx, dy) : Math.max(-movePx, dy);
-                walkAnimTime += dt;
+                float nx = dx / dist;
+                float ny = dy / dist;
+                fx += nx * step;
+                fy += ny * step;
+                worldX = Math.round(fx);
+                worldY = Math.round(fy);
+                walkPhase += step / 6.8f; // Distance-locked stride cadence (ZERO ice-skating!)
+                walkAnimTime += clampedDt;
             }
             return;
         }
 
-        pauseTimer -= dt;
-        if (pauseTimer > 0f) return;
-
-        int curCol = Math.round(worldX / (float) tileSize);
-        int curRow = Math.round(worldY / (float) tileSize);
-        int[][] dirs = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };
-        int start = rng.nextInt(4);
-        for (int i = 0; i < 4; i++) {
-            int[] d = dirs[(start + i) % 4];
-            int nc = curCol + d[0];
-            int nr = curRow + d[1];
-            if (Math.abs(nc - homeCol) + Math.abs(nr - homeRow) > wanderRadius) continue;
-            if (canStepTo(nc, nr, map, player, tileSize)) {
-                targetX = nc * tileSize;
-                targetY = nr * tileSize;
-                if (d[0] < 0) direction = Direction.LEFT;
-                else if (d[0] > 0) direction = Direction.RIGHT;
-                else if (d[1] < 0) direction = Direction.UP;
-                else direction = Direction.DOWN;
-                moving = true;
+        // Paused idle life: subtle proximity acknowledgement + occasional relaxed glance around!
+        if (!triggersCombat && player != null) {
+            double distToPlayer = Math.hypot(player.worldX - worldX, player.worldY - worldY);
+            if (distToPlayer < tileSize * 1.65) {
+                faceToward(player.worldX, player.worldY);
+                pauseTimer = Math.max(pauseTimer, 0.55f); // stay attentive while Bram stands beside them
                 return;
             }
         }
-        pauseTimer = 1.6f + rng.nextFloat() * 1.8f;
+
+        lookTimer -= clampedDt;
+        if (lookTimer <= 0f) {
+            lookTimer = 1.6f + rng.nextFloat() * 2.4f;
+            int g = rng.nextInt(4);
+            this.direction = (g == 0) ? Direction.LEFT : (g == 1 ? Direction.RIGHT : Direction.DOWN);
+        }
+
+        pauseTimer -= clampedDt;
+        if (pauseTimer > 0f) return;
+
+        stepsRemaining = triggersCombat ? (1 + rng.nextInt(2)) : (1 + rng.nextInt(3));
+        if (!pickNextTile(map, player, tileSize, false)) {
+            stepsRemaining = 0;
+            pauseTimer = 1.8f + rng.nextFloat() * 1.8f;
+        }
+    }
+
+    private boolean pickNextTile(GameMap map, Player player, int tileSize, boolean preferForward) {
+        int curCol = Math.round(fx / tileSize);
+        int curRow = Math.round(fy / tileSize);
+        int[][] candidates = { {1, 0}, {-1, 0}, {0, 1}, {0, -1} };
+        // Sort candidates gently: prefer continuing forward on multi-tile strolls, avoid instant U-turns!
+        int bestIdx = -1;
+        int bestScore = Integer.MIN_VALUE;
+        for (int i = 0; i < 4; i++) {
+            int dc = candidates[i][0], dr = candidates[i][1];
+            int nc = curCol + dc, nr = curRow + dr;
+            if (Math.abs(nc - homeCol) + Math.abs(nr - homeRow) > wanderRadius) continue;
+            if (!canStepTo(nc, nr, map, player, tileSize)) continue;
+
+            int score = rng.nextInt(30);
+            if (preferForward && dc == lastDirCol && dr == lastDirRow) score += 45;
+            if (dc == -lastDirCol && dr == -lastDirRow) score -= 28; // avoid robotic ping-pong!
+            // Prefer gentle horizontal strolls so side-facing anime profiles read clearly
+            if (dc != 0) score += 10;
+            if (score > bestScore) {
+                bestScore = score;
+                bestIdx = i;
+            }
+        }
+        if (bestIdx < 0) return false;
+        int dc = candidates[bestIdx][0], dr = candidates[bestIdx][1];
+        targetX = (curCol + dc) * tileSize;
+        targetY = (curRow + dr) * tileSize;
+        lastDirCol = dc;
+        lastDirRow = dr;
+        if (dc < 0) direction = Direction.LEFT;
+        else if (dc > 0) direction = Direction.RIGHT;
+        else if (dr < 0) direction = Direction.UP;
+        else direction = Direction.DOWN;
+        moving = true;
+        return true;
     }
 
     private boolean canStepTo(int nc, int nr, GameMap map, Player player, int tileSize) {
@@ -148,8 +256,8 @@ public final class NPC extends Entity {
             if (cl.col == nc && cl.row == nr) return false;
         }
         if (player != null) {
-            Rectangle pBox = new Rectangle(player.worldX + player.solidArea.x - 6, player.worldY + player.solidArea.y - 6,
-                player.solidArea.width + 12, player.solidArea.height + 12);
+            Rectangle pBox = new Rectangle(player.worldX + player.solidArea.x - 8, player.worldY + player.solidArea.y - 8,
+                player.solidArea.width + 16, player.solidArea.height + 16);
             if (box.intersects(pBox)) return false;
         }
         for (NPC other : map.npcs) {

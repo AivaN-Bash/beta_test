@@ -163,8 +163,8 @@ public final class GamePanel extends JPanel implements Runnable {
         activeSaveSlot = (snap.slot == SaveManager.AUTOSAVE_SLOT) ? 1 : snap.slot;
         difficulty = snap.difficulty;
         currentMapId = snap.mapId;
-        player.worldX = snap.worldX;
-        player.worldY = snap.worldY;
+        player.setPosition(snap.worldX, snap.worldY);
+        player.walkPhase = 0f;
         player.direction = Direction.DOWN;
         syncDefeatedActorsOnMaps();
         wildStepPixels = 0;
@@ -439,39 +439,58 @@ public final class GamePanel extends JPanel implements Runnable {
             return;
         }
 
+        // Smooth dt-normalized 8-direction sub-pixel movement with axis-separated wall sliding & distance-locked gait!
+        float inX = (keyH.right ? 1f : 0f) - (keyH.left ? 1f : 0f);
+        float inY = (keyH.down ? 1f : 0f) - (keyH.up ? 1f : 0f);
         player.moving = false;
-        if (keyH.up || keyH.down || keyH.left || keyH.right) {
-            if (keyH.up) player.direction = Direction.UP;
-            else if (keyH.down) player.direction = Direction.DOWN;
-            else if (keyH.left) player.direction = Direction.LEFT;
-            else if (keyH.right) player.direction = Direction.RIGHT;
+        if (inX != 0f || inY != 0f) {
+            if (inX != 0f && inY != 0f) {
+                inX *= 0.70710678f;
+                inY *= 0.70710678f;
+            }
+            if (Math.abs(inX) >= Math.abs(inY)) {
+                player.direction = (inX < 0f) ? Direction.LEFT : Direction.RIGHT;
+            } else {
+                player.direction = (inY < 0f) ? Direction.UP : Direction.DOWN;
+            }
 
-            player.collisionOn = false;
-            cChecker.checkTile(player, map);
-            cChecker.checkNpc(player, map);
+            float clampedDt = Math.min(0.05f, Math.max(0f, dt));
+            float moveStep = 212f * clampedDt; // smooth 212 px/s regardless of framerate jitter!
+            float oldFx = player.fx, oldFy = player.fy;
 
-            if (!player.collisionOn) {
-                switch (player.direction) {
-                    case UP -> player.worldY -= player.speed;
-                    case DOWN -> player.worldY += player.speed;
-                    case LEFT -> player.worldX -= player.speed;
-                    case RIGHT -> player.worldX += player.speed;
-                    default -> {}
+            if (inX != 0f) {
+                float candFx = player.fx + inX * moveStep;
+                if (cChecker.canOccupy(player, Math.round(candFx), player.worldY, map)) {
+                    player.fx = candFx;
+                    player.worldX = Math.round(player.fx);
+                } else {
+                    player.fx = player.worldX;
                 }
+            }
+            if (inY != 0f) {
+                float candFy = player.fy + inY * moveStep;
+                if (cChecker.canOccupy(player, player.worldX, Math.round(candFy), map)) {
+                    player.fy = candFy;
+                    player.worldY = Math.round(player.fy);
+                } else {
+                    player.fy = player.worldY;
+                }
+            }
+
+            float movedDist = (float) Math.hypot(player.fx - oldFx, player.fy - oldFy);
+            if (movedDist > 0.05f) {
                 player.moving = true;
-                stepSfxTimer -= dt;
-                if (stepSfxTimer <= 0f) {
+                int prevBeat = ((int) player.walkPhase) & 7;
+                player.walkPhase += movedDist / 7.4f;
+                int curBeat = ((int) player.walkPhase) & 7;
+                // Sync footstep audio right to boot-plant contact frames (0 and 4)!
+                if (curBeat != prevBeat && (curBeat == 0 || curBeat == 4) && stepSfxTimer <= 0f) {
                     sound.playSfx("step");
-                    stepSfxTimer = 0.34f;
+                    stepSfxTimer = 0.24f;
                 }
             }
         }
-
-        player.spriteCounter++;
-        if (player.spriteCounter > (player.moving ? 7 : 14)) {
-            player.spriteNum = (player.spriteNum + 1) % 6;
-            player.spriteCounter = 0;
-        }
+        if (stepSfxTimer > 0f) stepSfxTimer = Math.max(0f, stepSfxTimer - dt);
 
         // Living world: townsfolk gently stroll work zones & regional foes patrol choke points!
         for (NPC n : map.npcs) {
@@ -576,8 +595,8 @@ public final class GamePanel extends JPanel implements Runnable {
 
     private void placePlayerAt(MapId target, int col, int row) {
         currentMapId = target;
-        player.worldX = col * MapFactory.TILE;
-        player.worldY = row * MapFactory.TILE;
+        player.setPosition(col * MapFactory.TILE, row * MapFactory.TILE);
+        player.walkPhase = 0f;
         player.direction = target.interiorRoom ? Direction.UP : Direction.DOWN;
         warpCooldown = 0.40f;
         keyH.clearEdgeTriggers();
@@ -585,8 +604,7 @@ public final class GamePanel extends JPanel implements Runnable {
     }
 
     private void startDialogue(NPC npc) {
-        npc.moving = false;
-        npc.faceToward(player.worldX, player.worldY);
+        npc.haltForDialogue(player.worldX, player.worldY);
         activeNpcId = npc.id;
         List<DialogueNode> lines = StoryScript.buildNpcDialogue(npc.id, player, story);
         dialogueUI.start(lines);

@@ -72,6 +72,37 @@ public final class CollisionChecker {
         return r;
     }
 
+    /** Checks if an entity can cleanly occupy candidate (testX, testY) without hitting tiles, props, or NPCs. */
+    public boolean canOccupy(Entity e, int testX, int testY, GameMap map) {
+        Rectangle box = new Rectangle(
+            testX + e.solidArea.x,
+            testY + e.solidArea.y,
+            e.solidArea.width,
+            e.solidArea.height
+        );
+        int leftCol   = Math.floorDiv(box.x, tileSize);
+        int rightCol  = Math.floorDiv(box.x + box.width - 1, tileSize);
+        int topRow    = Math.floorDiv(box.y, tileSize);
+        int bottomRow = Math.floorDiv(box.y + box.height - 1, tileSize);
+        for (int c = leftCol; c <= rightCol; c++) {
+            for (int r = topRow; r <= bottomRow; r++) {
+                if (map.isSolid(c, r)) return false;
+            }
+        }
+        if (map.intersectsSolidProp(box)) return false;
+        for (NPC npc : map.npcs) {
+            if (npc.removed || npc == e) continue;
+            Rectangle npcBox = new Rectangle(
+                npc.worldX + npc.solidArea.x,
+                npc.worldY + npc.solidArea.y,
+                npc.solidArea.width,
+                npc.solidArea.height
+            );
+            if (box.intersects(npcBox)) return false;
+        }
+        return true;
+    }
+
     public NPC findFacingOrNearbyNpc(Entity player, GameMap map) {
         int px = player.worldX + tileSize / 2;
         int py = player.worldY + tileSize / 2;
