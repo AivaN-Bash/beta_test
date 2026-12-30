@@ -188,26 +188,35 @@ public final class SpriteAtlas {
     }
 
     private void loadPlayerAnimations() {
-        ChibiPixelCraft.CharSpec bram = ChibiPixelCraft.BRAM_BASE;
-        playerIdleDown  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.DOWN,  ChibiPixelCraft.Pose.IDLE, 4);
-        playerIdleUp    = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.UP,    ChibiPixelCraft.Pose.IDLE, 4);
-        playerIdleRight = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.IDLE, 4);
+        String c = "resources/sprites/chibi/";
+        BufferedImage bDown   = loadRaw(c + "bram_down.png");
+        BufferedImage bUp     = loadRaw(c + "bram_up.png");
+        BufferedImage bSide   = loadRaw(c + "bram_side.png");
+        BufferedImage bSlash  = loadRaw(c + "bram_slash.png");
+        BufferedImage bOpen   = loadRaw(c + "bram_open.png");
+        BufferedImage bGuard  = loadRaw(c + "bram_guard.png");
+        BufferedImage bLock   = loadRaw(c + "bram_lockwright.png");
+        BufferedImage bLantern = loadRaw(c + "bram_lantern.png");
+
+        playerIdleDown  = ChibiPixelCraft.animateIdle(bDown);
+        playerIdleUp    = ChibiPixelCraft.animateIdle(bUp);
+        playerIdleRight = ChibiPixelCraft.animateIdle(bSide);
         playerIdleLeft  = flipAll(playerIdleRight);
 
-        playerWalkDown  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.DOWN,  ChibiPixelCraft.Pose.WALK, 4);
-        playerWalkUp    = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.UP,    ChibiPixelCraft.Pose.WALK, 4);
-        playerWalkRight = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.WALK, 4);
+        playerWalkDown  = ChibiPixelCraft.animateWalk(bDown);
+        playerWalkUp    = ChibiPixelCraft.animateWalk(bUp);
+        playerWalkRight = ChibiPixelCraft.animateWalk(bSide);
         playerWalkLeft  = flipAll(playerWalkRight);
 
         battleIdle   = playerIdleRight;
-        battleRun    = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.WALK,   4);
-        battleSlice  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.SLICE,  6);
-        battlePierce = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.PIERCE, 6);
-        battleCrush  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.CRUSH,  6);
-        battleCast   = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.CAST,   6);
-        battleGuard  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.GUARD,  4);
-        battleHit    = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.HIT,    4);
-        battleDeath  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.DEATH,  4);
+        battleRun    = playerWalkRight;
+        battleSlice  = ChibiPixelCraft.animateAttack(bSide, bSlash, 0);
+        battlePierce = ChibiPixelCraft.animateAttack(bSide, bSlash, 1);
+        battleCrush  = ChibiPixelCraft.animateAttack(bSide, bLock != null ? bLock : bSlash, 0);
+        battleCast   = ChibiPixelCraft.animateAttack(bSide, bOpen, 0);
+        battleGuard  = ChibiPixelCraft.animateGuard(bGuard != null ? bGuard : bSide);
+        battleHit    = ChibiPixelCraft.animateHit(bSide);
+        battleDeath  = ChibiPixelCraft.animateDeath(bSide);
 
         battleIdleL   = flipAll(battleIdle);
         battleRunL    = flipAll(battleRun);
@@ -220,14 +229,14 @@ public final class SpriteAtlas {
         battleDeathL  = flipAll(battleDeath);
 
         // Class-Select Showcase Previews (Ref Image 2 enamel sticker pin look!)
-        ChibiPixelCraft.CharSpec[] classSpecs = {
-            ChibiPixelCraft.BRAM_LOCKWRIGHT,
-            ChibiPixelCraft.BRAM_DRIFTBLADE,
-            ChibiPixelCraft.BRAM_LANTERN
+        BufferedImage[] classBases = {
+            bLock != null ? bLock : bDown,
+            bSide != null ? bSide : bDown,
+            bLantern != null ? bLantern : bDown
         };
         Color ivoryRim = new Color(245, 239, 226);
         for (int i = 0; i < 3; i++) {
-            BufferedImage[] raw = ChibiPixelCraft.buildAnim(classSpecs[i], ChibiPixelCraft.Dir.DOWN, ChibiPixelCraft.Pose.IDLE, 4);
+            BufferedImage[] raw = ChibiPixelCraft.animateIdle(classBases[i]);
             bramClassPreview[i] = new BufferedImage[raw.length];
             for (int f = 0; f < raw.length; f++) {
                 bramClassPreview[i][f] = ChibiPixelCraft.addStickerRim(raw[f], ivoryRim);
@@ -765,38 +774,42 @@ public final class SpriteAtlas {
         return out;
     }
 
-    private static AnimSet buildChibiBoss(ChibiPixelCraft.CharSpec spec, ChibiPixelCraft.Pose atkPose) {
+    private AnimSet buildChibiBoss(String hostilePath, String calmedPath) {
+        BufferedImage h = loadRaw(hostilePath);
+        BufferedImage c = loadRaw(calmedPath);
         return new AnimSet(
-            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.IDLE,   4),
-            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.WALK,   4),
-            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, atkPose,                     6),
-            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.HIT,    4),
-            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.DEATH,  4),
-            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.CALMED, 4),
+            ChibiPixelCraft.animateIdle(h),
+            ChibiPixelCraft.animateWalk(h),
+            ChibiPixelCraft.animateAttack(h, h, 1),
+            ChibiPixelCraft.animateHit(h),
+            ChibiPixelCraft.animateDeath(h),
+            ChibiPixelCraft.animateIdle(c != null ? c : h),
             true
         );
     }
 
-    private static AnimSet buildChibiNpc(ChibiPixelCraft.CharSpec spec) {
+    private AnimSet buildChibiNpc(String path) {
+        BufferedImage base = loadRaw(path);
         return new AnimSet(
-            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.DOWN,  ChibiPixelCraft.Pose.IDLE, 4),
-            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.WALK, 4),
+            ChibiPixelCraft.animateIdle(base),
+            ChibiPixelCraft.animateWalk(base),
             null, null, null, null, true
         );
     }
 
     private void loadActorAnimations() {
         String a = CRAWLER + "actors/";
+        String c = "resources/sprites/chibi/";
 
-        // Unified Hand-Crafted Chibi-Ink Story Cast & All 4 Human Bosses (w/ dedicated lowered-weapon IDLE_CALMED!)
-        actors.put("soren",      buildChibiBoss(ChibiPixelCraft.SOREN, ChibiPixelCraft.Pose.PIERCE));
-        actors.put("rogue",      buildChibiBoss(ChibiPixelCraft.VOSS,  ChibiPixelCraft.Pose.CRUSH));
-        actors.put("marta",      buildChibiBoss(ChibiPixelCraft.MARTA, ChibiPixelCraft.Pose.PIERCE));
-        actors.put("knight",     buildChibiBoss(ChibiPixelCraft.DAIN,  ChibiPixelCraft.Pose.SLICE));
-        actors.put("tavern_a",   buildChibiNpc(ChibiPixelCraft.HANA));
-        actors.put("peasant",    buildChibiNpc(ChibiPixelCraft.PEASANT_F));
-        actors.put("villager_m", buildChibiNpc(ChibiPixelCraft.VILLAGER_M));
-        actors.put("tavern_b",   buildChibiNpc(ChibiPixelCraft.TRADER_M));
+        // High-Craft 96x96 Japanese Chibi Anime Cast & All 4 Bosses (Hostile + Dedicated IDLE_CALMED!)
+        actors.put("soren",      buildChibiBoss(c + "soren_hostile.png", c + "soren_calmed.png"));
+        actors.put("rogue",      buildChibiBoss(c + "voss_hostile.png",  c + "voss_calmed.png"));
+        actors.put("marta",      buildChibiBoss(c + "marta_hostile.png", c + "marta_calmed.png"));
+        actors.put("knight",     buildChibiBoss(c + "dain_hostile.png",  c + "dain_calmed.png"));
+        actors.put("tavern_a",   buildChibiNpc(c + "hana.png"));
+        actors.put("peasant",    buildChibiNpc(c + "nora.png"));
+        actors.put("villager_m", buildChibiNpc(c + "aldric.png"));
+        actors.put("tavern_b",   buildChibiNpc(c + "henrik.png"));
 
         // Authentic Hand-Pixelled Pixel Crawler Monster Crews with reinforced #19141E dark ink outlines!
         actors.put("wizzard", new AnimSet(

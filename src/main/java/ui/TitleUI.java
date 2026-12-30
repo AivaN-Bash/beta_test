@@ -218,7 +218,7 @@ public final class TitleUI {
         g2.drawRect(cx + 24, cy + 16, 78, 78);
         Shape oldClip = g2.getClip();
         g2.setClip(cx + 25, cy + 17, 76, 76);
-        g2.drawImage(frame, cx + 24 - 57, cy + 16 - 40, 192, 192, null); // exact 3x integer head+shoulders portrait!
+        g2.drawImage(frame, cx + 24 - 57, cy + 16 - 24, 192, 192, null); // exact 2x integer head+shoulders portrait!
         g2.setClip(oldClip);
         g2.setFont(Theme.HEADER);
         g2.setColor(Theme.IVORY);
@@ -295,12 +295,12 @@ public final class TitleUI {
         g2.drawString(Loc.className(chosen), rx + 58, ry + 36);
         Theme.drawOctoDivider(g2, rx + 18, ry + 56, rw - 36, Theme.HAIRLINE);
 
-        // Giant 4x exact-integer sticker-rimmed Bram holding his exact vocation tool/weapon!
+        // Crisp 2x exact-integer (192x192) sticker-rimmed Bram holding his exact vocation tool/weapon!
         BufferedImage[] previewSheet = atlas.bramClassPreview[classCursor];
         BufferedImage pFrame = previewSheet[((int) (timeSec * 5)) % previewSheet.length];
         g2.setColor(new Color(12, 10, 16, 165));
         g2.fillOval(rx + 68, ry + 232, 112, 22);
-        g2.drawImage(pFrame, rx + (rw - 256) / 2, ry + 42, 256, 256, null);
+        g2.drawImage(pFrame, rx + (rw - 192) / 2, ry + 72, 192, 192, null);
         Theme.drawOctoDivider(g2, rx + 28, ry + 272, rw - 56, Theme.HAIRLINE);
 
         g2.setFont(Theme.BODY_SM);

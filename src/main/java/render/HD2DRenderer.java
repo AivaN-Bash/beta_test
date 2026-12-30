@@ -550,15 +550,15 @@ public final class HD2DRenderer {
                     int drawSize = 64; // exact 2x integer for 32x32 wild creatures
                     g2.drawImage(frame, nx + (tile - drawSize) / 2, ny + tile - drawSize + 4, drawSize, drawSize, null);
                 } else {
-                    // exact 2x integer (128x128) for 64x64 chibi cast (footY=50 -> 100px resting on shadow at ny+42!)
-                    g2.drawImage(frame, nx - 40, ny - 58, 128, 128, null);
+                    // Exact 1:1 native integer (96x96) for high-detail Japanese chibi cast (footY=84 resting on shadow at ny+42!)
+                    g2.drawImage(frame, nx - 24, ny - 42, 96, 96, null);
                 }
                 if (drawPlayerAndTags) {
                     String nLabel = story.Loc.npcName(npc.id, npc.name);
                     g2.setFont(Theme.BODY_SM);
                     int tw = g2.getFontMetrics().stringWidth(nLabel);
                     int lx = nx + (tile - tw) / 2;
-                    int tagY = (frame.getWidth() <= 32) ? (ny - 22) : (ny - 38);
+                    int tagY = (frame.getWidth() <= 32) ? (ny - 22) : (ny - 34);
                     g2.setColor(new Color(14, 12, 11, 188));
                     g2.fillRect(lx - 6, tagY - 14, tw + 12, 19);
                     g2.setColor(npc.triggersCombat ? Theme.GOLD : Theme.IVORY);
@@ -567,7 +567,7 @@ public final class HD2DRenderer {
             }));
         }
 
-        // Player (Bram — exact 2x integer chibi scaling + subtle warm ivory tabletop rim!)
+        // Player (Bram — exact 1:1 native 96x96 chibi scaling + subtle warm ivory tabletop rim!)
         if (drawPlayerAndTags && player != null) {
             final int sortY = player.worldY + tile - 4;
             renderQueue.add(new DrawableItem(sortY, () -> {
@@ -575,7 +575,7 @@ public final class HD2DRenderer {
                 int py = player.worldY - fCamY;
                 drawShadow(g2, px + 7, py + 35, 34, 11);
                 BufferedImage pFrame = atlas.withStickerRim(selectPlayerOverworldFrame(player), bramRim);
-                g2.drawImage(pFrame, px - 40, py - 58, 128, 128, null);
+                g2.drawImage(pFrame, px - 24, py - 42, 96, 96, null);
             }));
         }
 

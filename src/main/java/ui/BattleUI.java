@@ -328,8 +328,8 @@ public final class BattleUI {
             enemyFootPx = eset.idleFootY;
         }
 
-        // UNIFIED INTEGER PIXEL SCALING: exact 4.0x (256x256) for chibi human cast, 4.55x for 32x32 wild creatures!
-        float eScale = eset.bodyA ? 4.0f : 4.55f;
+        // UNIFIED INTEGER PIXEL SCALING: exact 2.0x (192x192) for 96x96 Japanese chibi cast, 4.55x for 32x32 wild creatures!
+        float eScale = eset.bodyA ? 2.0f : 4.55f;
         int eW = Math.round(enemyFrame.getWidth() * eScale);
         int eH = Math.round(enemyFrame.getHeight() * eScale);
         int eDrawX = enemyCenterX - eW / 2;
@@ -535,17 +535,17 @@ public final class BattleUI {
             g2.fillRect(lx - 86, ly - 86, 172, 172);
             g2.setPaint(oldP);
         }
-        // Exact 4x integer scale (256x256) matching enemy bosses eye-to-eye + active turn ivory-gold sticker rim!
-        int bDrawX = bramX - 32;
-        int bDrawY = (floorY + 14) - (render.ChibiPixelCraft.FOOT_Y + 1) * 4;
+        // Exact 2x integer scale (192x192) matching 96x96 enemy bosses eye-to-eye + active turn ivory-gold sticker rim!
+        int bDrawX = bramX;
+        int bDrawY = (floorY + 14) - (render.ChibiPixelCraft.FOOT_Y + 1) * 2;
         Color bramRim = (eng.phase == CombatEngine.Phase.PLAYER_MENU || eng.phase == CombatEngine.Phase.SPEAK_CHOICE)
             ? new Color(245, 236, 214, 225)
             : (eng.playerEnduring ? new Color(152, 206, 244, 215) : new Color(238, 226, 204, 150));
         BufferedImage bramDrawFrame = atlas.withStickerRim(bramFrame, bramRim);
-        g2.drawImage(bramDrawFrame, bDrawX, bDrawY, 256, 256, null);
+        g2.drawImage(bramDrawFrame, bDrawX, bDrawY, 192, 192, null);
         if (bramImpactHit && eng.hitFlashTimer > 0f && !SpringValue.reducedMotion && !eng.playerEnduring) {
             float fa = Math.min(0.68f, eng.hitFlashTimer / 0.12f * 0.68f);
-            drawPixelFlash(g2, bramFrame, bDrawX, bDrawY, 256, 256, new Color(255, 218, 204), fa);
+            drawPixelFlash(g2, bramFrame, bDrawX, bDrawY, 192, 192, new Color(255, 218, 204), fa);
         }
 
         // Optional Manual Guard Brace timing prompt directly above Bram right before impact!

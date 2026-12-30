@@ -88,8 +88,8 @@ public final class DialogueUI {
             if (rimmed.getWidth() <= 32) {
                 g2.drawImage(rimmed, bx + (bs - 96) / 2, by + (bs - 96) / 2 + 4, 96, 96, null);
             } else {
-                // Exact 3x integer (192x192) tightly framed on expressive chibi head + shoulders!
-                g2.drawImage(rimmed, bx + (bs - 192) / 2, by - 36, 192, 192, null);
+                // Exact 2x integer (192x192) tightly framed on expressive Japanese chibi head + shoulders!
+                g2.drawImage(rimmed, bx + (bs - 192) / 2, by - 22, 192, 192, null);
             }
             g2.setClip(oldClip);
             textLeft = bx + bs + 26;
