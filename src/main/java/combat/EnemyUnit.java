@@ -25,12 +25,15 @@ public final class EnemyUnit {
     public final Set<DamageType> revealedWeaknesses = EnumSet.noneOf(DamageType.class);
 
     // Sharp tactical states (NO easy Persona full-turn Stun!)
-    public int crackedTurns = 0;   // Weakness hit breaks guard (-30% DEF & prevents Iron Guard) — enemy still fights!
+    public int crackedTurns = 0;   // Weakness hit breaks guard (-35% DEF & disrupts charged windups!)
     public boolean ironGuard = false;
     public boolean counterStance = false; // Punishes blind basic Attack spam!
     public boolean enraged = false;
     public boolean spared = false;
     public boolean softenedThisTurn = false;
+    public boolean intentDisrupted = false; // WEAK hit cancelled enemy's telegraphed special!
+    public boolean baitOpening = false;     // Capt. Dain intentionally leaves ribs open!
+    public boolean blindedPlayer = false;   // Marta's Flour Cloud dims next basic Attack!
 
     // Hidden emotional trust score — NEVER displayed as numbers! Guided purely by words & mood!
     public int trust = 0;
@@ -45,10 +48,12 @@ public final class EnemyUnit {
     public int timesCracked = 0;
     public int watchCount = 0;
     public String lastPlayerMove = "";
+    public EnemyAI.ActionKind plannedKind = EnemyAI.ActionKind.STRIKE;
     public String intentLabel = "STRIKE";
-    public String intentHint = "Standard attack";
+    public String intentHint = "Direct strike";
     public boolean heavyTelegraph = false;
     public boolean pierceGuardTelegraph = false;
+    public int spDrainTelegraph = 0;
 
     public EnemyUnit(String id, String name, String title, String spriteKey,
                      boolean humanBoss, boolean femaleVoice,

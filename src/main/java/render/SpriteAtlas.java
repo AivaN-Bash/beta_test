@@ -31,14 +31,27 @@ public final class SpriteAtlas {
     public BufferedImage[] battleIdleL, battleRunL, battleSliceL, battlePierceL, battleCrushL, battleCastL, battleHitL, battleDeathL;
 
     public static final class AnimSet {
-        public final BufferedImage[] idleRight, idleLeft, runRight, runLeft, deathRight, deathLeft;
+        public final BufferedImage[] idleRight, idleLeft, runRight, runLeft;
+        public final BufferedImage[] attackRight, attackLeft, hitRight, hitLeft, deathRight, deathLeft;
+        public final boolean bodyA;
+
         public AnimSet(BufferedImage[] idleR, BufferedImage[] runR, BufferedImage[] deathR) {
+            this(idleR, runR, null, null, deathR, false);
+        }
+
+        public AnimSet(BufferedImage[] idleR, BufferedImage[] runR, BufferedImage[] attackR,
+                       BufferedImage[] hitR, BufferedImage[] deathR, boolean bodyA) {
             this.idleRight = idleR;
             this.idleLeft = flipAll(idleR);
             this.runRight = runR != null ? runR : idleR;
             this.runLeft = flipAll(this.runRight);
+            this.attackRight = attackR != null ? attackR : this.runRight;
+            this.attackLeft = flipAll(this.attackRight);
+            this.hitRight = hitR != null ? hitR : idleR;
+            this.hitLeft = flipAll(this.hitRight);
             this.deathRight = deathR != null ? deathR : idleR;
             this.deathLeft = flipAll(this.deathRight);
+            this.bodyA = bodyA;
         }
     }
 
@@ -381,13 +394,203 @@ public final class SpriteAtlas {
         return out;
     }
 
+    /**
+     * Bespoke human outfit layerer on Body_A so every human Warden & Veyr Militia gets full
+     * 64x64 Idle, Run, Weapon Attack (Pierce/Crush/Slice), Hit, and Death animations!
+     * style: 0 = Voss (freezing bridge guard: weathered wool coat, dark winter hood, coal-dusted sleeves)
+     *        1 = Marta (granary mother: burgundy winter shawl, cream flour apron, warm dark bun)
+     *        2 = Veyr Militia (bundled slate-grey guard coat, fur collar, leather watch cap)
+     */
+    private static BufferedImage[] dressHumanNpc(BufferedImage[] frames, int style) {
+        BufferedImage[] out = new BufferedImage[frames.length];
+        for (int i = 0; i < frames.length; i++) out[i] = dressHumanNpcFrame(frames[i], style, i);
+        return out;
+    }
+
+    private static BufferedImage dressHumanNpcFrame(BufferedImage src, int style, int frameIdx) {
+        int w = src.getWidth(), h = src.getHeight();
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+
+        int minX = w, maxX = 0, minY = h, maxY = 0;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int argb = src.getRGB(x, y);
+                out.setRGB(x, y, argb);
+                if (((argb >>> 24) & 0xFF) > 160) {
+                    int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                    if (r > 130 && g > 80 && b > 55 && r > b + 18) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+        }
+        if (minY >= maxY) return out;
+
+        int cx = (minX + maxX) / 2;
+        int bodyH = Math.max(16, maxY - minY + 1);
+        int headBot = minY + Math.round(bodyH * 0.44f);
+        int neckY = headBot + 1;
+        int beltY = minY + Math.round(bodyH * 0.72f);
+        int bootY = minY + Math.round(bodyH * 0.87f);
+        int flutter = (frameIdx % 2 == 0) ? 0 : 1;
+
+        // Back cloak / shawl silhouette for Voss & Marta
+        if (style == 0 || style == 1) {
+            int cloakEdge = style == 0 ? 0xFF171310 : 0xFF281216;
+            int cloakHi   = style == 0 ? 0xFF4D4032 : 0xFF7D343E;
+            int cloakMid  = style == 0 ? 0xFF3A3026 : 0xFF5D242C;
+            for (int y = neckY; y <= beltY + 4; y++) {
+                int prog = y - neckY;
+                int cLeft = cx - 6 - (prog / 5) - (style == 1 ? 0 : flutter);
+                for (int x = Math.max(1, cLeft); x <= cx - 2; x++) {
+                    if (((out.getRGB(x, y) >>> 24) & 0xFF) < 120) {
+                        boolean edge = (x == cLeft || y == beltY + 4 || y == neckY);
+                        out.setRGB(x, y, edge ? cloakEdge : (x == cLeft + 1 ? cloakHi : cloakMid));
+                    }
+                }
+            }
+        }
+
+        // Skin, winter coats, aprons, belts, and boots tailored to each character's personality
+        for (int y = minY; y <= maxY; y++) {
+            for (int x = Math.max(0, minX - 1); x <= Math.min(w - 1, maxX + 1); x++) {
+                int argb = src.getRGB(x, y);
+                if (((argb >>> 24) & 0xFF) < 180) continue;
+                int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                if (!(r > 130 && g > 80 && b > 55 && r > b + 18)) continue;
+
+                boolean hi = r > 202;
+                int rep;
+                if (y < neckY) {
+                    rep = style == 0 ? (hi ? 0xFFE6C8B8 : 0xFFC7A492)
+                        : (style == 1 ? (hi ? 0xFFEFD2BC : 0xFFD0AE96) : (hi ? 0xFFE4C6AF : 0xFFC2A088));
+                } else if (y <= neckY + 2) {
+                    // Scarf / Shawl / Fur watch collar
+                    rep = style == 0 ? (hi ? 0xFF8C693B : 0xFF634827)   // worn ochre wool scarf (Voss)
+                        : (style == 1 ? (hi ? 0xFF8A3842 : 0xFF62242C)  // burgundy winter shawl (Marta)
+                        : (hi ? 0xFF9C886E : 0xFF75644E));              // sheepskin collar (Militia)
+                } else if (y < beltY) {
+                    if (style == 0) {
+                        // Voss: worn brown watch coat + soot-darkened coal cuffs
+                        rep = (x > cx + 3) ? 0xFF2B2826 : (hi ? 0xFF6B553E : 0xFF4C3B2A);
+                    } else if (style == 1) {
+                        // Marta: flour-dusted cream granary apron over burgundy bodice
+                        boolean apron = (x >= cx - 1 && x <= cx + 3);
+                        rep = apron ? (hi ? 0xFFE2D8C8 : 0xFFC2B5A2) : (hi ? 0xFF7C323B : 0xFF5A2128);
+                    } else {
+                        // Veyr Militia: slate-iron padded guard tunic + brass rivet
+                        boolean clasp = (x == cx + 1 && y == neckY + 5);
+                        rep = clasp ? 0xFFD4B26A : (hi ? 0xFF526070 : 0xFF3A4452);
+                    }
+                } else if (y <= beltY + 1) {
+                    rep = (Math.abs(x - cx) <= 1) ? 0xFFC4A66A : 0xFF2A211A;
+                } else if (y < bootY) {
+                    rep = style == 1 ? (hi ? 0xFF524034 : 0xFF3A2C22) : (hi ? 0xFF3E3B38 : 0xFF2A2724);
+                } else {
+                    rep = hi ? 0xFF382A20 : 0xFF211812;
+                }
+                out.setRGB(x, y, rep);
+            }
+        }
+
+        // Distinct headwear / hair silhouette so every character reads instantly from across the screen!
+        int hairTop = Math.max(1, minY - 1);
+        for (int y = hairTop; y <= headBot; y++) {
+            for (int x = Math.max(1, cx - 6); x <= Math.min(w - 2, cx + 5); x++) {
+                int dx = x - cx;
+                boolean cover;
+                if (style == 0) {
+                    // Voss: pulled-up dark slate winter hood + scrappy brow fringe
+                    cover = (y == hairTop && dx >= -4 && dx <= 3)
+                        || (y == minY && dx >= -5 && dx <= 4)
+                        || (y == minY + 1 && dx >= -6 && dx <= 4)
+                        || (dx >= -6 && dx <= -2 && y >= minY + 2 && y <= headBot);
+                } else if (style == 1) {
+                    // Marta: tied-back warm chestnut hair bun + soft winter headscarf
+                    cover = (y == hairTop && dx >= -4 && dx <= 3)
+                        || (y == minY && dx >= -5 && dx <= 4)
+                        || (y == minY + 1 && dx >= -6 && dx <= 3)
+                        || (dx >= -6 && dx <= -2 && y >= minY + 2 && y <= headBot - 1)
+                        || (dx >= -7 && dx <= -5 && y >= minY + 1 && y <= minY + 4);
+                } else {
+                    // Veyr Militia: rounded iron-rimmed winter patrol helm/cap
+                    cover = (y == hairTop && dx >= -4 && dx <= 4)
+                        || (y == minY && dx >= -5 && dx <= 5)
+                        || (y == minY + 1 && dx >= -5 && dx <= 5);
+                }
+                if (!cover) continue;
+                boolean outline = (y == hairTop) || (dx <= -6);
+                int col;
+                if (style == 0) col = outline ? 0xFF14161A : (y <= minY ? 0xFF49525E : 0xFF313842);
+                else if (style == 1) col = outline ? 0xFF1C120E : (y == minY ? 0xFF7B4C32 : 0xFF563220);
+                else col = outline ? 0xFF161A20 : (y == minY + 1 ? 0xFF8C98A8 : 0xFF566270);
+                out.setRGB(x, y, col);
+            }
+        }
+        return out;
+    }
+
+    /** Mutes bright lime-green orc skin into earthy bog-moss or alpine tundra tones for our dark-fantasy palette. */
+    private static BufferedImage[] muteMobPalette(BufferedImage[] frames, boolean alpineTundra) {
+        if (frames == null) return null;
+        BufferedImage[] out = new BufferedImage[frames.length];
+        for (int i = 0; i < frames.length; i++) {
+            BufferedImage src = frames[i];
+            int w = src.getWidth(), h = src.getHeight();
+            BufferedImage dst = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int argb = src.getRGB(x, y);
+                    int a = (argb >>> 24) & 0xFF;
+                    if (a < 80) continue;
+                    int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                    if (r < 34 && g < 34 && b < 34) {
+                        dst.setRGB(x, y, argb);
+                    } else if (g > r + 10 && g > b + 12) {
+                        int lum = (r * 299 + g * 587 + b * 114) / 1000;
+                        int nr = alpineTundra ? Math.min(255, Math.round(lum * 0.62f + 18)) : Math.min(255, Math.round(lum * 0.72f + 12));
+                        int ng = alpineTundra ? Math.min(255, Math.round(lum * 0.68f + 22)) : Math.min(255, Math.round(lum * 0.76f + 8));
+                        int nb = alpineTundra ? Math.min(255, Math.round(lum * 0.74f + 28)) : Math.min(255, Math.round(lum * 0.56f + 6));
+                        dst.setRGB(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+                    } else {
+                        dst.setRGB(x, y, argb);
+                    }
+                }
+            }
+            out[i] = dst;
+        }
+        return out;
+    }
+
     private void loadActorAnimations() {
         String a = CRAWLER + "actors/";
         String p = CRAWLER + "player/";
+        BufferedImage[] baseIdle   = sliceHorizontal(p + "Idle_Side-Sheet.png", 64, 64);
+        BufferedImage[] baseRun    = sliceHorizontal(p + "Run_Side-Sheet.png", 64, 64);
+        BufferedImage[] baseSlice  = sliceHorizontal(p + "Slice_Side-Sheet.png", 64, 64);
+        BufferedImage[] basePierce = sliceHorizontal(p + "Pierce_Side-Sheet.png", 64, 64);
+        BufferedImage[] baseCrush  = sliceHorizontal(p + "Crush_Side-Sheet.png", 64, 64);
+        BufferedImage[] baseHit    = sliceHorizontal(p + "Hit_Side-Sheet.png", 64, 64);
+        BufferedImage[] baseDeath  = sliceHorizontal(p + "Death_Side-Sheet.png", 64, 64);
+
+        // Bespoke Story Human Wardens & Militia (full 64x64 Idle + Run + Weapon Attack + Hit + Death!)
         actors.put("soren", new AnimSet(
-            dressSoren(sliceHorizontal(p + "Idle_Side-Sheet.png", 64, 64)),
-            dressSoren(sliceHorizontal(p + "Run_Side-Sheet.png", 64, 64)),
-            dressSoren(sliceHorizontal(p + "Death_Side-Sheet.png", 64, 64))));
+            dressSoren(baseIdle), dressSoren(baseRun), dressSoren(basePierce),
+            dressSoren(baseHit), dressSoren(baseDeath), true));
+        actors.put("voss", new AnimSet(
+            dressHumanNpc(baseIdle, 0), dressHumanNpc(baseRun, 0), dressHumanNpc(basePierce, 0),
+            dressHumanNpc(baseHit, 0), dressHumanNpc(baseDeath, 0), true));
+        actors.put("marta", new AnimSet(
+            dressHumanNpc(baseIdle, 1), dressHumanNpc(baseRun, 1), dressHumanNpc(baseCrush, 1),
+            dressHumanNpc(baseHit, 1), dressHumanNpc(baseDeath, 1), true));
+        actors.put("militia", new AnimSet(
+            dressHumanNpc(baseIdle, 2), dressHumanNpc(baseRun, 2), dressHumanNpc(baseCrush, 2),
+            dressHumanNpc(baseHit, 2), dressHumanNpc(baseDeath, 2), true));
+
+        // Armored Boss & Town Cast
         actors.put("knight", new AnimSet(
             sliceHorizontal(a + "knight_idle.png", 32, 32),
             sliceHorizontal(a + "knight_run.png", 64, 64),
@@ -402,21 +605,35 @@ public final class SpriteAtlas {
             sliceHorizontal(a + "wizzard_death.png", 64, 32)));
         actors.put("peasant", new AnimSet(
             sliceHorizontal(a + "peasant_idle.png", 64, 64),
-            sliceHorizontal(a + "peasant_walk.png", 64, 64), null));
+            sliceHorizontal(a + "peasant_walk.png", 64, 64), null, null, null, true));
         actors.put("tavern_a", new AnimSet(
             sliceHorizontal(a + "tavern_a_idle.png", 64, 64),
-            sliceHorizontal(a + "tavern_a_walk.png", 64, 64), null));
+            sliceHorizontal(a + "tavern_a_walk.png", 64, 64), null, null, null, true));
         actors.put("tavern_b", new AnimSet(
             sliceHorizontal(a + "tavern_b_idle.png", 64, 64),
-            sliceHorizontal(a + "tavern_b_walk.png", 64, 64), null));
+            sliceHorizontal(a + "tavern_b_walk.png", 64, 64), null, null, null, true));
+
+        // 5 Distinct Harmonized Regional Monster / Enemy Archetypes (ZERO neon green, ZERO visual reuse!)
         actors.put("orc_rogue", new AnimSet(
-            sliceHorizontal(a + "orc_rogue_idle.png", 32, 32),
-            sliceHorizontal(a + "orc_rogue_run.png", 64, 64),
-            sliceHorizontal(a + "orc_rogue_death.png", 64, 64)));
+            muteMobPalette(sliceHorizontal(a + "orc_rogue_idle.png", 32, 32), false),
+            muteMobPalette(sliceHorizontal(a + "orc_rogue_run.png", 64, 64), false),
+            muteMobPalette(sliceHorizontal(a + "orc_rogue_death.png", 64, 64), false)));
+        actors.put("orc_warrior", new AnimSet(
+            muteMobPalette(sliceHorizontal(a + "orc_warrior_idle.png", 32, 32), true),
+            muteMobPalette(sliceHorizontal(a + "orc_warrior_run.png", 64, 64), true),
+            muteMobPalette(sliceHorizontal(a + "orc_warrior_death.png", 96, 80), true)));
         actors.put("skel_warrior", new AnimSet(
-            sliceHorizontal(a + "skel_warrior_idle.png", 32, 32),
-            sliceHorizontal(a + "skel_warrior_run.png", 64, 64),
-            sliceHorizontal(a + "skel_warrior_death.png", 64, 48)));
+            harmonizeAll(sliceHorizontal(a + "skel_warrior_idle.png", 32, 32), 0.78f, 0.92f, new Color(46, 62, 82, 38)),
+            harmonizeAll(sliceHorizontal(a + "skel_warrior_run.png", 64, 64), 0.78f, 0.92f, new Color(46, 62, 82, 38)),
+            harmonizeAll(sliceHorizontal(a + "skel_warrior_death.png", 64, 48), 0.78f, 0.92f, new Color(46, 62, 82, 38))));
+        actors.put("skel_rogue", new AnimSet(
+            harmonizeAll(sliceHorizontal(a + "skel_rogue_idle.png", 32, 32), 0.82f, 0.92f, new Color(36, 48, 66, 36)),
+            harmonizeAll(sliceHorizontal(a + "skel_rogue_run.png", 64, 64), 0.82f, 0.92f, new Color(36, 48, 66, 36)),
+            harmonizeAll(sliceHorizontal(a + "skel_rogue_death.png", 64, 64), 0.82f, 0.92f, new Color(36, 48, 66, 36))));
+        actors.put("skel_mage", new AnimSet(
+            harmonizeAll(sliceHorizontal(a + "skel_mage_idle.png", 32, 32), 0.76f, 0.94f, new Color(56, 88, 124, 52)),
+            harmonizeAll(sliceHorizontal(a + "skel_mage_run.png", 64, 64), 0.76f, 0.94f, new Color(56, 88, 124, 52)),
+            harmonizeAll(sliceHorizontal(a + "skel_mage_death.png", 64, 64), 0.76f, 0.94f, new Color(56, 88, 124, 52))));
     }
 
     private void loadRealTilesAndProps() {

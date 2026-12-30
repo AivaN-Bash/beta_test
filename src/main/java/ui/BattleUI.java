@@ -189,25 +189,40 @@ public final class BattleUI {
             int f = Math.min(eset.deathRight.length - 1, (int) (pFrac * eset.deathRight.length));
             enemyFrame = eset.deathRight[f];
         } else if (eng.phase == CombatEngine.Phase.ENEMY_ANIM) {
-            float charge = (pFrac < 0.45f) ? (pFrac / 0.45f) : (1f - (pFrac - 0.45f) / 0.55f);
-            enemyX = enemyBaseX + Math.round(charge * 340);
-            int idx = ((int) (pFrac * eset.runRight.length * 2)) % eset.runRight.length;
-            enemyFrame = eset.runRight[idx];
-        } else if (eng.phase == CombatEngine.Phase.PLAYER_ANIM && pFrac > 0.45f && !eng.lastFloatingHeal) {
+            boolean selfCast = eng.activeEnemyVfxOnSelf;
+            if (selfCast) {
+                int idx = Math.min(eset.attackRight.length - 1, (int) (pFrac * eset.attackRight.length));
+                enemyFrame = eset.bodyA ? eset.attackRight[idx] : eset.idleRight[idx % eset.idleRight.length];
+            } else {
+                float lunge = (pFrac < 0.28f) ? (pFrac / 0.28f) : (pFrac < 0.78f ? 1f : (1f - (pFrac - 0.78f) / 0.22f));
+                enemyX = enemyBaseX + Math.round(lunge * 330);
+                if (eset.bodyA && pFrac >= 0.26f && pFrac < 0.80f) {
+                    float aFrac = (pFrac - 0.26f) / 0.54f;
+                    int idx = Math.min(eset.attackRight.length - 1, (int) (aFrac * eset.attackRight.length));
+                    enemyFrame = eset.attackRight[idx];
+                } else {
+                    int idx = ((int) (pFrac * eset.runRight.length * 2)) % eset.runRight.length;
+                    enemyFrame = eset.runRight[idx];
+                }
+            }
+        } else if (eng.phase == CombatEngine.Phase.PLAYER_ANIM && pFrac > 0.42f && !eng.lastFloatingHeal && !eng.activePlayerVfxOnSelf) {
             enemyX = enemyBaseX - 16;
-            enemyFrame = eset.idleRight[0];
+            int idx = Math.min(eset.hitRight.length - 1, (int) (((pFrac - 0.42f) / 0.58f) * eset.hitRight.length));
+            enemyFrame = eset.hitRight[idx];
         } else {
             int idx = ((int) (timeSec * 5.2f)) % eset.idleRight.length;
             enemyFrame = eset.idleRight[idx];
         }
 
-        boolean isBodyAEnemy = "soren".equals(e.spriteKey) || "tavern_a".equals(e.spriteKey) || "peasant".equals(e.spriteKey);
-        int eW = isBodyAEnemy ? 192 : (enemyFrame.getWidth() > 48 ? 196 : 168);
-        int eH = isBodyAEnemy ? 192 : (enemyFrame.getHeight() > 48 ? 196 : 168);
-        int eDrawY = isBodyAEnemy ? (floorY - 126) : (floorY - eH + 22);
+        boolean isBodyAEnemy = eset.bodyA;
+        boolean paddedMobFrame = !isBodyAEnemy && enemyFrame.getWidth() > 48;
+        int eW = isBodyAEnemy ? 192 : (paddedMobFrame ? 304 : 156);
+        int eH = isBodyAEnemy ? 192 : (paddedMobFrame ? Math.round(304f * enemyFrame.getHeight() / enemyFrame.getWidth()) : 156);
+        int eDrawX = paddedMobFrame ? (enemyX - 74) : enemyX;
+        int eDrawY = isBodyAEnemy ? (floorY - 126) : (paddedMobFrame ? (floorY - eH + 46) : (floorY - eH + 22));
         g2.setColor(new Color(8, 7, 6, 165));
-        g2.fillOval(enemyX + (isBodyAEnemy ? 42 : 24), floorY + 2, isBodyAEnemy ? 106 : 124, 24);
-        g2.drawImage(enemyFrame, enemyX, eDrawY, eW, eH, null);
+        g2.fillOval(enemyX + (isBodyAEnemy ? 42 : 20), floorY + 2, isBodyAEnemy ? 106 : 118, 24);
+        g2.drawImage(enemyFrame, eDrawX, eDrawY, eW, eH, null);
 
         // Non-Blocking Enemy Talk-Back Speech Bubble (pulses softly when they reply — auto-wraps cleanly!)
         if (eng.enemyBark != null && !eng.enemyBark.isEmpty() && eng.phase != CombatEngine.Phase.SPEAK_CHOICE) {
@@ -238,10 +253,14 @@ public final class BattleUI {
         g2.drawString(dispName, vx, vy);
         int nameW = g2.getFontMetrics().stringWidth(dispName);
         g2.setFont(Theme.NUM_SM);
-        g2.setColor(e.crackedTurns > 0 ? Theme.BREAK_GOLD : (e.counterStance ? Theme.WEAK_RED : Theme.TAUPE));
+        g2.setColor(e.crackedTurns > 0 ? Theme.BREAK_GOLD
+            : (e.counterStance || e.ironGuard ? Theme.WEAK_RED
+            : (e.baitOpening ? Theme.GOLD : Theme.TAUPE)));
         String statusTag = e.crackedTurns > 0
             ? Loc.t("  CRACKED (" + e.crackedTurns + "t)", "  การ์ดแตก (" + e.crackedTurns + " เทิร์น)")
-            : (e.counterStance ? Loc.t("  COUNTER READY", "  พร้อมสวนกลับ!") : ("  Lv." + e.level));
+            : (e.counterStance ? Loc.t("  COUNTER READY", "  พร้อมสวนกลับ!")
+            : (e.ironGuard ? Loc.t("  IRON GUARD", "  การ์ดเหล็ก")
+            : (e.baitOpening ? Loc.t("  RIBS OPEN!", "  เปิดช่อง!") : ("  Lv." + e.level))));
         g2.drawString(statusTag, vx + nameW, vy);
 
         Theme.drawSleekBar(g2, vx, vy + 8, 240, 6, e.hp, e.maxHp, Theme.WEAK_RED);
@@ -271,14 +290,18 @@ public final class BattleUI {
         g2.setColor(e.canLayArms() ? Theme.BREAK_GOLD : (e.enraged ? Theme.WEAK_RED : Theme.PARCHMENT));
         g2.drawString(Loc.enemyMood(e.moodLabel()), wx + 10, vy + 35);
 
-        // Crystal-clear NEXT MOVE hint so any player knows WHY to Guard, Heal, Hit WEAK, or Talk!
+        // Crystal-clear NEXT MOVE hint so any player knows WHY to Guard, Heal, Hit WEAK to Disrupt, or Talk!
         if (e.hp > 0 && !e.spared) {
             String nextLine = Loc.t("NEXT: ", "เทิร์นหน้า: ") + Loc.intentLabel(e.intentLabel)
                 + " — " + Loc.intentHint(e.intentHint);
             g2.setFont(Theme.BODY_SM);
-            Color nextCol = (e.heavyTelegraph || e.pierceGuardTelegraph || "COUNTER STANCE".equals(e.intentLabel))
-                ? Theme.BREAK_GOLD : Theme.PARCHMENT;
-            g2.setColor(new Color(14, 12, 11, 198));
+            boolean urgent = e.heavyTelegraph || e.pierceGuardTelegraph || e.spDrainTelegraph > 0
+                || e.plannedKind == EnemyAI.ActionKind.COUNTER_READY
+                || e.plannedKind == EnemyAI.ActionKind.SELF_HEAL
+                || e.plannedKind == EnemyAI.ActionKind.BLIND_STRIKE
+                || e.plannedKind == EnemyAI.ActionKind.BAIT_OPENING;
+            Color nextCol = urgent ? Theme.BREAK_GOLD : Theme.PARCHMENT;
+            g2.setColor(new Color(14, 12, 11, 206));
             int nw = g2.getFontMetrics().stringWidth(nextLine) + 18;
             g2.fillRect(vx - 4, vy + 48, nw, 24);
             g2.setColor(nextCol);

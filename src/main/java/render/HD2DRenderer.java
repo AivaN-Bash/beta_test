@@ -1088,7 +1088,8 @@ public final class HD2DRenderer {
             if (atlas.houseSnowTimber != null) g2.drawImage(atlas.houseSnowTimber, 46, 90, 232, 232, null);
             if (atlas.houseSnowSlate != null) g2.drawImage(atlas.houseSnowSlate, w - 284, 90, 232, 232, null);
             if (atlas.marketStall != null) g2.drawImage(atlas.marketStall, 312, 216, 126, 98, null);
-            if (atlas.stoneWell != null) g2.drawImage(atlas.stoneWell, w - 414, 228, 72, 82, null);
+            BufferedImage gWell = atlas.stoneWellCobble != null ? atlas.stoneWellCobble : atlas.stoneWellSnow;
+            if (gWell != null) g2.drawImage(gWell, w - 414, 228, 72, 82, null);
             if (atlas.pineSnow != null) {
                 g2.drawImage(atlas.pineSnow, 466, 100, 118, 206, null);
                 g2.drawImage(atlas.pineSnow, w - 586, 100, 118, 206, null);

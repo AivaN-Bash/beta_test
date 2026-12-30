@@ -377,7 +377,7 @@ public final class MapFactory {
         m.addProp(20, 5, PropKind.ROCK_ICE);
         m.addProp(16, 17, PropKind.FROST_PATCH);
 
-        m.npcs.add(new NPC("voss_npc", "Voss", "BRIDGE GUARD", "rogue", 12, 9, TILE, false, true, "voss"));
+        m.npcs.add(new NPC("voss_npc", "Voss", "BRIDGE GUARD", "voss", 12, 9, TILE, false, true, "voss"));
 
         // Clue anchored directly on the south-east bridgehead lantern post!
         m.clues.add(new GameMap.WorldClue("rule_one_post", 15, 15, "Three-Dot Iron Spike",
@@ -478,8 +478,8 @@ public final class MapFactory {
         // Reactive Veyr townsfolk + Patrol + Boss #2 Marta (ZERO NPC-stall overlap!)
         m.npcs.add(new NPC("veyr_villager", "Edith", "VEYR RESIDENT", "peasant", 9, 12, TILE, true, false, null));
         m.npcs.add(new NPC("veyr_shoveler", "Tomasz", "TOWNSPERSON", "peasant", 16, 14, TILE, false, false, null));
-        m.npcs.add(new NPC("ration_lookout", "Ration Lookout", "MILITIA", "orc_rogue", 18, 13, TILE, false, true, "ration_lookout"));
-        m.npcs.add(new NPC("marta_npc", "Marta", "GRANARY WARDEN", "tavern_a", 13, 7, TILE, true, true, "marta"));
+        m.npcs.add(new NPC("ration_lookout", "Ration Lookout", "MILITIA", "militia", 18, 13, TILE, false, true, "ration_lookout"));
+        m.npcs.add(new NPC("marta_npc", "Marta", "GRANARY WARDEN", "marta", 13, 7, TILE, true, true, "marta"));
 
         // Clue anchored directly ON the hayloft straw pile behind the grain sacks!
         m.clues.add(new GameMap.WorldClue("hayloft_cough", 18, 5, "Hayloft Slats",

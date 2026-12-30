@@ -4,204 +4,414 @@ import entity.Player;
 import story.Loc;
 
 /**
- * Sharp, Readable Enemy Combat AI:
- *  - Punishes blind Attack spam with Counter Stance / Iron Guard
- *  - Punishes repeated passive Guard spam with Guard-Piercing Lunge
- *  - Presses advantage cleanly when Bram's HP drops below 42%
- *  - Gives crystal-clear 1-line NEXT MOVE hints so players always understand WHY & WHAT to do!
+ * Archetype-Driven Tactical Enemy Combat AI for THE LEDGER OF VEYR:
+ *  - Every boss & regional monster uses distinct signature skills tied to its personality & lore
+ *  - Telegraph-and-Counterplay chess loop:
+ *      * HEAVY_CLEAVE / SP_CHILL / SELF_HEAL -> Guard to negate/absorb OR hit WEAK with a Skill to DISRUPT!
+ *      * COUNTER_READY -> Punishes blind basic Attack spam; counter with Skills, Talk, or Guard!
+ *      * GUARD_PIERCE  -> Punishes passive 2-turn Guard turtling; hit WEAK to disrupt or Heal!
+ *      * IRON_GUARD    -> Halves physical Force; shatter with WEAK Skills or Talk!
+ *      * BAIT_OPENING  -> Capt. Dain drops his ribs open (+1.35x Steel dmg OR huge Talk breakthrough!)
+ *      * BLIND_STRIKE  -> Marta's Flour Cloud dims next basic Attack; answer with Skills, Talk, or Guard!
  */
 public final class EnemyAI {
-    public enum ActionKind { STRIKE, HEAVY_CLEAVE, IRON_GUARD, COUNTER_READY, GUARD_PIERCE, RALLY_RAGE }
+    public enum ActionKind {
+        STRIKE,
+        HEAVY_CLEAVE,
+        IRON_GUARD,
+        COUNTER_READY,
+        GUARD_PIERCE,
+        SP_CHILL,
+        SELF_HEAL,
+        BLIND_STRIKE,
+        BAIT_OPENING,
+        RALLY_RAGE
+    }
 
     public static final class Decision {
         public final ActionKind kind;
         public final float dmgMultiplier;
         public final boolean piercesGuard;
+        public final int spDrain;
+        public final float selfHealFrac;
+        public final boolean blindsNextBasic;
+        public final String vfxOverride;
         public final String bark;
 
-        public Decision(ActionKind kind, float dmgMultiplier, boolean piercesGuard, String bark) {
+        public Decision(ActionKind kind, float dmgMultiplier, boolean piercesGuard,
+                        int spDrain, float selfHealFrac, boolean blindsNextBasic,
+                        String vfxOverride, String bark) {
             this.kind = kind;
             this.dmgMultiplier = dmgMultiplier;
             this.piercesGuard = piercesGuard;
+            this.spDrain = spDrain;
+            this.selfHealFrac = selfHealFrac;
+            this.blindsNextBasic = blindsNextBasic;
+            this.vfxOverride = vfxOverride;
             this.bark = bark;
         }
+    }
+
+    private static void plan(EnemyUnit e, ActionKind kind, String label, String hint,
+                             boolean heavy, boolean pierce, int spDrain) {
+        e.plannedKind = kind;
+        e.intentLabel = label;
+        e.intentHint = hint;
+        e.heavyTelegraph = heavy;
+        e.pierceGuardTelegraph = pierce;
+        e.spDrainTelegraph = spDrain;
     }
 
     public static void prepareNextIntent(EnemyUnit e, Player p, Difficulty diff, int turn) {
         e.heavyTelegraph = false;
         e.pierceGuardTelegraph = false;
+        e.spDrainTelegraph = 0;
+        e.intentDisrupted = false;
+        e.baitOpening = false;
+
         float hpRatio = (float) e.hp / Math.max(1, e.maxHp);
         float playerHpRatio = (float) p.stats.hp / Math.max(1, p.stats.maxHp);
+        boolean hard = (diff == Difficulty.HARD);
+        boolean easy = (diff == Difficulty.EASY);
 
         if (e.canLayArms()) {
-            e.intentLabel = "WAVERING";
-            e.intentHint = "Guard lowered — Offer Mercy to end peacefully";
+            plan(e, ActionKind.STRIKE, "WAVERING",
+                "Guard lowered — Offer Mercy to end peacefully", false, false, 0);
             return;
         }
 
-        if (diff == Difficulty.EASY) {
-            if (turn % 3 == 0) {
-                e.intentLabel = "HEAVY BLOW";
-                e.intentHint = "Big hit coming — Guard to cut damage!";
-                e.heavyTelegraph = true;
-            } else {
-                e.intentLabel = "STRIKE";
-                e.intentHint = "Steady attack";
-            }
+        // Universal anti-spam tactical punish on NORMAL & HARD
+        if (!easy && e.consecutiveGuardTurns >= 2) {
+            String lbl = switch (e.id) {
+                case "soren"        -> "SEAM RIP (CH. IV)";
+                case "gorge_prowler"-> "ICE-DAGGER LUNGE";
+                case "dain"         -> "BREACH LUNGE";
+                case "kalt_deserter"-> "BREACH THRUST";
+                default             -> "GUARD BREAKER";
+            };
+            plan(e, ActionKind.GUARD_PIERCE, lbl,
+                "Cuts through Guard — hit WEAK to disrupt or Heal!", false, true, 0);
             return;
         }
 
-        // Sharp Counter-Play: Punish Attack spam on bosses & sharp enemies!
-        if (e.consecutiveBladeTurns >= 2 && !e.counterStance && e.crackedTurns == 0 && (e.humanBoss || diff == Difficulty.HARD)) {
-            e.intentLabel = "COUNTER STANCE";
-            e.intentHint = "Watching for Attack — use Skills, Talk, or Guard!";
+        if (!easy && e.consecutiveBladeTurns >= 2 && !e.counterStance && e.crackedTurns == 0
+            && (e.humanBoss || "gorge_prowler".equals(e.id) || hard)) {
+            String lbl = switch (e.id) {
+                case "soren"         -> "LEDGER PARRY (CH. II)";
+                case "dain"          -> "KALT SHIELD WALL";
+                case "gorge_prowler" -> "SHADOW FEINT";
+                case "voss"          -> "HALBERD BRACE";
+                default              -> "COUNTER STANCE";
+            };
+            plan(e, ActionKind.COUNTER_READY, lbl,
+                "Counters basic Attack — use Skills, Talk, or Guard!", false, false, 0);
             return;
         }
 
-        // Sharp Counter-Play: Punish passive Guard spam!
-        if (e.consecutiveGuardTurns >= 2) {
-            e.intentLabel = "GUARD BREAKER";
-            e.intentHint = "Cuts through Guard — strike WEAK or Heal!";
-            e.pierceGuardTelegraph = true;
-            return;
+        // ---- ARCHETYPE-SPECIFIC PERSONALITY AI ----
+        switch (e.id) {
+            case "voss" -> {
+                if (!easy && p.stats.sp >= 14 && (turn == 2 || (hard && turn % 3 == 2))) {
+                    plan(e, ActionKind.SP_CHILL, "BRAZIER EMBERS",
+                        "Burns SP! Guard to block or hit WEAK to cancel!", false, false, 7);
+                    return;
+                }
+                if (turn % 3 == 0 || (playerHpRatio < 0.42f && hard)) {
+                    plan(e, ActionKind.HEAVY_CLEAVE, "HALBERD SWEEP",
+                        "Heavy sweep — Guard or hit WEAK to disrupt!", true, false, 0);
+                    return;
+                }
+                if (!easy && e.forceHitsTaken >= 2 && !e.ironGuard && e.crackedTurns == 0 && turn % 2 == 1) {
+                    plan(e, ActionKind.IRON_GUARD, "PANICKED BRACE",
+                        "Bracing shaft — hit WEAK or Talk to crack!", false, false, 0);
+                    return;
+                }
+            }
+            case "marta" -> {
+                if (!easy && hpRatio < 0.62f && e.crackedTurns == 0 && turn % 3 == 2) {
+                    plan(e, ActionKind.SELF_HEAL, "CATCH BREATH",
+                        "Recovering HP — hit WEAK to interrupt or Talk!", false, false, 0);
+                    return;
+                }
+                if (!easy && (turn == 2 || (turn % 4 == 1 && !e.blindedPlayer))) {
+                    plan(e, ActionKind.BLIND_STRIKE, "FLOUR CLOUD",
+                        "Dims basic Attack — answer with Skills or Guard!", false, false, 0);
+                    return;
+                }
+                if (turn % 3 == 0 || (hpRatio < 0.45f && turn % 2 == 0)) {
+                    plan(e, ActionKind.HEAVY_CLEAVE, "IRON BAR SMASH",
+                        "Reckless heavy smash — Guard or hit WEAK!", true, false, 0);
+                    return;
+                }
+            }
+            case "dain" -> {
+                if (hpRatio < 0.72f && turn % 4 == 2 && !e.ironGuard) {
+                    e.baitOpening = true;
+                    plan(e, ActionKind.BAIT_OPENING, "BROKEN OPENING",
+                        "Leaves ribs open — Talk for deep read or test restraint!", false, false, 0);
+                    return;
+                }
+                if (!easy && !e.ironGuard && e.crackedTurns == 0 && (turn == 2 || (hard && turn % 3 == 1))) {
+                    plan(e, ActionKind.IRON_GUARD, "KALT SHIELD WALL",
+                        "Heavy armor brace — shatter with WEAK Skills!", false, false, 0);
+                    return;
+                }
+                if (turn % 3 == 0 || (playerHpRatio < 0.45f && !easy)) {
+                    plan(e, ActionKind.HEAVY_CLEAVE, "GARRISON CLEAVE",
+                        "Heavy 2-hand cleave — Guard or hit WEAK to disrupt!", true, false, 0);
+                    return;
+                }
+            }
+            case "soren" -> {
+                if (turn % 3 == 0 || (playerHpRatio < 0.48f && !easy)) {
+                    plan(e, ActionKind.HEAVY_CLEAVE, "KALT EXECUTION",
+                        "Lethal finisher — MUST Guard or hit WEAK to cancel!", true, false, 0);
+                    return;
+                }
+                if (!easy && (turn == 2 || (p.stats.sp >= 16 && turn % 3 == 2))) {
+                    plan(e, ActionKind.SP_CHILL, "FROST-WEIR SURGE",
+                        "Glacial SP chill — Guard to block or hit WEAK!", false, false, 8);
+                    return;
+                }
+                if (!easy && !e.counterStance && e.crackedTurns == 0 && (turn % 4 == 1 || hard && e.forceHitsTaken >= 1)) {
+                    plan(e, ActionKind.COUNTER_READY, "LEDGER PARRY (CH. II)",
+                        "Reads Blade — hit WEAK (Blunt/Chime/Ember) or Talk!", false, false, 0);
+                    return;
+                }
+            }
+            case "mire_scavenger" -> {
+                if (!easy && !e.ironGuard && e.crackedTurns == 0 && turn % 3 == 2) {
+                    plan(e, ActionKind.IRON_GUARD, "MUD HUNKER",
+                        "Crouched low — hit WEAK (Blunt/Ember) to crack!", false, false, 0);
+                    return;
+                }
+                if (turn % 3 == 0) {
+                    plan(e, ActionKind.HEAVY_CLEAVE, "REED AMBUSH",
+                        "Lunging out of brush — Guard or hit WEAK!", true, false, 0);
+                    return;
+                }
+            }
+            case "gorge_prowler" -> {
+                if (!easy && !e.counterStance && e.crackedTurns == 0 && turn % 3 == 2) {
+                    plan(e, ActionKind.COUNTER_READY, "SHADOW FEINT",
+                        "Waiting to counter Attack — use Skills or Guard!", false, false, 0);
+                    return;
+                }
+                if (turn % 3 == 0) {
+                    plan(e, ActionKind.GUARD_PIERCE, "ICE-DAGGER LUNGE",
+                        "Slips past Guard — hit WEAK to cancel or Heal!", false, true, 0);
+                    return;
+                }
+            }
+            case "ration_lookout" -> {
+                if (!easy && !e.ironGuard && e.crackedTurns == 0 && turn % 3 == 2) {
+                    plan(e, ActionKind.IRON_GUARD, "BATON BRACE",
+                        "Bracing club — crack with WEAK (Slash/Ember)!", false, false, 0);
+                    return;
+                }
+                if (turn % 3 == 0) {
+                    plan(e, ActionKind.HEAVY_CLEAVE, "CURFEW SWEEP",
+                        "Heavy baton swing — Guard or disrupt with WEAK!", true, false, 0);
+                    return;
+                }
+            }
+            case "snow_marauder" -> {
+                if (hpRatio < 0.65f && !e.enraged && !easy) {
+                    plan(e, ActionKind.RALLY_RAGE, "STARVED FRENZY",
+                        "Building rage — calm with Steady Breath or hit WEAK!", false, false, 0);
+                    return;
+                }
+                if (turn % 2 == 0) {
+                    plan(e, ActionKind.HEAVY_CLEAVE, "FROST-BITTEN CHARGE",
+                        "Brutal brute charge — Guard or disrupt with WEAK!", true, false, 0);
+                    return;
+                }
+            }
+            case "kalt_deserter" -> {
+                if (!easy && !e.ironGuard && e.crackedTurns == 0 && turn % 3 == 1) {
+                    plan(e, ActionKind.IRON_GUARD, "3RD CO. PHALANX",
+                        "Tight Kalt guard — crack with Blunt/Chime/Ember!", false, false, 0);
+                    return;
+                }
+                if (turn % 3 == 0) {
+                    plan(e, ActionKind.GUARD_PIERCE, "BREACH THRUST",
+                        "Pierces Guard — hit WEAK to disrupt!", false, true, 0);
+                    return;
+                }
+            }
+            case "siege_remnant" -> {
+                if (!easy && hpRatio < 0.58f && e.crackedTurns == 0 && turn % 3 == 2) {
+                    plan(e, ActionKind.SELF_HEAL, "VEIL OF FROST",
+                        "Gathering frost to heal — hit WEAK to interrupt!", false, false, 0);
+                    return;
+                }
+                if (turn % 2 == 0) {
+                    plan(e, ActionKind.SP_CHILL, "GLACIAL DRAIN",
+                        "Chills HP & SP — Guard to block or hit WEAK!", false, false, 7);
+                    return;
+                }
+            }
+            default -> {
+                if (turn % 3 == 0) {
+                    plan(e, ActionKind.HEAVY_CLEAVE, "HEAVY BLOW",
+                        "Big hit coming — Guard or hit WEAK to disrupt!", true, false, 0);
+                    return;
+                }
+            }
         }
 
-        // Sharp Hard/Normal Pressure on low player HP
-        if (playerHpRatio < 0.42f && (diff == Difficulty.HARD || turn % 2 == 0)) {
-            e.intentLabel = "PRESSING BLOW";
-            e.intentHint = "Targeting low HP — Guard or drink Tonic!";
-            e.heavyTelegraph = true;
-            return;
-        }
-
-        if (diff == Difficulty.HARD) {
-            if (e.forceHitsTaken >= 2 && !e.ironGuard && e.crackedTurns == 0 && turn % 2 == 0) {
-                e.intentLabel = "IRON GUARD";
-                e.intentHint = "Bracing armor — hit WEAK to crack guard!";
-                return;
-            }
-            if (hpRatio < 0.48f && !e.enraged) {
-                e.intentLabel = "SHARP FOCUS";
-                e.intentHint = "Building rage — Steady Breath calms them";
-                return;
-            }
-            if (turn % 3 == 0) {
-                e.intentLabel = "HEAVY BLOW";
-                e.intentHint = "Heavy strike incoming — Guard!";
-                e.heavyTelegraph = true;
-                return;
-            }
-        } else { // NORMAL
-            if (e.timesCracked >= 1 && !e.ironGuard && e.crackedTurns == 0 && turn % 3 == 1) {
-                e.intentLabel = "STEADY GUARD";
-                e.intentHint = "Bracing — hit WEAK or Talk";
-                return;
-            }
-            if (hpRatio < 0.45f && turn % 2 == 0) {
-                e.intentLabel = "HEAVY BLOW";
-                e.intentHint = "Desperate heavy hit — Guard!";
-                e.heavyTelegraph = true;
-                return;
-            }
-        }
-
-        e.intentLabel = "STRIKE";
-        e.intentHint = "Direct strike";
+        plan(e, ActionKind.STRIKE, "STRIKE", "Direct strike", false, false, 0);
     }
 
     public static Decision executeTurn(EnemyUnit e, Player p, Difficulty diff, int turn) {
         String eName = Loc.enemyName(e.id, e.name);
+
+        // If Bram hit WEAK and disrupted a telegraphed windup skill, enemy stumbles into a weak recovery!
+        if (e.intentDisrupted) {
+            e.intentDisrupted = false;
+            return new Decision(ActionKind.STRIKE, 0.45f, false, 0, 0f, false, "hit_spark",
+                Loc.t(eName + " stumbles off-balance as the windup collapses!",
+                      eName + " เสียจังหวะจนท่าใหญ่พังไม่เป็นท่า!"));
+        }
+
         if (e.canLayArms()) {
-            return new Decision(ActionKind.STRIKE, 0.28f, false,
+            return new Decision(ActionKind.STRIKE, 0.28f, false, 0, 0f, false, "hit_spark",
                 Loc.t(eName + " lets the weapon dip. \"Say it plainly, then.\"",
                       eName + " ค่อยๆ ลดอาวุธลง \"มีอะไรก็พูดมาตรงๆ เหอะ\""));
         }
 
-        if ("COUNTER STANCE".equals(e.intentLabel)) {
-            e.counterStance = true;
-            String line = "soren".equals(e.id)
-                ? Loc.t("\"Same rhythm twice. Swing again and I'll take your wrist.\"",
-                        "\"จังหวะเดิมซ้ำสองรอบแล้ว ฟันมาอีกครั้งผมตัดข้อมือคุณแน่\"")
-                : (e.humanBoss ? Loc.t("\"Swinging blind! Come on—try that cut again!\"",
-                                       "\"ฟันมั่วซั่วนักนะมึง! เข้ามา—ลองฟันท่าเดิมอีกทีดิ!\"")
-                               : Loc.t(eName + " coils low, waiting to counter a direct lunge!",
-                                       eName + " ย่อตัวต่ำ รอดักสวนกลับการพุ่งฟันตรงๆ!"));
-            return new Decision(ActionKind.COUNTER_READY, 0.48f, false, line);
-        }
+        switch (e.plannedKind) {
+            case COUNTER_READY -> {
+                e.counterStance = true;
+                String line = switch (e.id) {
+                    case "soren" -> Loc.t("\"Same rhythm twice. Swing again and I'll take your wrist.\"",
+                                          "\"จังหวะเดิมซ้ำสองรอบแล้ว ฟันมาอีกครั้งผมตัดข้อมือคุณแน่\"");
+                    case "dain"  -> Loc.t("\"Still swinging straight at a shield wall, Bram? Try it!\"",
+                                          "\"ยังจะฟันดื้อๆ ใส่กำแพงโล่อีกเหรอวะบราม? ลองดูดิ!\"");
+                    case "gorge_prowler" -> Loc.t("The prowler slips low into the frost-mist, blade poised to counter!",
+                                                  "มือมีดช่องเขาย่อตัวต่ำในหมอกหิมะ เงื้อมมีดรอดักสวนกลับ!");
+                    default -> Loc.t("\"Swinging blind! Come on—try that cut again!\"",
+                                     "\"ฟันมั่วซั่วนักนะมึง! เข้ามา—ลองฟันท่าเดิมอีกทีดิ!\"");
+                };
+                return new Decision(ActionKind.COUNTER_READY, 0.46f, false, 0, 0f, false, "parry", line);
+            }
 
-        if ("IRON GUARD".equals(e.intentLabel) || "STEADY GUARD".equals(e.intentLabel)) {
-            e.ironGuard = true;
-            String line = switch (e.id) {
-                case "soren" -> Loc.t("\"Rule One, chapter two. You wrote this stance yourself.\"",
-                                      "\"กฎข้อหนึ่ง บทที่สอง คุณเป็นคนเขียนท่าตั้งรับนี้เองกับมือ\"");
-                case "dain"  -> Loc.t("\"Still remember the Kalt drills, Sergeant?\"",
-                                      "\"ยังจำท่าฝึกคาลท์ได้อยู่มั้ยวะ กุนซือ?\"");
-                default      -> Loc.t(eName + " tightens guard against direct blows.",
-                                      eName + " ตั้งการ์ดแน่นขึ้นรับแรงปะทะตรงๆ");
-            };
-            return new Decision(ActionKind.IRON_GUARD, 0f, false, line);
-        }
+            case IRON_GUARD -> {
+                e.ironGuard = true;
+                String line = switch (e.id) {
+                    case "soren" -> Loc.t("\"Rule One, chapter two. You wrote this stance yourself.\"",
+                                          "\"กฎข้อหนึ่ง บทที่สอง คุณเป็นคนเขียนท่าตั้งรับนี้เองกับมือ\"");
+                    case "dain"  -> Loc.t("\"Kalt Shield Wall! Still remember the drills, Ledger?\"",
+                                          "\"กำแพงโล่คาลท์! ยังจำท่าฝึกเดิมได้อยู่มั้ยวะ กุนซือ?\"");
+                    case "voss"  -> Loc.t("Voss locks his halberd shaft across his chest, bracing hard!",
+                                          "วอสส์ยกด้ามง้าวขวางอกตั้งรับแน่น!");
+                    default      -> Loc.t(eName + " tightens guard against direct blows.",
+                                          eName + " ตั้งการ์ดแน่นรับแรงปะทะตรงๆ");
+                };
+                return new Decision(ActionKind.IRON_GUARD, 0f, false, 0, 0f, false, "block_guard", line);
+            }
 
-        if ("SHARP FOCUS".equals(e.intentLabel)) {
-            e.enraged = true;
-            String line = "soren".equals(e.id)
-                ? Loc.t("\"There's the Ledger. Drop the ferryman act.\"",
-                        "\"นั่นไง เดอะเล็ดเจอร์ เลิกเล่นบทคนแจวเรือได้แล้ว\"")
-                : (e.humanBoss ? Loc.t("\"Fine—stop holding back and finish it!\"",
-                                       "\"เออดี—เลิกออมมือแล้วจบๆ กันตรงนี้เลยโว้ย!\"")
-                               : Loc.t(eName + " bares teeth and presses harder!",
-                                       eName + " แยกเขี้ยวโถมแรงบุกหนักขึ้น!"));
-            return new Decision(ActionKind.RALLY_RAGE, 0.65f, false, line);
-        }
+            case SELF_HEAL -> {
+                String line = "marta".equals(e.id)
+                    ? Loc.t("Marta steadies her breathing behind the grain sacks, refusing to drop!",
+                            "มาร์ตาสูดลมหายใจลึกหลังกระสอบข้าว ไม่ยอมล้มลงง่ายๆ!")
+                    : Loc.t(eName + " draws freezing mist inward, mending its form!",
+                            eName + " ดูดไอหมอกเยือกแข็งฟื้นฟูร่างกาย!");
+                return new Decision(ActionKind.SELF_HEAL, 0f, false, 0, 0.16f, false, "holy_heal", line);
+            }
 
-        if (e.pierceGuardTelegraph) {
-            String line = "soren".equals(e.id)
-                ? Loc.t("\"Hiding behind your forearms won't clear this pass.\"",
-                        "\"เอาแต่ยกแขนบังหน้าไปเรื่อยๆ มันเปิดช่องเขาไม่ได้หรอก\"")
-                : (e.humanBoss ? Loc.t("\"Quit turtling up!\" A hooking strike slips past your guard!",
-                                       "\"เลิกมุดหัวตั้งการ์ดสักทีโว้ย!\" คมอาวุธเกี่ยวทะลุการ์ดเข้ามา!")
-                               : Loc.t(eName + " hooks right around your raised arms!",
-                                       eName + " ตวัดอ้อมแขนที่ยกตั้งการ์ดเข้ามาเต็มๆ!"));
-            return new Decision(ActionKind.GUARD_PIERCE, 1.15f, true, line);
-        }
+            case BLIND_STRIKE -> {
+                String line = Loc.t("\"Stay back from the loft!\" Marta flings a blinding cloud of granary flour!",
+                                    "\"อย่าเข้าใกล้โรงฟางนะ!\" มาร์ตาสาดฝุ่นแป้งฟุ้งเข้าตาจนพร่ามัว!");
+                return new Decision(ActionKind.BLIND_STRIKE, 0.92f, false, 0, 0f, true, "hit_spark", line);
+            }
 
-        if (e.heavyTelegraph) {
-            String line = switch (e.id) {
-                case "voss"  -> Loc.t("\"Stay off that coal crate!\" Voss throws his whole weight into a sweep!",
-                                      "\"อย่าแตะลังถ่านกูโว้ย!\" วอสส์โถมทั้งตัวเหวี่ยงง้าวสุดแรง!");
-                case "marta" -> Loc.t("\"Don't step near the hayloft!\" Marta swings the iron bar wide!",
-                                      "\"อย่าเข้ามาใกล้โรงฟางนะ!\" มาร์ตาเหวี่ยงท่อนเหล็กฟาดสุดวง!");
-                case "dain"  -> Loc.t("\"Do it cleanly, Bram!\" Dain lunges heavy and fast!",
-                                      "\"ฟันให้จบสวยๆ สิวะบราม!\" เดนพุ่งโถมเข้ามาอย่างหนักหน่วง!");
-                case "soren" -> Loc.t("Soren lunges with a razor Kalt thrust—his left shoulder dipping half an inch.",
-                                      "โซเรนพุ่งแทงด้วยท่าคาลท์คมกริบ—ไหล่ซ้ายเขาตกลงครึ่งนิ้วอย่างเคย");
-                default      -> Loc.t(eName + " charges with full weight!",
-                                      eName + " พุ่งชนเข้ามาเต็มน้ำหนัก!");
-            };
-            float mult = diff == Difficulty.HARD ? 1.52f : 1.36f;
-            return new Decision(ActionKind.HEAVY_CLEAVE, mult, false, line);
-        }
+            case BAIT_OPENING -> {
+                String line = Loc.t("Dain drops his right shield edge deliberately—\"Right here, Bram. One clean cut.\"",
+                                    "เดนจงใจลดขอบโล่ขวาเปิดซี่โครงโล่ง—\"ตรงนี้แหละบราม ฟันให้จบสวยๆ สักที\"");
+                return new Decision(ActionKind.BAIT_OPENING, 0.52f, false, 0, 0f, false, "hit_spark", line);
+            }
 
-        String reactive;
-        if ("BLADE".equals(e.lastPlayerMove) && e.humanBoss) {
-            reactive = "soren".equals(e.id)
-                ? Loc.t("\"Same wrist angle. The ferryman was a lie.\"",
-                        "\"องศาข้อมือเดิมเป๊ะ ไอ้บทคนแจวเรือมันเรื่องโกหกชัดๆ\"")
-                : Loc.t("\"Too fast for a river hand... Who are you?\"",
-                        "\"มือไวเกินคนแจวเรือแล้ว... แกเป็นใครกันแน่วะ?\"");
-        } else if ("OPEN_HANDS".equals(e.lastPlayerMove) && e.humanBoss) {
-            reactive = "soren".equals(e.id)
-                ? Loc.t("\"Stop staring at my hands and fight.\"",
-                        "\"เลิกจ้องมือผมแล้วสู้สักที\"")
-                : Loc.t("\"Keep your hands where I can see them!\"",
-                        "\"ยกมือไว้ให้กูเห็นชัดๆ นะโว้ย!\"");
-        } else if (p.calm < 42 && e.humanBoss) {
-            reactive = Loc.t("\"Your eyes went flat. Cold as the glacier.\"",
-                             "\"ตาแกเย็นชืดไปแล้ว... เย็นพอๆ กับธารน้ำแข็งเลยว่ะ\"");
-        } else {
-            reactive = Loc.t(eName + " presses forward with a sharp strike.",
-                             eName + " พุ่งโจมตีเข้ามาอย่างเฉียบคม");
+            case SP_CHILL -> {
+                int drain = e.spDrainTelegraph > 0 ? e.spDrainTelegraph : 7;
+                String vfx = "voss".equals(e.id) ? "fireball" : "frost_nova";
+                String line = switch (e.id) {
+                    case "voss"  -> Loc.t("Voss kicks glowing coals from his stove across the planks!",
+                                          "วอสส์เตะถ่านแดงจากเตาไฟสาดเกลื่อนสะพาน!");
+                    case "soren" -> Loc.t("\"Feel what ten feet of glacier feels like, ferryman.\"",
+                                          "\"ลองรับรสไอเย็นของเขื่อนเหมันต์ดูหน่อยสิ พ่อคนแจวเรือ\"");
+                    default      -> Loc.t(eName + " unleashes a chilling wave that drains your breath!",
+                                          eName + " ปล่อยคลื่นไอเย็นจัดดูดแรงหายใจ!");
+                };
+                return new Decision(ActionKind.SP_CHILL, 1.08f, false, drain, 0f, false, vfx, line);
+            }
+
+            case RALLY_RAGE -> {
+                e.enraged = true;
+                String line = "snow_marauder".equals(e.id)
+                    ? Loc.t("Starved fury shakes the marauder—its next swings will hit harder!",
+                            "ความหิวโหยปลุกความคลั่ง—การฟาดครั้งต่อไปจะรุนแรงขึ้น!")
+                    : Loc.t("\"Fine—stop holding back and finish it!\"",
+                            "\"เออดี—เลิกออมมือแล้วจบๆ กันตรงนี้เลยโว้ย!\"");
+                return new Decision(ActionKind.RALLY_RAGE, 0.65f, false, 0, 0f, false, "counter_burst", line);
+            }
+
+            case GUARD_PIERCE -> {
+                String line = switch (e.id) {
+                    case "soren"         -> Loc.t("\"Hiding behind your forearms won't clear this pass.\"",
+                                                  "\"เอาแต่ยกแขนบังหน้าไปเรื่อยๆ มันเปิดช่องเขาไม่ได้หรอก\"");
+                    case "gorge_prowler" -> Loc.t("A narrow frost blade hooks cleanly around your guard!",
+                                                  "คมมีดน้ำแข็งตวัดเกี่ยวอ้อมการ์ดเข้ามาเต็มๆ!");
+                    case "dain"          -> Loc.t("\"Quit turtling, Bram!\" Dain hooks his sword past your guard!",
+                                                  "\"เลิกมุดหัวตั้งการ์ดสักทีโว้ยบราม!\" เดนเกี่ยวดาบทะลุการ์ดเข้ามา!");
+                    default              -> Loc.t(eName + " hooks right around your raised arms!",
+                                                  eName + " ตวัดอ้อมแขนที่ยกตั้งการ์ดเข้ามาเต็มๆ!");
+                };
+                return new Decision(ActionKind.GUARD_PIERCE, 1.16f, true, 0, 0f, false, "spear_thrust", line);
+            }
+
+            case HEAVY_CLEAVE -> {
+                String line = switch (e.id) {
+                    case "voss"  -> Loc.t("\"Stay off that coal crate!\" Voss throws his whole weight into a sweep!",
+                                          "\"อย่าแตะลังถ่านกูโว้ย!\" วอสส์โถมทั้งตัวเหวี่ยงง้าวสุดแรง!");
+                    case "marta" -> Loc.t("\"Don't step near the hayloft!\" Marta swings the iron bar wide!",
+                                          "\"อย่าเข้าใกล้โรงฟางนะ!\" มาร์ตาเหวี่ยงท่อนเหล็กฟาดสุดวง!");
+                    case "dain"  -> Loc.t("\"Do it cleanly, Bram!\" Dain lunges heavy and fast!",
+                                          "\"ฟันให้จบสวยๆ สิวะบราม!\" เดนพุ่งโถมเข้ามาอย่างหนักหน่วง!");
+                    case "soren" -> Loc.t("Soren lunges with a razor Kalt thrust—his left shoulder dipping half an inch.",
+                                          "โซเรนพุ่งแทงด้วยท่าคาลท์คมกริบ—ไหล่ซ้ายเขาตกลงครึ่งนิ้วอย่างเคย");
+                    case "snow_marauder" -> Loc.t("The snow marauder charges with brutal weight!",
+                                                  "โจรหิวหิมะโถมพุ่งชนเข้ามาเต็มน้ำหนัก!");
+                    default      -> Loc.t(eName + " charges with full weight!",
+                                          eName + " พุ่งชนเข้ามาเต็มน้ำหนัก!");
+                };
+                float mult = diff == Difficulty.HARD ? 1.54f : (diff == Difficulty.EASY ? 1.24f : 1.40f);
+                return new Decision(ActionKind.HEAVY_CLEAVE, mult, false, 0, 0f, false, "heavy_cleave", line);
+            }
+
+            default -> {
+                String reactive;
+                if ("BLADE".equals(e.lastPlayerMove) && e.humanBoss) {
+                    reactive = "soren".equals(e.id)
+                        ? Loc.t("\"Same wrist angle. The ferryman was a lie.\"",
+                                "\"องศาข้อมือเดิมเป๊ะ ไอ้บทคนแจวเรือมันเรื่องโกหกชัดๆ\"")
+                        : Loc.t("\"Too fast for a river hand... Who are you?\"",
+                                "\"มือไวเกินคนแจวเรือแล้ว... แกเป็นใครกันแน่วะ?\"");
+                } else if ("OPEN_HANDS".equals(e.lastPlayerMove) && e.humanBoss) {
+                    reactive = "soren".equals(e.id)
+                        ? Loc.t("\"Stop staring at my hands and fight.\"",
+                                "\"เลิกจ้องมือผมแล้วสู้สักที\"")
+                        : Loc.t("\"Keep your hands where I can see them!\"",
+                                "\"ยกมือไว้ให้กูเห็นชัดๆ นะโว้ย!\"");
+                } else if (p.calm < 42 && e.humanBoss) {
+                    reactive = Loc.t("\"Your eyes went flat. Cold as the glacier.\"",
+                                     "\"ตาแกเย็นชืดไปแล้ว... เย็นพอๆ กับธารน้ำแข็งเลยว่ะ\"");
+                } else {
+                    reactive = Loc.t(eName + " presses forward with a sharp strike.",
+                                     eName + " พุ่งโจมตีเข้ามาอย่างเฉียบคม");
+                }
+                return new Decision(ActionKind.STRIKE, 1.05f, false, 0, 0f, false, "hit_spark", reactive);
+            }
         }
-        return new Decision(ActionKind.STRIKE, 1.05f, false, reactive);
     }
 }

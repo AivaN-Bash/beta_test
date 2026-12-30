@@ -261,7 +261,7 @@ public final class Loc {
             case "mire_scavenger" -> "โจรลุ่มน้ำ";
             case "gorge_prowler"  -> "มือมีดช่องเขา";
             case "snow_marauder"  -> "โจรหิวหิมะ";
-            case "siege_remnant"  -> "เดนทัพคาลท์";
+            case "siege_remnant"  -> "ภูตเขื่อนเหมันต์";
             default               -> fallback;
         };
     }
@@ -277,8 +277,8 @@ public final class Loc {
             case "soren"          -> "ทายาทสมุดบัญชี";
             case "mire_scavenger" -> "โจรพงหญ้าริมน้ำ";
             case "gorge_prowler"  -> "นักซุ่มพุ่มหิมะ";
-            case "snow_marauder"  -> "คนเร่ร่อนอดโซ";
-            case "siege_remnant"  -> "ทหารหลงทัพจากคาลท์";
+            case "snow_marauder"  -> "ยักษ์หิวกลางหิมะ";
+            case "siege_remnant"  -> "เงาอาถรรพ์เขื่อนเหมันต์";
             default               -> fallback;
         };
     }
@@ -305,34 +305,79 @@ public final class Loc {
     public static String intentLabel(String enLabel) {
         if (!isThai() || enLabel == null) return enLabel;
         return switch (enLabel) {
-            case "WAVERING"       -> "กำลังลังเล";
-            case "HEAVY BLOW"     -> "ฟาดเต็มแรง!";
-            case "STRIKE"         -> "ฟันตรงๆ";
-            case "COUNTER STANCE" -> "ตั้งท่าสวนกลับ!";
-            case "GUARD BREAKER"  -> "ท่าเจาะการ์ด!";
-            case "PRESSING BLOW"  -> "ซ้ำตอนเลือดน้อย!";
-            case "IRON GUARD"     -> "ตั้งการ์ดเหล็ก";
-            case "SHARP FOCUS"    -> "ปลุกอารมณ์เดือด";
-            case "STEADY GUARD"   -> "ตั้งหลักรับมือ";
-            default               -> enLabel;
+            case "WAVERING"              -> "กำลังลังเล";
+            case "HEAVY BLOW"            -> "ฟาดเต็มแรง!";
+            case "STRIKE"                -> "ฟันตรงๆ";
+            case "COUNTER STANCE"        -> "ตั้งท่าสวนกลับ!";
+            case "GUARD BREAKER"         -> "ท่าเจาะการ์ด!";
+            case "PRESSING BLOW"         -> "ซ้ำตอนเลือดน้อย!";
+            case "IRON GUARD"            -> "ตั้งการ์ดเหล็ก";
+            case "SHARP FOCUS"           -> "ปลุกอารมณ์เดือด";
+            case "STEADY GUARD"          -> "ตั้งหลักรับมือ";
+            case "BRAZIER EMBERS"        -> "สาดถ่านไฟแดง!";
+            case "HALBERD SWEEP"         -> "กวาดง้าวเต็มวง!";
+            case "PANICKED BRACE"        -> "ยกด้ามตั้งการ์ด";
+            case "HALBERD BRACE"         -> "ตั้งง้าวรอดักสวน!";
+            case "CATCH BREATH"          -> "ตั้งหลักฟื้นแรง!";
+            case "FLOUR CLOUD"           -> "สาดฝุ่นแป้งบังตา!";
+            case "IRON BAR SMASH"        -> "หวดท่อนเหล็กสุดแรง!";
+            case "BROKEN OPENING"        -> "จงใจเปิดซี่โครง!";
+            case "KALT SHIELD WALL"      -> "กำแพงโล่คาลท์!";
+            case "GARRISON CLEAVE"       -> "ฟันผ่าสองมือ!";
+            case "BREACH LUNGE"          -> "แทงเจาะการ์ด!";
+            case "KALT EXECUTION"        -> "ท่าปลิดชีพคาลท์!";
+            case "FROST-WEIR SURGE"      -> "คลื่นไอเย็นเขื่อนเหมันต์!";
+            case "LEDGER PARRY (CH. II)" -> "ปัดป้องบทที่ 2!";
+            case "SEAM RIP (CH. IV)"     -> "เฉือนรอยต่อบทที่ 4!";
+            case "MUD HUNKER"            -> "ย่อตัวตั้งการ์ด";
+            case "REED AMBUSH"           -> "พุ่งซัดจากพงหญ้า!";
+            case "SHADOW FEINT"          -> "ลวงรอดักสวนกลับ!";
+            case "ICE-DAGGER LUNGE"      -> "มีดน้ำแข็งเจาะการ์ด!";
+            case "BATON BRACE"           -> "ยกกระบองตั้งการ์ด";
+            case "CURFEW SWEEP"          -> "ฟาดกระบองเต็มแรง!";
+            case "STARVED FRENZY"        -> "บ้าคลั่งหิวโซ!";
+            case "FROST-BITTEN CHARGE"   -> "พุ่งชนเต็มน้ำหนัก!";
+            case "3RD CO. PHALANX"       -> "แนวรับกองร้อยที่ 3";
+            case "BREACH THRUST"         -> "แทงทะลุการ์ด!";
+            case "VEIL OF FROST"         -> "ม่านหิมะฟื้นพลัง!";
+            case "GLACIAL DRAIN"         -> "ไอเย็นดูดพลัง!";
+            default                      -> enLabel;
         };
     }
 
     public static String intentHint(String enHint) {
         if (!isThai() || enHint == null) return enHint;
         return switch (enHint) {
-            case "Guard lowered — Offer Mercy to end peacefully"   -> "เขายอมวางอาวุธแล้ว — กด 'ไว้ชีวิต' จบศึกไร้เลือดได้เลย";
-            case "Big hit coming — Guard to cut damage!"            -> "ท่าหนักกำลังมา — กดตั้งการ์ดลดดาเมจไว้!";
-            case "Steady attack"                                    -> "จังหวะปกติ ไม่มีลูกเล่น";
-            case "Watching for Attack — use Skills, Talk, or Guard!" -> "รอดักสวนการฟันธรรมดา — ใช้ทักษะ, คุย หรือตั้งการ์ดแทน!";
-            case "Cuts through Guard — strike WEAK or Heal!"        -> "ทะลุการ์ดได้ — ซัดจุดอ่อนหรือดื่มยาดีกว่า!";
-            case "Targeting low HP — Guard or drink Tonic!"         -> "จ้องซ้ำตอน HP ต่ำ — ตั้งการ์ดหรือดื่มยาต้มด่วน!";
-            case "Bracing armor — hit WEAK to crack guard!"         -> "เกราะหนาขึ้น — ซัดจุดอ่อนให้การ์ดแตก!";
-            case "Building rage — Steady Breath calms them"         -> "เริ่มหัวร้อน — ใช้ 'ตั้งลมหายใจ' ดับอารมณ์ได้";
-            case "Bracing — hit WEAK or Talk"                       -> "ตั้งรับแน่น — ซัดจุดอ่อนหรือลองคุยดู";
-            case "Desperate heavy hit — Guard!"                     -> "เหวี่ยงสุดแรงแบบหลังชนฝา — กดตั้งการ์ดไว้!";
-            case "Direct strike"                                    -> "จังหวะปกติ สวนกลับหรือคุยได้เลย";
-            default                                                 -> enHint;
+            case "Guard lowered — Offer Mercy to end peacefully"          -> "เขายอมวางอาวุธแล้ว — กด 'ไว้ชีวิต' จบศึกไร้เลือดได้เลย";
+            case "Cuts through Guard — hit WEAK to disrupt or Heal!"      -> "ทะลุการ์ดได้ — ซัดจุดอ่อนตัดจังหวะ หรือดื่มยาแทน!";
+            case "Counters basic Attack — use Skills, Talk, or Guard!"    -> "ดักสวนการฟันธรรมดา — ใช้ทักษะ, คุย หรือตั้งการ์ดแทน!";
+            case "Burns SP! Guard to block or hit WEAK to cancel!"        -> "ดูด SP! กดตั้งการ์ดกันไว้ หรือซัดจุดอ่อนตัดจังหวะ!";
+            case "Heavy sweep — Guard or hit WEAK to disrupt!"            -> "ท่าหนักกำลังมา — กดตั้งการ์ด หรือซัดจุดอ่อนตัดจังหวะ!";
+            case "Bracing shaft — hit WEAK or Talk to crack!"             -> "ตั้งการ์ดแน่น — ซัดจุดอ่อนหรือลองคุยเจาะเกราะ!";
+            case "Recovering HP — hit WEAK to interrupt or Talk!"         -> "กำลังฟื้น HP — ซัดจุดอ่อนขัดจังหวะ หรือคุยได้เลย!";
+            case "Dims basic Attack — answer with Skills or Guard!"       -> "ตาพร่าฟันธรรมดาเบาลง — เทิร์นหน้าใช้ทักษะหรือตั้งการ์ด!";
+            case "Reckless heavy smash — Guard or hit WEAK!"              -> "เหวี่ยงสุดแรง — กดตั้งการ์ด หรือซัดจุดอ่อนตัดจังหวะ!";
+            case "Leaves ribs open — Talk for deep read or test restraint!" -> "จงใจเปิดช่อง — กดคุยจะอ่านใจได้ลึก หรือวัดใจว่าจะฟันมั้ย!";
+            case "Heavy armor brace — shatter with WEAK Skills!"          -> "เกราะหนาขึ้น — ทลายด้วยทักษะจุดอ่อน!";
+            case "Heavy 2-hand cleave — Guard or hit WEAK to disrupt!"    -> "ฟันหนักสองมือ — กดตั้งการ์ด หรือซัดจุดอ่อนตัดจังหวะ!";
+            case "Lethal finisher — MUST Guard or hit WEAK to cancel!"    -> "ท่าไม้ตายแรงจัด — ต้องตั้งการ์ด หรือซัดจุดอ่อนตัดจังหวะ!";
+            case "Glacial SP chill — Guard to block or hit WEAK!"         -> "คลื่นเย็นดูด SP — กดตั้งการ์ดกันไว้ หรือซัดจุดอ่อน!";
+            case "Reads Blade — hit WEAK (Blunt/Chime/Ember) or Talk!"    -> "ดักสวนคมดาบ — ใช้ทักษะจุดอ่อน (กระแทก/เสียง/ไฟ) หรือคุย!";
+            case "Crouched low — hit WEAK (Blunt/Ember) to crack!"        -> "ตั้งรับแน่น — ซัดจุดอ่อน (กระแทก/เปลวถ่าน) เจาะการ์ด!";
+            case "Lunging out of brush — Guard or hit WEAK!"              -> "พุ่งชนเต็มแรง — ตั้งการ์ด หรือซัดจุดอ่อนตัดจังหวะ!";
+            case "Waiting to counter Attack — use Skills or Guard!"       -> "รอดักสวนการฟันธรรมดา — ใช้ทักษะหรือตั้งการ์ดแทน!";
+            case "Slips past Guard — hit WEAK to cancel or Heal!"         -> "แทงทะลุการ์ด — ซัดจุดอ่อนตัดจังหวะ หรือดื่มยา!";
+            case "Bracing club — crack with WEAK (Slash/Ember)!"          -> "ตั้งรับแน่น — ซัดจุดอ่อน (ฟัน/เปลวถ่าน) เจาะการ์ด!";
+            case "Heavy baton swing — Guard or disrupt with WEAK!"        -> "หวดเต็มแรง — ตั้งการ์ด หรือซัดจุดอ่อนตัดจังหวะ!";
+            case "Building rage — calm with Steady Breath or hit WEAK!"   -> "กำลังคลั่ง — ใช้ 'ตั้งลมหายใจ' ดับอารมณ์ หรือซัดจุดอ่อน!";
+            case "Brutal brute charge — Guard or disrupt with WEAK!"      -> "พุ่งชนหนักมาก — ตั้งการ์ด หรือซัดจุดอ่อนตัดจังหวะ!";
+            case "Tight Kalt guard — crack with Blunt/Chime/Ember!"       -> "ตั้งโล่แน่น — เจาะด้วยกระแทก/เสียงสะกด/เปลวถ่าน!";
+            case "Pierces Guard — hit WEAK to disrupt!"                   -> "แทงทะลุการ์ดได้ — ซัดจุดอ่อนตัดจังหวะ!";
+            case "Gathering frost to heal — hit WEAK to interrupt!"       -> "ร่ายฮีลตัวเอง — ซัดจุดอ่อน (เปลวถ่าน/เสียง) ขัดจังหวะ!";
+            case "Chills HP & SP — Guard to block or hit WEAK!"           -> "ดูดทั้ง HP และ SP — กดตั้งการ์ด หรือซัดจุดอ่อนตัดจังหวะ!";
+            case "Big hit coming — Guard or hit WEAK to disrupt!"         -> "ท่าหนักกำลังมา — ตั้งการ์ด หรือซัดจุดอ่อนตัดจังหวะ!";
+            case "Direct strike"                                          -> "จังหวะปกติ สวนกลับหรือคุยได้เลย";
+            default                                                       -> enHint;
         };
     }
 

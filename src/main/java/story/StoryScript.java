@@ -540,7 +540,7 @@ public final class StoryScript {
     public static EnemyUnit createEnemy(String enemyId) {
         return switch (enemyId) {
             case "voss" -> new EnemyUnit(
-                "voss", "VOSS", "Bridge Guard", "rogue", true, false,
+                "voss", "VOSS", "Bridge Guard", "voss", true, false,
                 76, 13, 6, 11, 44,
                 EnumSet.of(DamageType.BLUNT, DamageType.CHIME),
                 EnumSet.of(DamageType.PIERCE),
@@ -640,7 +640,7 @@ public final class StoryScript {
             );
 
             case "ration_lookout" -> new EnemyUnit(
-                "ration_lookout", "RATION LOOKOUT", "Veyr Militia", "orc_rogue", false, false,
+                "ration_lookout", "RATION LOOKOUT", "Veyr Militia", "militia", false, false,
                 68, 14, 7, 13, 36,
                 EnumSet.of(DamageType.EMBER, DamageType.SLASH),
                 EnumSet.of(DamageType.BLUNT),
@@ -710,7 +710,7 @@ public final class StoryScript {
             );
 
             case "marta" -> new EnemyUnit(
-                "marta", "MARTA", "Granary Warden", "tavern_a", true, true,
+                "marta", "MARTA", "Granary Warden", "marta", true, true,
                 116, 16, 10, 11, 68,
                 EnumSet.of(DamageType.PIERCE, DamageType.EMBER, DamageType.CHIME),
                 EnumSet.of(DamageType.SLASH, DamageType.BLUNT),
@@ -1148,7 +1148,7 @@ public final class StoryScript {
             );
 
             case "gorge_prowler" -> new EnemyUnit(
-                "gorge_prowler", "GORGE PROWLER", "Frost-Brush Ambush", "rogue", false, false,
+                "gorge_prowler", "GORGE PROWLER", "Frost-Brush Ambush", "skel_rogue", false, false,
                 72, 14, 7, 13, 42,
                 EnumSet.of(DamageType.SLASH, DamageType.EMBER),
                 EnumSet.of(DamageType.PIERCE),
@@ -1186,7 +1186,7 @@ public final class StoryScript {
             );
 
             case "snow_marauder" -> new EnemyUnit(
-                "snow_marauder", "SNOW MARAUDER", "Starved Pass Drifter", "orc_rogue", false, false,
+                "snow_marauder", "SNOW MARAUDER", "Starved Pass Brute", "orc_warrior", false, false,
                 94, 17, 9, 13, 56,
                 EnumSet.of(DamageType.PIERCE, DamageType.EMBER),
                 EnumSet.of(DamageType.BLUNT),
@@ -1224,39 +1224,39 @@ public final class StoryScript {
             );
 
             case "siege_remnant" -> new EnemyUnit(
-                "siege_remnant", "FROZEN DESERTER", "Kalt Straggler", "skel_warrior", false, false,
-                116, 19, 11, 14, 72,
-                EnumSet.of(DamageType.BLUNT, DamageType.CHIME),
-                EnumSet.of(DamageType.SLASH),
+                "siege_remnant", "GLACIER WRAITH", "Frost-Weir Apparition", "skel_mage", false, false,
+                116, 19, 11, 14, 76,
+                EnumSet.of(DamageType.EMBER, DamageType.CHIME),
+                EnumSet.of(DamageType.PIERCE),
                 3,
                 List.of(new CombatTell(
                     CombatTell.VisualCue.GUARD_FLINCH,
-                    t("Frost coats his old 3rd Company shoulder plate; stance stiff from the wind.",
-                      "น้ำแข็งเกาะแผ่นเกราะไหล่กองร้อยที่ 3 เก่าจนแข็ง ท่ายืนเกร็งเพราะลมหนาว"),
-                    t("\"Nobody leaves the watchyard without the three-dot seal!\"",
-                      "\"ห้ามใครออกจากลานยามถ้าไม่มีตราสามจุด!\""),
+                    t("Pale runic frost curls inside its tattered red cloak; an old iron Kalt watch-bell dangles from its belt.",
+                      "ไอเยือกแข็งอาถรรพ์พวยพุ่งจากผ้าคลุมแดงขาดวิ่น ระฆังเฝ้ายามเหล็กเก่าจากคาลท์ห้อยแกว่งอยู่ข้างเอว"),
+                    t("\"No one crosses the weir without paying Kalt's winter debt...\"",
+                      "\"ไม่มีใครข้ามเขื่อนเหมันต์ได้... หากยังไม่ชดใช้หนี้หน้าหนาวแห่งคาลท์...\""),
                     new WordOption[]{
                         new WordOption(
-                            t("\"Stand down, soldier. Kalt ended five winters ago.\"",
-                              "\"พักอาวุธเถอะทหาร ศึกคาลท์มันจบไปตั้งแต่ห้าฤดูหนาวก่อนแล้ว\""), +2,
-                            t("He blinks through the frost and lowers his battered blade.",
-                              "เขากะพริบตาฝ่าเกล็ดน้ำแข็งแล้วลดดาบบิ่นลง"),
-                            t("He steps aside into the drifting snow.",
-                              "เขาก้าวหลบเข้าไปในหิมะที่ปลิวว่อน"), null),
+                            t("\"The siege ended five winters ago. Let the cold rest.\"",
+                              "\"ศึกคาลท์มันจบไปตั้งแต่ห้าหน้าหนาวก่อนแล้ว ปล่อยความหนาวเย็นนี้พักเถอะ\""), +2,
+                            t("The frost-light beneath the cowl dims into quiet snow.",
+                              "แสงเย็นเยียบใต้ผ้าคลุมค่อยๆ หรี่ดับกลายเป็นเกล็ดหิมะเงียบงัน"),
+                            t("The wraith drifts backward into the snowfall.",
+                              "ภูตเขื่อนเหมันต์ลอยถอยสลายไปกับหิมะ"), null),
                         new WordOption(
-                            t("\"Go warm your hands by the barracks brazier.\"",
-                              "\"ไปผิงมือตรงเตาถ่านกลางค่ายเหอะ\""), +1,
-                            t("\"...Can't feel my toes anyway.\"",
-                              "\"...นิ้วเท้ากูชาจนไม่รู้สึกแล้วเหมือนกัน\""),
-                            t("His grip softens on the hilt.",
-                              "มือที่กำด้ามดาบเริ่มคลายลง"), null),
+                            t("\"I'm lifting the sluice above Veyr—no one else has to freeze.\"",
+                              "\"ฉันกำลังขึ้นไปเปิดเขื่อนเหมันต์—จะไม่มีใครต้องหนาวตายอีก\""), +1,
+                            t("\"...The iron gears still groan...\"",
+                              "\"...ฟันเฟืองเหล็กยังคงครางไม่หยุด...\""),
+                            t("Its glacial chill eases slightly.",
+                              "ไอเย็นรอบกายมันอ่อนลงเล็กน้อย"), null),
                         new WordOption(
-                            t("\"Then hold the line if you can.\"",
-                              "\"งั้นก็ลองตั้งแนวรับให้ไหวแล้วกัน\""), -1,
-                            t("\"Watch me!\"",
-                              "\"คอยดูแล้วกัน!\""),
-                            t("He lunges through the sleet!",
-                              "เขาพุ่งฟันฝ่าลูกเห็บเข้ามา!"), null)
+                            t("\"Vanish back into the gorge.\"",
+                              "\"ไสหัวกลับลงเหวไปซะ\""), -1,
+                            t("\"Then freeze with the rest!\"",
+                              "\"งั้นก็แข็งตายไปพร้อมกันเลย!\""),
+                            t("Frost arcs violently from its sleeves!",
+                              "เกล็ดน้ำแข็งพุ่งซัดออกจากแขนเสื้ออย่างเกรี้ยวกราด!"), null)
                     }
                 ))
             );

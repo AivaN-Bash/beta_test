@@ -302,10 +302,14 @@ public final class CombatEngine {
                 ? (player.stats.emp * 1.48f + player.stats.atk * 0.45f)
                 : (player.stats.atk * 1.56f);
 
-            float guardMult = enemy.ironGuard && !isWeak && skill.forceSkill ? 0.50f : 1.0f;
-            float typeMult = isWeak ? 1.45f : (sorenParry ? 0.50f : (isResist ? 0.65f : 1.0f));
-            float defFactor = (enemy.crackedTurns > 0) ? 0.30f : 0.50f;
-            int raw = Math.max(4, Math.round((statBase * skill.power - enemy.def * defFactor) * typeMult * guardMult));
+            float guardMult = enemy.ironGuard && !isWeak && skill.forceSkill ? 0.45f : 1.0f;
+            float blindMult = (basicAttack && enemy.blindedPlayer) ? 0.55f : 1.0f;
+            float baitMult  = (enemy.baitOpening && skill.forceSkill) ? 1.35f : 1.0f;
+            if (basicAttack && enemy.blindedPlayer) enemy.blindedPlayer = false;
+
+            float typeMult = isWeak ? 1.48f : (sorenParry ? 0.48f : (isResist ? 0.65f : 1.0f));
+            float defFactor = (enemy.crackedTurns > 0) ? 0.28f : 0.50f;
+            int raw = Math.max(4, Math.round((statBase * skill.power - enemy.def * defFactor) * typeMult * guardMult * blindMult * baitMult));
 
             if (skill.pacifySkill) {
                 if (enemy.enraged) {
@@ -321,18 +325,30 @@ public final class CombatEngine {
             enemy.ironGuard = false;
             if (isWeak) enemy.counterStance = false;
 
+            boolean disruptedWindup = false;
+            if (isWeak && (enemy.heavyTelegraph || enemy.pierceGuardTelegraph || enemy.spDrainTelegraph > 0
+                || enemy.plannedKind == EnemyAI.ActionKind.SELF_HEAL
+                || enemy.plannedKind == EnemyAI.ActionKind.BLIND_STRIKE)) {
+                enemy.intentDisrupted = true;
+                disruptedWindup = true;
+            }
+
             if (isWeak) {
                 lastFloatingWeak = true;
-                lastFloatingText = Loc.t("WEAK! -", "จุดอ่อน! -") + raw;
+                lastFloatingText = disruptedWindup
+                    ? Loc.t("DISRUPTED! -", "ตัดจังหวะ! -") + raw
+                    : Loc.t("WEAK! -", "จุดอ่อน! -") + raw;
                 activePlayerOverlayVfx = "guard_break";
                 enemy.crackedTurns = 2;
                 enemy.timesCracked++;
-                shakeTimer = 0.18f;
-                breakFlashTimer = 0.24f;
+                shakeTimer = 0.20f;
+                breakFlashTimer = 0.26f;
                 sfxToPlay = "weak";
-                battleLog = Loc.t(
-                    sName + " hit " + skill.type.label + " WEAKNESS — Guard Cracked (DEF down)!",
-                    sName + " ซัดเข้าจุดอ่อน (" + Loc.dmgLabel(skill.type) + ") — การ์ดแตก (พลังป้องกันลดลง)!");
+                battleLog = disruptedWindup
+                    ? Loc.t(sName + " hit WEAKNESS & DISRUPTED " + enemy.intentLabel + "!",
+                            sName + " ซัดเข้าจุดอ่อนและตัดจังหวะท่า " + Loc.intentLabel(enemy.intentLabel) + " พังยับ!")
+                    : Loc.t(sName + " hit " + skill.type.label + " WEAKNESS — Guard Cracked (DEF down)!",
+                            sName + " ซัดเข้าจุดอ่อน (" + Loc.dmgLabel(skill.type) + ") — การ์ดแตก (พลังป้องกันลดลง)!");
                 setEnemyBark("soren".equals(enemy.id)
                     ? Loc.t("\"Ugly street-fighting... That wasn't in the notebook.\"", "\"ลูกไม้สู้ข้างถนน... ในสมุดไม่มีท่านี้เลยนะ\"")
                     : (enemy.humanBoss ? Loc.t("\"Tch—broke my guard! Won't stay open long!\"", "\"ชิ—การ์ดแตกจนได้! อย่าหวังว่าจะเปิดช่องนานนักล่ะ!\"")
@@ -348,11 +364,14 @@ public final class CombatEngine {
                 setEnemyBark(Loc.t("\"Chapter two, line four. I practiced your parries before I was thirteen.\"",
                                    "\"บทที่สอง บรรทัดที่สี่ ผมซ้อมปัดท่านี้ของคุณมาตั้งแต่อายุยังไม่สิบสาม\""), true);
             } else {
-                lastFloatingText = "-" + raw + (isResist ? Loc.t(" (RES)", " (ต้าน)") : "");
+                lastFloatingText = "-" + raw + (blindMult < 1f ? Loc.t(" (BLIND)", " (ตาพร่า)") : (isResist ? Loc.t(" (RES)", " (ต้าน)") : ""));
                 shakeTimer = 0.10f;
                 sfxToPlay = skill.type == DamageType.EMBER ? "fire"
                     : skill.type == DamageType.CHIME ? "chime" : "hit";
-                battleLog = Loc.t(sName + " deals " + raw + " damage.", sName + " สร้างความเสียหาย " + raw + " หน่วย");
+                battleLog = blindMult < 1f
+                    ? Loc.t("Flour dust clouds your swing — only " + raw + " damage! Use Skills or Guard.",
+                            "ฝุ่นแป้งเข้าตาจนฟันวืดไปครึ่งหนึ่ง — ทำได้แค่ " + raw + " ดาเมจ! ใช้ทักษะหรือตั้งการ์ดแทน")
+                    : Loc.t(sName + " deals " + raw + " damage.", sName + " สร้างความเสียหาย " + raw + " หน่วย");
             }
 
             if (enemy.hp <= 0) {
@@ -423,7 +442,9 @@ public final class CombatEngine {
             if (opt.butterflyTag != null && !opt.butterflyTag.isEmpty()) {
                 triggeredButterflyTags.add(opt.butterflyTag);
             }
-            enemy.trust = Math.max(0, Math.min(enemy.trustGoal, enemy.trust + opt.hiddenDelta));
+            int trustGain = opt.hiddenDelta + (enemy.baitOpening && opt.hiddenDelta > 0 ? 1 : 0);
+            enemy.trust = Math.max(0, Math.min(enemy.trustGoal, enemy.trust + trustGain));
+            enemy.blindedPlayer = false;
             battleLog = opt.bodyCue;
             setEnemyBark(opt.enemyReply, opt.hiddenDelta < 0);
 
@@ -463,6 +484,7 @@ public final class CombatEngine {
     public void doEndure() {
         if (phase != Phase.PLAYER_MENU) return;
         playerEnduring = true;
+        enemy.blindedPlayer = false;
         enemy.consecutiveBladeTurns = 0;
         enemy.consecutiveGuardTurns++;
         enemy.lastPlayerMove = "ENDURE";
@@ -564,36 +586,68 @@ public final class CombatEngine {
 
         EnemyAI.Decision dec = EnemyAI.executeTurn(enemy, player, difficulty, turnNumber);
         if (!enemy.softenedThisTurn) {
-            setEnemyBark(dec.bark, dec.kind == EnemyAI.ActionKind.HEAVY_CLEAVE || dec.kind == EnemyAI.ActionKind.GUARD_PIERCE || dec.kind == EnemyAI.ActionKind.COUNTER_READY);
+            setEnemyBark(dec.bark, dec.kind == EnemyAI.ActionKind.HEAVY_CLEAVE
+                || dec.kind == EnemyAI.ActionKind.GUARD_PIERCE
+                || dec.kind == EnemyAI.ActionKind.COUNTER_READY
+                || dec.kind == EnemyAI.ActionKind.SP_CHILL);
+        }
+        if (dec.selfHealFrac > 0f) {
+            int healAmt = Math.max(10, Math.round(enemy.maxHp * dec.selfHealFrac));
+            enemy.hp = Math.min(enemy.maxHp, enemy.hp + healAmt);
+            lastFloatingText = "+" + healAmt + " HP";
+            lastFloatingHeal = true;
+            activeEnemyVfx = "holy_heal";
+            activeEnemyVfxOnSelf = true;
+            battleLog = dec.bark;
+            sfxToPlay = "buff";
+            return;
         }
         if (dec.dmgMultiplier <= 0f) {
             lastFloatingText = dec.kind == EnemyAI.ActionKind.COUNTER_READY
                 ? Loc.t("COUNTER READY", "พร้อมสวนกลับ") : Loc.t("IRON GUARD", "การ์ดเหล็ก");
-            activeEnemyVfx = dec.kind == EnemyAI.ActionKind.COUNTER_READY ? "parry" : "block_guard";
+            activeEnemyVfx = dec.vfxOverride != null ? dec.vfxOverride : "block_guard";
             activeEnemyVfxOnSelf = true;
             battleLog = dec.bark;
             sfxToPlay = "buff";
             return;
         }
 
-        boolean glacialFoe = "soren".equals(enemy.id) || enemy.id.contains("frost") || enemy.id.contains("glacier");
-        activeEnemyVfx = (glacialFoe && dec.dmgMultiplier >= 1.2f) ? "frost_nova"
-            : (dec.kind == EnemyAI.ActionKind.HEAVY_CLEAVE || dec.kind == EnemyAI.ActionKind.GUARD_PIERCE ? "heavy_cleave" : "hit_spark");
+        activeEnemyVfx = dec.vfxOverride != null ? dec.vfxOverride : "hit_spark";
 
-        float rageMult = enemy.enraged ? 1.22f : 1.0f;
+        float rageMult = enemy.enraged ? 1.24f : 1.0f;
         float softMult = enemy.softenedThisTurn ? 0.65f : 1.0f;
-        float endureMult = playerEnduring ? (dec.piercesGuard ? 0.72f : 0.38f) : 1.0f;
-        int dmg = Math.max(3, Math.round((enemy.atk * 1.44f * dec.dmgMultiplier * rageMult * softMult - player.stats.def * 0.55f) * endureMult));
+        float endureMult = playerEnduring ? (dec.piercesGuard ? 0.78f : 0.35f) : 1.0f;
+        int dmg = Math.max(3, Math.round((enemy.atk * 1.46f * dec.dmgMultiplier * rageMult * softMult - player.stats.def * 0.54f) * endureMult));
         player.stats.hp = Math.max(0, player.stats.hp - dmg);
-        lastFloatingText = "-" + dmg + (playerEnduring
-            ? (dec.piercesGuard ? Loc.t(" (PIERCED!)", " (ทะลุการ์ด!)") : Loc.t(" (GUARD)", " (กันไว้ได้)")) : "");
-        shakeTimer = playerEnduring ? 0.06f : 0.16f;
-        sfxToPlay = playerEnduring && !dec.piercesGuard ? "cancel" : "hit";
+
+        int spLost = 0;
+        if (dec.spDrain > 0 && !playerEnduring) {
+            spLost = Math.min(player.stats.sp, dec.spDrain);
+            player.stats.sp -= spLost;
+        }
+        if (dec.blindsNextBasic && !playerEnduring) {
+            enemy.blindedPlayer = true;
+        }
+
+        String extra = "";
+        if (playerEnduring) {
+            extra = dec.piercesGuard ? Loc.t(" (PIERCED!)", " (ทะลุการ์ด!)") : Loc.t(" (GUARD)", " (กันไว้ได้)");
+        } else if (spLost > 0) {
+            extra = "  -" + spLost + " SP";
+        } else if (dec.blindsNextBasic) {
+            extra = Loc.t(" (BLIND)", " (ตาพร่า)");
+        }
+        lastFloatingText = "-" + dmg + extra;
+        shakeTimer = playerEnduring ? 0.06f : 0.17f;
+        sfxToPlay = playerEnduring && !dec.piercesGuard ? "cancel"
+            : ("fireball".equals(activeEnemyVfx) ? "fire" : "hit");
         String eName = Loc.enemyName(enemy.id, enemy.name);
         battleLog = Loc.t(
             eName + " hits for " + dmg + " damage"
-                + (playerEnduring ? (dec.piercesGuard ? " (cut through Guard!)." : " (blocked!).") : "."),
+                + (playerEnduring ? (dec.piercesGuard ? " (cut through Guard!)." : " (blocked!).")
+                : (spLost > 0 ? " & drained " + spLost + " SP!" : (dec.blindsNextBasic ? " & clouded your eyes!" : "."))),
             eName + " โจมตีโดน " + dmg + " ดาเมจ"
-                + (playerEnduring ? (dec.piercesGuard ? " (ฟันทะลุการ์ด!)" : " (ตั้งการ์ดรับไว้ได้)") : ""));
+                + (playerEnduring ? (dec.piercesGuard ? " (ฟันทะลุการ์ด!)" : " (ตั้งการ์ดรับไว้ได้)")
+                : (spLost > 0 ? " พร้อมดูด SP ไป " + spLost + "!" : (dec.blindsNextBasic ? " พร้อมสาดฝุ่นบังตา!" : ""))));
     }
 }
