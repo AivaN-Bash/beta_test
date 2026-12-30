@@ -6,6 +6,7 @@ import entity.PlayerClass;
 import java.io.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import world.MapId;
@@ -16,6 +17,30 @@ import world.MapId;
  */
 public final class SaveManager {
     private static final String SAVE_FILE = "ledger_save.properties";
+    private static final String[] EN_MONTHS = {"Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"};
+    private static final String[] TH_MONTHS = {"ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."};
+
+    public static String formatTimestamp(String raw) {
+        if (raw == null || raw.isBlank()) return "";
+        String out = raw.trim();
+        if (Loc.isThai()) {
+            for (int i = 0; i < 12; i++) {
+                if (out.startsWith(EN_MONTHS[i] + " ")) return TH_MONTHS[i] + out.substring(EN_MONTHS[i].length());
+            }
+            return out;
+        }
+        // Convert legacy Windows Thai locale timestamps (e.g. "ธ.ค. 30 03:53") into crisp ASCII English!
+        for (int i = 0; i < 12; i++) {
+            if (out.startsWith(TH_MONTHS[i])) return EN_MONTHS[i] + out.substring(TH_MONTHS[i].length());
+        }
+        // Strip any stray non-ASCII characters in EN mode so BoldPixels NEVER renders tofu boxes!
+        StringBuilder sb = new StringBuilder(out.length());
+        for (int i = 0; i < out.length(); i++) {
+            char c = out.charAt(i);
+            if (c >= 32 && c <= 126) sb.append(c);
+        }
+        return sb.toString().trim();
+    }
 
     public static final class SaveSnapshot {
         public MapId mapId;
@@ -46,8 +71,9 @@ public final class SaveManager {
             String cls;
             try { cls = Loc.classTierTitle(PlayerClass.valueOf(clsRaw), tier, force); }
             catch (Exception ex) { cls = props.getProperty("classTitle", Loc.t("Ferryman", "คนแจวเรือ")); }
-            String time = props.getProperty("timestamp", "");
-            return loc + "  ·  Lv." + lvl + " " + cls + (time.isEmpty() ? "" : "  (" + time + ")");
+            String time = formatTimestamp(props.getProperty("timestamp", ""));
+            String sep = Loc.isThai() ? "  |  " : "  -  ";
+            return loc + sep + "Lv." + lvl + " " + cls + (time.isEmpty() ? "" : "  (" + time + ")");
         } catch (Exception e) {
             return Loc.t("Saved Journal Available", "มีบันทึกการเดินทางพร้อมโหลด");
         }
@@ -55,7 +81,7 @@ public final class SaveManager {
 
     public static boolean save(MapId mapId, Player p, StoryState st, Difficulty diff) {
         Properties props = new Properties();
-        String ts = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMM dd HH:mm"));
+        String ts = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMM dd HH:mm", Locale.ENGLISH));
         props.setProperty("timestamp", ts);
         props.setProperty("mapId", mapId.name());
         props.setProperty("mapTitle", mapId.title);

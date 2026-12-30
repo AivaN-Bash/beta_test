@@ -34,15 +34,24 @@ public final class VfxPlayer {
 
     public static final class ActiveEffect {
         public final String clipId;
-        public final int cx, cy;
+        public final int startX, startY, endX, endY;
+        public final float travelFrac; // fraction of clip spent traveling from start -> end (0 = stationary)
         public final float scale;
         public final boolean flipX;
         public float elapsed = 0f;
 
         public ActiveEffect(String clipId, int cx, int cy, float scale, boolean flipX) {
+            this(clipId, cx, cy, cx, cy, 0f, scale, flipX);
+        }
+
+        public ActiveEffect(String clipId, int startX, int startY, int endX, int endY,
+                            float travelFrac, float scale, boolean flipX) {
             this.clipId = clipId;
-            this.cx = cx;
-            this.cy = cy;
+            this.startX = startX;
+            this.startY = startY;
+            this.endX = endX;
+            this.endY = endY;
+            this.travelFrac = travelFrac;
             this.scale = scale;
             this.flipX = flipX;
         }
@@ -115,6 +124,12 @@ public final class VfxPlayer {
         active.add(new ActiveEffect(clipId, cx, cy, scale, flipX));
     }
 
+    public void spawnProjectile(String clipId, int startX, int startY, int endX, int endY,
+                                float travelFrac, float scale, boolean flipX) {
+        if (clipId == null || !clips.containsKey(clipId)) return;
+        active.add(new ActiveEffect(clipId, startX, startY, endX, endY, travelFrac, scale, flipX));
+    }
+
     public void clearActive() {
         active.clear();
     }
@@ -137,8 +152,17 @@ public final class VfxPlayer {
         for (ActiveEffect ef : active) {
             VfxClip c = clips.get(ef.clipId);
             if (c == null || c.frames.length == 0) continue;
+            float total = Math.max(0.01f, c.totalDuration());
+            float progress = Math.min(1f, ef.elapsed / total);
             int idx = Math.min(c.frames.length - 1, (int) (ef.elapsed / c.frameDurationSec));
-            drawFrame(g2, c.frames[idx], ef.cx, ef.cy, ef.scale, ef.flipX);
+            int cx = ef.endX, cy = ef.endY;
+            if (ef.travelFrac > 0.01f) {
+                float t = Math.min(1f, progress / ef.travelFrac);
+                float ease = 1f - (1f - t) * (1f - t);
+                cx = Math.round(ef.startX + (ef.endX - ef.startX) * ease);
+                cy = Math.round(ef.startY + (ef.endY - ef.startY) * ease);
+            }
+            drawFrame(g2, c.frames[idx], cx, cy, ef.scale, ef.flipX);
         }
     }
 

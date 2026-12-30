@@ -237,8 +237,11 @@ public final class HD2DRenderer {
                     if (landN && landE) { g2.setColor(bankMid); g2.fillOval(sx + tile - 12, sy - 4, 16, 16); }
                     int wave = ((int) (timeSec * 2.1) + c + r) % 4;
                     if (wave == 0) {
-                        g2.setColor(map.id.alpine ? new Color(215, 235, 248, 46) : new Color(210, 224, 232, 34));
-                        g2.fillRect(sx + 8, sy + 20, 22, 2);
+                        int drift = Math.round((float) Math.sin(timeSec * 1.9 + c * 0.9 + r * 0.5) * 4f);
+                        g2.setColor(map.id.alpine ? new Color(215, 235, 248, 54) : new Color(218, 232, 240, 44));
+                        g2.fillRect(sx + 8 + drift, sy + 18, 22, 2);
+                        g2.setColor(map.id.alpine ? new Color(235, 246, 255, 32) : new Color(246, 234, 206, 28));
+                        g2.fillRect(sx + 16 - drift, sy + 32, 14, 2);
                     }
                     // Dramatic white glacier torrent foam rushing underneath the Frost-Weir dam!
                     if (map.id == MapId.SLUICE_BRIDGE && r == 5) {
@@ -491,6 +494,16 @@ public final class HD2DRenderer {
             g2.fillPolygon(new Polygon(new int[]{680, 750, 950, 860}, new int[]{0, 0, screenH, screenH}, 4));
             g2.setComposite(oldComp);
         }
+        if (map.interior && map.id != MapId.VEYR_KEEP) {
+            // Subtle floating warm dust motes catching window sunlight inside cozy medieval rooms
+            for (int m = 0; m < 16; m++) {
+                float mx = ((m * 173 + timeSec * (10 + (m % 4) * 3)) % (screenW - 120)) + 60;
+                float my = 120 + (m * 53) % (screenH - 220) + (float) Math.sin(timeSec * 1.4 + m) * 14f;
+                int ma = Math.round(52 + 48 * (float) Math.sin(timeSec * 2.2 + m * 1.7));
+                g2.setColor(new Color(255, 236, 186, Math.max(16, Math.min(110, ma))));
+                g2.fillRect(Math.round(mx), Math.round(my), 2, 2);
+            }
+        }
         if (drawPlayerAndTags && player != null && (map.fogDensity > 0.25f || map.interior)) {
             int px = player.worldX - camX + tile / 2;
             int py = player.worldY - camY + tile / 2;
@@ -637,6 +650,12 @@ public final class HD2DRenderer {
                 int hh = tile * 4 + 28;
                 g2.setColor(new Color(10, 10, 12, 104));
                 g2.fillRect(px + 14, py + tile * 4 - 10, hw - 22, 18);
+                // Soft warm amber light spill beneath occupied cottage windows
+                if (pr.kind != PropKind.HOUSE_SNOW_SLATE) {
+                    g2.setColor(new Color(246, 198, 114, 34));
+                    g2.fillOval(px + 28, py + tile * 4 - 4, 58, 22);
+                    g2.fillOval(px + hw - 86, py + tile * 4 - 4, 58, 22);
+                }
                 g2.drawImage(house, px, py - 24, hw, hh, null);
                 // Real animated PVFX chimney smoke drifting softly over occupied lowland roofs!
                 if (pr.kind == PropKind.HOUSE_CLINIC || pr.kind == PropKind.HOUSE_TIMBER || pr.kind == PropKind.HOUSE_TAVERN) {
@@ -805,9 +824,9 @@ public final class HD2DRenderer {
             }
             case LANTERN_POST -> {
                 if (atlas.lanternPost != null) {
-                    g2.setColor(new Color(10, 10, 12, 82));
-                    g2.fillOval(px + 8, py + 28, 22, 10);
-                    g2.drawImage(atlas.lanternPost, px + 2, py - 10, 52, 42, null);
+                    g2.setColor(new Color(10, 10, 12, 92));
+                    g2.fillOval(px + 4, py + 32, 22, 10);
+                    g2.drawImage(atlas.lanternPost, px + 4, py - 24, 42, 64, null);
                 }
             }
             case SAWMILL -> {
@@ -1210,7 +1229,7 @@ public final class HD2DRenderer {
             g2.fillOval(112, groundY + 30, 54, 16);
             g2.drawImage(brazier, 112, groundY - 26, 54, 72, null);
             g2.drawImage(glow, 139 - gs / 2, groundY + 2 - gs / 2, gs, gs, null);
-            if (atlas.lanternPost != null) g2.drawImage(atlas.lanternPost, w - 180, groundY - 14, 54, 44, null);
+            if (atlas.lanternPost != null) g2.drawImage(atlas.lanternPost, w - 176, groundY - 40, 48, 72, null);
             g2.drawImage(glow, w - 152 - gs / 2, groundY + 4 - gs / 2, gs, gs, null);
             g2.setColor(new Color(18, 20, 24, 218));
             g2.fillRect(0, h - 92, w, 92);

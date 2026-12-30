@@ -27,13 +27,16 @@ public final class SpriteAtlas {
     public BufferedImage[] playerWalkDown, playerWalkUp, playerWalkRight, playerWalkLeft;
 
     // Player 2D Battle Action Animations (Right & Left pre-cached)
-    public BufferedImage[] battleIdle, battleRun, battleSlice, battlePierce, battleCrush, battleCast, battleHit, battleDeath;
-    public BufferedImage[] battleIdleL, battleRunL, battleSliceL, battlePierceL, battleCrushL, battleCastL, battleHitL, battleDeathL;
+    public BufferedImage[] battleIdle, battleRun, battleSlice, battlePierce, battleCrush, battleCast, battleGuard, battleHit, battleDeath;
+    public BufferedImage[] battleIdleL, battleRunL, battleSliceL, battlePierceL, battleCrushL, battleCastL, battleGuardL, battleHitL, battleDeathL;
 
     public static final class AnimSet {
         public final BufferedImage[] idleRight, idleLeft, runRight, runLeft;
         public final BufferedImage[] attackRight, attackLeft, hitRight, hitLeft, deathRight, deathLeft;
         public final boolean bodyA;
+        public final boolean hasDedicatedDeath;
+        // Cached exact pixel anchor per animation state so feet NEVER jump, stretch, or shrink across 32x32 / 48x32 / 64x64 / 96x80 sheets!
+        public final int idleFootY, runFootY, deathFootY, headX, headY;
 
         public AnimSet(BufferedImage[] idleR, BufferedImage[] runR, BufferedImage[] deathR) {
             this(idleR, runR, null, null, deathR, false);
@@ -49,10 +52,38 @@ public final class SpriteAtlas {
             this.attackLeft = flipAll(this.attackRight);
             this.hitRight = hitR != null ? hitR : idleR;
             this.hitLeft = flipAll(this.hitRight);
+            this.hasDedicatedDeath = (deathR != null);
             this.deathRight = deathR != null ? deathR : idleR;
             this.deathLeft = flipAll(this.deathRight);
             this.bodyA = bodyA;
+            int[] ib = measureOpaqueBounds(idleR[0]);
+            int[] rb = measureOpaqueBounds(this.runRight[0]);
+            int[] db = measureOpaqueBounds(this.deathRight[0]);
+            this.idleFootY = ib[3];
+            this.runFootY = rb[3];
+            this.deathFootY = db[3];
+            this.headX = (ib[0] + ib[2]) / 2;
+            this.headY = ib[1] + Math.max(4, (ib[3] - ib[1]) / 4);
         }
+    }
+
+    /** Returns {minX, minY, maxX, maxY} of opaque pixels in img so every sprite grounds pixel-perfectly. */
+    public static int[] measureOpaqueBounds(BufferedImage img) {
+        if (img == null) return new int[]{0, 0, 31, 31};
+        int w = img.getWidth(), h = img.getHeight();
+        int minX = w, minY = h, maxX = 0, maxY = 0;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                if (((img.getRGB(x, y) >>> 24) & 0xFF) > 40) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+        if (minY > maxY) return new int[]{0, 0, w - 1, h - 1};
+        return new int[]{minX, minY, maxX, maxY};
     }
 
     public final Map<String, AnimSet> actors = new HashMap<>();
@@ -136,10 +167,11 @@ public final class SpriteAtlas {
 
         battleIdle   = playerIdleRight;
         battleRun    = dressHero(sliceHorizontal(base + "Run_Side-Sheet.png", 64, 64), 2);
-        battleSlice  = dressHero(sliceHorizontal(base + "Slice_Side-Sheet.png", 64, 64), 2);
+        battleSlice  = dressHero(stripWhiteSmearAll(sliceHorizontal(base + "Slice_Side-Sheet.png", 64, 64)), 2);
         battlePierce = dressHero(sliceHorizontal(base + "Pierce_Side-Sheet.png", 64, 64), 2);
         battleCrush  = dressHero(sliceHorizontal(base + "Crush_Side-Sheet.png", 64, 64), 2);
-        battleCast   = dressHero(sliceHorizontal(base + "Pierce_Side-Sheet.png", 64, 64), 2);
+        battleCast   = buildCastStance(battleIdle);
+        battleGuard  = buildGuardStance(battleIdle);
         battleHit    = dressHero(sliceHorizontal(base + "Hit_Side-Sheet.png", 64, 64), 2);
         battleDeath  = dressHero(sliceHorizontal(base + "Death_Side-Sheet.png", 64, 64), 2);
 
@@ -149,8 +181,83 @@ public final class SpriteAtlas {
         battlePierceL = flipAll(battlePierce);
         battleCrushL  = flipAll(battleCrush);
         battleCastL   = flipAll(battleCast);
+        battleGuardL  = flipAll(battleGuard);
         battleHitL    = flipAll(battleHit);
         battleDeathL  = flipAll(battleDeath);
+    }
+
+    /** Strips the raw flat-white MS-Paint smear blob from Slice_Side-Sheet frames 3-4 so PVFX slash arcs shine cleanly! */
+    private static BufferedImage[] stripWhiteSmearAll(BufferedImage[] frames) {
+        BufferedImage[] out = new BufferedImage[frames.length];
+        for (int i = 0; i < frames.length; i++) {
+            BufferedImage src = frames[i];
+            int w = src.getWidth(), h = src.getHeight();
+            BufferedImage dst = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int argb = src.getRGB(x, y);
+                    int a = (argb >>> 24) & 0xFF;
+                    if (a < 40) continue;
+                    int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                    // Strip flat grey-white smear crescent + detached far-right smear border pixels on frames 3-4
+                    if ((i == 3 || i == 4) && ((r > 218 && g > 218 && b > 218 && Math.abs(r - g) < 12 && Math.abs(g - b) < 12)
+                            || (x >= 47 && r < 40 && g < 40 && b < 40))) {
+                        continue;
+                    }
+                    dst.setRGB(x, y, argb);
+                }
+            }
+            out[i] = dst;
+        }
+        return out;
+    }
+
+    /** Clean open-handed Lantern/Voice Cast stance (ZERO sword stabbing when casting Coal Flare or Steady Breath!). */
+    private static BufferedImage[] buildCastStance(BufferedImage[] idleR) {
+        BufferedImage[] out = new BufferedImage[idleR.length];
+        for (int i = 0; i < idleR.length; i++) {
+            BufferedImage src = idleR[i];
+            int w = src.getWidth(), h = src.getHeight();
+            BufferedImage dst = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = dst.createGraphics();
+            // Subtle calm forward lean + raised brass lantern/open-hand glow pulse!
+            int leanX = (i == 1 || i == 2) ? 2 : 1;
+            g2.drawImage(src, leanX, 0, null);
+            int[] b = measureOpaqueBounds(src);
+            int handX = Math.min(w - 6, b[2] + 2);
+            int handY = b[1] + Math.round((b[3] - b[1]) * 0.50f);
+            // Tiny crisp pixel brass hand-lantern & warm golden shimmer
+            g2.setColor(new Color(42, 30, 18));
+            g2.fillRect(handX - 1, handY - 3, 5, 6);
+            g2.setColor((i % 2 == 0) ? new Color(252, 224, 134) : new Color(255, 244, 194));
+            g2.fillRect(handX, handY - 2, 3, 4);
+            g2.dispose();
+            out[i] = dst;
+        }
+        return out;
+    }
+
+    /** Clean braced defensive Guard stance (slight low crouch + braced leather forearm — ZERO hurt recoil!). */
+    private static BufferedImage[] buildGuardStance(BufferedImage[] idleR) {
+        BufferedImage[] out = new BufferedImage[idleR.length];
+        for (int i = 0; i < idleR.length; i++) {
+            BufferedImage src = idleR[i];
+            int w = src.getWidth(), h = src.getHeight();
+            BufferedImage dst = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = dst.createGraphics();
+            g2.drawImage(src, -1, 1, null);
+            int[] b = measureOpaqueBounds(src);
+            int fx = Math.min(w - 5, b[2]);
+            int fy = b[1] + Math.round((b[3] - b[1]) * 0.44f);
+            // Crisp dark-leather forearm guard held across chest
+            g2.setColor(new Color(26, 20, 16));
+            g2.fillRect(fx - 2, fy, 4, 8);
+            g2.setColor(new Color(122, 86, 54));
+            g2.fillRect(fx - 1, fy + 1, 2, 6);
+            g2.dispose();
+            out[i] = dst;
+        }
+        return out;
     }
 
     private static BufferedImage[] dressHero(BufferedImage[] frames, int facing) {
@@ -182,15 +289,30 @@ public final class SpriteAtlas {
         }
         if (minY >= maxY) return out;
 
-        int cx = (minX + maxX) / 2;
+        // Lock head horizontal center strictly to the top 6 rows of skull skin (so outstretched arms NEVER pull hair off the head!)
+        int headMinX = w, headMaxX = 0;
+        for (int y = minY; y <= Math.min(maxY, minY + 6); y++) {
+            for (int x = minX; x <= maxX; x++) {
+                int argb = src.getRGB(x, y);
+                if (((argb >>> 24) & 0xFF) > 160) {
+                    int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                    if (r > 130 && g > 80 && b > 55 && r > b + 18) {
+                        if (x < headMinX) headMinX = x;
+                        if (x > headMaxX) headMaxX = x;
+                    }
+                }
+            }
+        }
+        int cx = (headMinX <= headMaxX) ? (headMinX + headMaxX) / 2 : (minX + maxX) / 2;
         int bodyH = Math.max(16, maxY - minY + 1);
         int headBot = minY + Math.round(bodyH * 0.44f);
         int neckY = headBot + 1;
         int beltY = minY + Math.round(bodyH * 0.72f);
         int bootY = minY + Math.round(bodyH * 0.86f);
+        boolean fallenPose = bodyH < 19;
 
         int flutter = (frameIdx % 2 == 0) ? 0 : 1;
-        if (facing == 2) {
+        if (!fallenPose && facing == 2) {
             for (int y = neckY; y <= bootY + 1; y++) {
                 int prog = y - neckY;
                 int cloakLeft = cx - 6 - (prog / 4) - flutter;
@@ -319,16 +441,31 @@ public final class SpriteAtlas {
         }
         if (minY >= maxY) return out;
 
-        int cx = (minX + maxX) / 2;
+        // Lock Soren's head horizontal center strictly to the top 6 rows of skull skin (ZERO hair drift on Pierce thrust!)
+        int headMinX = w, headMaxX = 0;
+        for (int y = minY; y <= Math.min(maxY, minY + 6); y++) {
+            for (int x = minX; x <= maxX; x++) {
+                int argb = src.getRGB(x, y);
+                if (((argb >>> 24) & 0xFF) > 160) {
+                    int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                    if (r > 130 && g > 80 && b > 55 && r > b + 18) {
+                        if (x < headMinX) headMinX = x;
+                        if (x > headMaxX) headMaxX = x;
+                    }
+                }
+            }
+        }
+        int cx = (headMinX <= headMaxX) ? (headMinX + headMaxX) / 2 : (minX + maxX) / 2;
         int bodyH = Math.max(16, maxY - minY + 1);
         int headBot = minY + Math.round(bodyH * 0.44f);
         int neckY = headBot + 1;
         int beltY = minY + Math.round(bodyH * 0.72f);
         int bootY = minY + Math.round(bodyH * 0.87f);
         int flutter = (frameIdx % 2 == 0) ? 0 : 1;
+        boolean fallenPose = bodyH < 19;
 
         // Sweeping dark winter greatcoat tails trailing behind shoulders
-        for (int y = neckY; y <= bootY + 2; y++) {
+        if (!fallenPose) for (int y = neckY; y <= bootY + 2; y++) {
             int prog = y - neckY;
             int cLeft = cx - 7 - (prog / 4) - flutter;
             int cRight = cx - 1;
@@ -599,9 +736,9 @@ public final class SpriteAtlas {
         fenceRail     = safeCrop(bProps, 20, 176, 40, 16);
 
         // Verified clean village, granary, coal, barracks & keep props
-        // FIXED lanternPost (147,448,41,28): shaved off 3 stray orange top-edge pixels from sheet row above!
+        // FIXED lanternPost: full 47px tall wooden post + hanging lantern mounted flush on arm with warm glowing pane!
         // FIXED ropeBollard (176,418,64,28): strictly the connected 3-post rope rail!
-        lanternPost   = safeCrop(furn, 147, 448, 41, 28);
+        lanternPost   = assembleRealLanternPost(safeCrop(furn, 147, 448, 28, 47), safeCrop(furn, 180, 452, 10, 21));
         ropeBollard   = safeCrop(furn, 176, 418, 64, 28);
         barrelCluster = safeCrop(furn, 718, 68, 80, 28);
         cratePair     = safeCrop(furn, 720, 73, 32, 23);
@@ -666,17 +803,17 @@ public final class SpriteAtlas {
         workbenchProp = safeCrop(workbench, 46, 68, 52, 46);
         gardenBox     = safeCrop(farm, 320, 0, 48, 32);
         scarecrowProp = safeCrop(farm, 240, 32, 32, 48);
-        grainSacks    = safeCrop(farm, 254, 0, 34, 36);
-        farmCrates    = safeCrop(farm, 284, 0, 38, 36);
+        grainSacks    = safeCrop(farm, 256, 3, 30, 29);
+        farmCrates    = safeCrop(farm, 289, 8, 29, 25);
 
         coalPile      = safeCrop(res, 1, 20, 45, 26);
-        firewoodLogs  = safeCrop(res, 28, 63, 36, 12);
+        firewoodLogs  = safeCrop(res, 32, 63, 32, 12);
         hayPile       = safeCrop(res, 20, 97, 22, 13);
-        coalCrate     = safeCrop(res, 14, 156, 17, 20);
+        coalCrate     = safeCrop(res, 16, 156, 15, 20);
 
         bannerRed      = safeCrop(dProps, 67, 70, 10, 21);
         bannerBlue     = safeCrop(dProps, 83, 70, 10, 21);
-        winchLever     = safeCrop(dProps, 0, 8, 24, 22);
+        winchLever     = safeCrop(dProps, 0, 8, 17, 22);
         runePillarBlue = safeCrop(dungeon, 80, 224, 32, 56);
 
         // Lowland & Snow-Capped Alpine Buildings
@@ -909,6 +1046,23 @@ public final class SpriteAtlas {
         Graphics2D g2 = out.createGraphics();
         if (stand != null) g2.drawImage(stand, 4, 22, 36, 34, null);
         if (lamp != null) g2.drawImage(lamp, 10, 2, 24, 34, null);
+        g2.dispose();
+        return out;
+    }
+
+    private BufferedImage assembleRealLanternPost(BufferedImage post, BufferedImage lantern) {
+        BufferedImage out = new BufferedImage(32, 48, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = out.createGraphics();
+        if (post != null) g2.drawImage(post, 0, 0, null);
+        if (lantern != null) {
+            // Mount iron lantern hook flush onto crossbar arm (ZERO floating beam gap!)
+            g2.drawImage(lantern, 18, 4, null);
+            // Warm glowing amber oil wick inside the lantern's dark glass core
+            g2.setColor(new Color(238, 186, 84));
+            g2.fillRect(21, 14, 4, 6);
+            g2.setColor(new Color(255, 236, 168));
+            g2.fillRect(22, 15, 2, 4);
+        }
         g2.dispose();
         return out;
     }

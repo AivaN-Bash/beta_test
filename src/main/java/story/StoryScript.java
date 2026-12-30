@@ -369,7 +369,7 @@ public final class StoryScript {
      */
     public static List<DialogueNode> buildPostBattleDialogue(String enemyId, boolean spared, int xp, boolean leveled, Player p, StoryState st) {
         List<DialogueNode> lines = new ArrayList<>();
-        String xpTag = " (+" + xp + " EXP" + (leveled ? t(" · Level Up -> Lv.", " · เลเวลอัป -> Lv.") + p.stats.level + "!" : "") + ")";
+        String xpTag = " (+" + xp + " EXP" + (leveled ? t(" - Level Up -> Lv.", " · เลเวลอัป -> Lv.") + p.stats.level + "!" : "") + ")";
 
         switch (enemyId) {
             case "voss" -> {

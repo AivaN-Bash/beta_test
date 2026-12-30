@@ -53,14 +53,19 @@ public final class CombatEngine {
         public final boolean flipX;
         public final boolean groundAnchored;
         public final boolean headEmote;
+        public final boolean projectile;
+        public final boolean shieldFront;
 
-        public VfxTrigger(String clipId, boolean onSelf, float scale, boolean flipX, boolean groundAnchored, boolean headEmote) {
+        public VfxTrigger(String clipId, boolean onSelf, float scale, boolean flipX,
+                          boolean groundAnchored, boolean headEmote, boolean projectile, boolean shieldFront) {
             this.clipId = clipId;
             this.onSelf = onSelf;
             this.scale = scale;
             this.flipX = flipX;
             this.groundAnchored = groundAnchored;
             this.headEmote = headEmote;
+            this.projectile = projectile;
+            this.shieldFront = shieldFront;
         }
     }
 
@@ -68,14 +73,23 @@ public final class CombatEngine {
     public String activePlayerVfx = null;
     public String activePlayerOverlayVfx = null;
     public boolean activePlayerVfxOnSelf = false;
+    public boolean activePlayerDamagedEnemy = false;
     public String activeEnemyVfx = null;
     public boolean activeEnemyVfxOnSelf = false;
+    public boolean activeEnemyRanged = false;
+    public boolean activeEnemyDamagedPlayer = false;
+    public boolean impactOccurredThisAnim = false;
     private boolean vfxTriggeredThisAnim = false;
+    private boolean overlayTriggeredThisAnim = false;
+    private float pendingShake = 0f;
+    private float pendingBreakFlash = 0f;
+    private String pendingImpactSfx = null;
     private final List<VfxTrigger> pendingVfx = new ArrayList<>();
     public float animTimer = 0f;
     public float animDuration = 0.62f;
     public float shakeTimer = 0f;
     public float breakFlashTimer = 0f;
+    public float hitFlashTimer = 0f;
 
     public boolean pendingEnemyTurn = false;
     public String sfxToPlay = null;
@@ -119,25 +133,46 @@ public final class CombatEngine {
         if (breakFlashTimer > 0f) breakFlashTimer = Math.max(0f, breakFlashTimer - dt);
         if (barkPulseTimer > 0f) barkPulseTimer = Math.max(0f, barkPulseTimer - dt);
         if (shakeTimer > 0f) shakeTimer = Math.max(0f, shakeTimer - dt);
+        if (hitFlashTimer > 0f) hitFlashTimer = Math.max(0f, hitFlashTimer - dt);
 
         if (phase == Phase.PLAYER_ANIM) {
             animTimer += dt;
-            if (!vfxTriggeredThisAnim && animTimer >= animDuration * 0.18f) {
+            float pFrac = animTimer / Math.max(0.01f, animDuration);
+            boolean isMelee = currentPlayerAnim == Skill.AnimAction.SLICE
+                || currentPlayerAnim == Skill.AnimAction.PIERCE
+                || currentPlayerAnim == Skill.AnimAction.CRUSH;
+            boolean isProj = "fireball".equals(activePlayerVfx) && !activePlayerVfxOnSelf;
+            float vfxFrac = isMelee ? 0.41f : (isProj ? 0.22f : (currentPlayerAnim == Skill.AnimAction.CAST ? 0.28f : 0.18f));
+            float impFrac = isMelee ? 0.43f : (isProj ? 0.46f : (currentPlayerAnim == Skill.AnimAction.CAST ? 0.40f : 0.20f));
+
+            if (!vfxTriggeredThisAnim && pFrac >= vfxFrac) {
                 vfxTriggeredThisAnim = true;
                 if (activePlayerVfx != null) {
                     boolean emote = activePlayerVfx.startsWith("talk_");
-                    boolean flip = !emote && !activePlayerVfxOnSelf && ("slash".equals(activePlayerVfx)
-                        || "spear_thrust".equals(activePlayerVfx) || "fireball".equals(activePlayerVfx));
+                    boolean shield = "block_guard".equals(activePlayerVfx);
+                    boolean flip = !emote && ("slash".equals(activePlayerVfx) || "heavy_cleave".equals(activePlayerVfx)
+                        || "hammer_smash".equals(activePlayerVfx) || "spear_thrust".equals(activePlayerVfx)
+                        || "fireball".equals(activePlayerVfx) || shield);
+                    boolean ground = "hammer_smash".equals(activePlayerVfx) || "heavy_cleave".equals(activePlayerVfx)
+                        || "flame_ring".equals(activePlayerVfx) || "frost_nova".equals(activePlayerVfx);
                     float sc = emote ? ("talk_warm".equals(activePlayerVfx) ? 2.15f : 1.75f)
-                        : (("bell_ring".equals(activePlayerVfx) || "flame_ring".equals(activePlayerVfx)
-                            || "holy_heal".equals(activePlayerVfx)) ? 2.55f : 2.40f);
+                        : (shield ? 2.35f : (("bell_ring".equals(activePlayerVfx) || "flame_ring".equals(activePlayerVfx)
+                            || "holy_heal".equals(activePlayerVfx)) ? 2.50f : 2.35f));
                     pendingVfx.add(new VfxTrigger(activePlayerVfx, activePlayerVfxOnSelf, sc, flip,
-                        "hammer_smash".equals(activePlayerVfx), emote && !"talk_warm".equals(activePlayerVfx)));
+                        ground, emote && !"talk_warm".equals(activePlayerVfx), isProj, shield));
                 }
-                if (activePlayerOverlayVfx != null) {
-                    boolean emoteOv = activePlayerOverlayVfx.startsWith("talk_");
-                    pendingVfx.add(new VfxTrigger(activePlayerOverlayVfx, false, emoteOv ? 2.1f : 2.55f, false, false, false));
-                }
+            }
+            if (!impactOccurredThisAnim && pFrac >= impFrac) {
+                impactOccurredThisAnim = true;
+                if (pendingShake > 0f) { shakeTimer = pendingShake; pendingShake = 0f; }
+                if (pendingBreakFlash > 0f) { breakFlashTimer = pendingBreakFlash; pendingBreakFlash = 0f; }
+                if (pendingImpactSfx != null) { sfxToPlay = pendingImpactSfx; pendingImpactSfx = null; }
+                if (activePlayerDamagedEnemy || "counter_burst".equals(activePlayerVfx)) hitFlashTimer = 0.12f;
+            }
+            if (!overlayTriggeredThisAnim && activePlayerOverlayVfx != null && pFrac >= impFrac + 0.04f) {
+                overlayTriggeredThisAnim = true;
+                boolean emoteOv = activePlayerOverlayVfx.startsWith("talk_");
+                pendingVfx.add(new VfxTrigger(activePlayerOverlayVfx, false, emoteOv ? 2.1f : 2.45f, false, false, false, false, false));
             }
             if (animTimer >= animDuration) {
                 if (enemy.spared) {
@@ -153,12 +188,28 @@ public final class CombatEngine {
             }
         } else if (phase == Phase.ENEMY_ANIM) {
             animTimer += dt;
-            if (!vfxTriggeredThisAnim && animTimer >= animDuration * 0.24f) {
+            float pFrac = animTimer / Math.max(0.01f, animDuration);
+            boolean isProj = "fireball".equals(activeEnemyVfx) && !activeEnemyVfxOnSelf;
+            float vfxFrac = activeEnemyVfxOnSelf ? 0.18f : (isProj ? 0.22f : (activeEnemyRanged ? 0.28f : 0.42f));
+            float impFrac = activeEnemyVfxOnSelf ? 0.22f : (isProj ? 0.46f : (activeEnemyRanged ? 0.42f : 0.44f));
+
+            if (!vfxTriggeredThisAnim && pFrac >= vfxFrac) {
                 vfxTriggeredThisAnim = true;
                 if (activeEnemyVfx != null) {
-                    boolean floorRing = "frost_nova".equals(activeEnemyVfx);
-                    pendingVfx.add(new VfxTrigger(activeEnemyVfx, !activeEnemyVfxOnSelf, floorRing ? 2.60f : 2.30f, false, floorRing, false));
+                    boolean shield = "block_guard".equals(activeEnemyVfx);
+                    boolean ground = "frost_nova".equals(activeEnemyVfx) || "hammer_smash".equals(activeEnemyVfx)
+                        || "heavy_cleave".equals(activeEnemyVfx) || "flame_ring".equals(activeEnemyVfx);
+                    float sc = "frost_nova".equals(activeEnemyVfx) ? 2.55f
+                        : ("chimney_smoke".equals(activeEnemyVfx) ? 2.45f : 2.30f);
+                    pendingVfx.add(new VfxTrigger(activeEnemyVfx, !activeEnemyVfxOnSelf, sc, false,
+                        ground, false, isProj, shield));
                 }
+            }
+            if (!impactOccurredThisAnim && pFrac >= impFrac) {
+                impactOccurredThisAnim = true;
+                if (pendingShake > 0f) { shakeTimer = pendingShake; pendingShake = 0f; }
+                if (pendingImpactSfx != null) { sfxToPlay = pendingImpactSfx; pendingImpactSfx = null; }
+                if (activeEnemyDamagedPlayer) hitFlashTimer = 0.12f;
             }
             if (animTimer >= animDuration) {
                 if (player.stats.hp <= 0) {
@@ -249,9 +300,16 @@ public final class CombatEngine {
         activePlayerVfx = pickSkillVfx(skill);
         activePlayerOverlayVfx = null;
         activePlayerVfxOnSelf = (skill.power <= 0f);
+        activePlayerDamagedEnemy = false;
+        impactOccurredThisAnim = false;
         vfxTriggeredThisAnim = false;
+        overlayTriggeredThisAnim = false;
+        pendingShake = 0f;
+        pendingBreakFlash = 0f;
+        pendingImpactSfx = null;
         animTimer = 0f;
-        animDuration = 0.64f;
+        boolean meleeSkill = (skill.anim == Skill.AnimAction.SLICE || skill.anim == Skill.AnimAction.PIERCE || skill.anim == Skill.AnimAction.CRUSH);
+        animDuration = meleeSkill ? 0.78f : (skill.anim == Skill.AnimAction.CAST ? 0.72f : 0.58f);
         lastFloatingHeal = false;
         lastFloatingWeak = false;
 
@@ -264,7 +322,7 @@ public final class CombatEngine {
                 activePlayerVfx = "herb_wrap".equals(skill.id) ? "herbal_heal" : "holy_heal";
                 activePlayerVfxOnSelf = true;
             }
-            sfxToPlay = "buff";
+            pendingImpactSfx = "buff";
         }
 
         if (skill.power > 0f) {
@@ -279,8 +337,8 @@ public final class CombatEngine {
                 lastFloatingWeak = true;
                 activePlayerVfx = "counter_burst";
                 activePlayerVfxOnSelf = true;
-                shakeTimer = 0.22f;
-                sfxToPlay = "hit";
+                pendingShake = 0.22f;
+                pendingImpactSfx = "hit";
                 battleLog = Loc.t(
                     eName + " read your basic swing and countered for " + counterDmg + " damage!",
                     eName + " อ่านจังหวะฟันธรรมดาออกแล้วสวนกลับโดน " + counterDmg + " ดาเมจ!");
@@ -322,6 +380,7 @@ public final class CombatEngine {
             }
 
             enemy.hp = Math.max(0, enemy.hp - raw);
+            activePlayerDamagedEnemy = (raw > 0);
             enemy.ironGuard = false;
             if (isWeak) enemy.counterStance = false;
 
@@ -341,9 +400,9 @@ public final class CombatEngine {
                 activePlayerOverlayVfx = "guard_break";
                 enemy.crackedTurns = 2;
                 enemy.timesCracked++;
-                shakeTimer = 0.20f;
-                breakFlashTimer = 0.26f;
-                sfxToPlay = "weak";
+                pendingShake = 0.20f;
+                pendingBreakFlash = 0.24f;
+                pendingImpactSfx = "weak";
                 battleLog = disruptedWindup
                     ? Loc.t(sName + " hit WEAKNESS & DISRUPTED " + enemy.intentLabel + "!",
                             sName + " ซัดเข้าจุดอ่อนและตัดจังหวะท่า " + Loc.intentLabel(enemy.intentLabel) + " พังยับ!")
@@ -356,8 +415,8 @@ public final class CombatEngine {
             } else if (sorenParry) {
                 lastFloatingText = Loc.t("PARRIED -", "ปัดป้อง -") + raw;
                 activePlayerOverlayVfx = "parry";
-                shakeTimer = 0.07f;
-                sfxToPlay = "cancel";
+                pendingShake = 0.07f;
+                pendingImpactSfx = "cancel";
                 battleLog = Loc.t(
                     "Soren parries your formal Kalt blade cleanly (" + raw + " dmg). Hit WEAK to crack his guard!",
                     "โซเรนปัดท่าดาบคาลท์ได้หมดจด (" + raw + " ดาเมจ) ซัดจุดอ่อนเพื่อเจาะการ์ดเขา!");
@@ -365,8 +424,8 @@ public final class CombatEngine {
                                    "\"บทที่สอง บรรทัดที่สี่ ผมซ้อมปัดท่านี้ของคุณมาตั้งแต่อายุยังไม่สิบสาม\""), true);
             } else {
                 lastFloatingText = "-" + raw + (blindMult < 1f ? Loc.t(" (BLIND)", " (ตาพร่า)") : (isResist ? Loc.t(" (RES)", " (ต้าน)") : ""));
-                shakeTimer = 0.10f;
-                sfxToPlay = skill.type == DamageType.EMBER ? "fire"
+                pendingShake = 0.11f;
+                pendingImpactSfx = skill.type == DamageType.EMBER ? "fire"
                     : skill.type == DamageType.CHIME ? "chime" : "hit";
                 battleLog = blindMult < 1f
                     ? Loc.t("Flour dust clouds your swing — only " + raw + " damage! Use Skills or Guard.",
@@ -431,7 +490,13 @@ public final class CombatEngine {
         activePlayerVfx = null;
         activePlayerOverlayVfx = null;
         activePlayerVfxOnSelf = false;
+        activePlayerDamagedEnemy = false;
+        impactOccurredThisAnim = false;
         vfxTriggeredThisAnim = false;
+        overlayTriggeredThisAnim = false;
+        pendingShake = 0f;
+        pendingBreakFlash = 0f;
+        pendingImpactSfx = null;
         animTimer = 0f;
         animDuration = 0.56f;
         lastFloatingWeak = false;
@@ -495,9 +560,15 @@ public final class CombatEngine {
         activePlayerVfx = "block_guard";
         activePlayerOverlayVfx = null;
         activePlayerVfxOnSelf = true;
+        activePlayerDamagedEnemy = false;
+        impactOccurredThisAnim = false;
         vfxTriggeredThisAnim = false;
+        overlayTriggeredThisAnim = false;
+        pendingShake = 0f;
+        pendingBreakFlash = 0f;
+        pendingImpactSfx = null;
         animTimer = 0f;
-        animDuration = 0.50f;
+        animDuration = 0.52f;
         lastFloatingText = Loc.t("GUARD  +", "ตั้งการ์ด  +") + spGain + " SP";
         lastFloatingHeal = true;
         battleLog = Loc.t("Braced with open hands — incoming hit reduced & +12 SP recovered.",
@@ -528,7 +599,13 @@ public final class CombatEngine {
         activePlayerVfx = "talk_warm";
         activePlayerOverlayVfx = null;
         activePlayerVfxOnSelf = false;
+        activePlayerDamagedEnemy = false;
+        impactOccurredThisAnim = false;
         vfxTriggeredThisAnim = false;
+        overlayTriggeredThisAnim = false;
+        pendingShake = 0f;
+        pendingBreakFlash = 0f;
+        pendingImpactSfx = null;
         animTimer = 0f;
         animDuration = 0.62f;
         lastFloatingText = Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว");
@@ -562,7 +639,13 @@ public final class CombatEngine {
         activePlayerVfx = "herbal_heal";
         activePlayerOverlayVfx = null;
         activePlayerVfxOnSelf = true;
+        activePlayerDamagedEnemy = false;
+        impactOccurredThisAnim = false;
         vfxTriggeredThisAnim = false;
+        overlayTriggeredThisAnim = false;
+        pendingShake = 0f;
+        pendingBreakFlash = 0f;
+        pendingImpactSfx = null;
         animTimer = 0f;
         animDuration = 0.54f;
         lastFloatingText = "+" + heal + " HP  +14 SP";
@@ -578,11 +661,16 @@ public final class CombatEngine {
     private void beginEnemyTurn() {
         phase = Phase.ENEMY_ANIM;
         vfxTriggeredThisAnim = false;
+        impactOccurredThisAnim = false;
+        pendingShake = 0f;
+        pendingImpactSfx = null;
         animTimer = 0f;
-        animDuration = 0.60f;
+        animDuration = 0.72f;
         lastFloatingHeal = false;
         lastFloatingWeak = false;
         activeEnemyVfxOnSelf = false;
+        activeEnemyRanged = false;
+        activeEnemyDamagedPlayer = false;
 
         EnemyAI.Decision dec = EnemyAI.executeTurn(enemy, player, difficulty, turnNumber);
         if (!enemy.softenedThisTurn) {
@@ -598,6 +686,7 @@ public final class CombatEngine {
             lastFloatingHeal = true;
             activeEnemyVfx = "holy_heal";
             activeEnemyVfxOnSelf = true;
+            animDuration = 0.56f;
             battleLog = dec.bark;
             sfxToPlay = "buff";
             return;
@@ -607,12 +696,16 @@ public final class CombatEngine {
                 ? Loc.t("COUNTER READY", "พร้อมสวนกลับ") : Loc.t("IRON GUARD", "การ์ดเหล็ก");
             activeEnemyVfx = dec.vfxOverride != null ? dec.vfxOverride : "block_guard";
             activeEnemyVfxOnSelf = true;
+            animDuration = 0.56f;
             battleLog = dec.bark;
             sfxToPlay = "buff";
             return;
         }
 
         activeEnemyVfx = dec.vfxOverride != null ? dec.vfxOverride : "hit_spark";
+        activeEnemyRanged = "fireball".equals(activeEnemyVfx) || "frost_nova".equals(activeEnemyVfx)
+            || "chimney_smoke".equals(activeEnemyVfx);
+        activeEnemyDamagedPlayer = true;
 
         float rageMult = enemy.enraged ? 1.24f : 1.0f;
         float softMult = enemy.softenedThisTurn ? 0.65f : 1.0f;
@@ -638,8 +731,8 @@ public final class CombatEngine {
             extra = Loc.t(" (BLIND)", " (ตาพร่า)");
         }
         lastFloatingText = "-" + dmg + extra;
-        shakeTimer = playerEnduring ? 0.06f : 0.17f;
-        sfxToPlay = playerEnduring && !dec.piercesGuard ? "cancel"
+        pendingShake = playerEnduring ? 0.06f : 0.17f;
+        pendingImpactSfx = playerEnduring && !dec.piercesGuard ? "cancel"
             : ("fireball".equals(activeEnemyVfx) ? "fire" : "hit");
         String eName = Loc.enemyName(enemy.id, enemy.name);
         battleLog = Loc.t(

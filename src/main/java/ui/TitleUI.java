@@ -116,8 +116,12 @@ public final class TitleUI {
             String saveInfo = story.SaveManager.peekSummary();
             g2.setFont(Theme.BODY_SM);
             int siw = g2.getFontMetrics().stringWidth(saveInfo);
+            int pw = siw + 48;
+            int px = cx - pw / 2;
+            int py = h - 84;
+            Theme.drawMedievalPanel(g2, px, py, pw, 34, false);
             g2.setColor(Theme.GOLD);
-            g2.drawString(saveInfo, cx - siw / 2, h - 62);
+            g2.drawString(saveInfo, cx - siw / 2, py + 22);
         }
 
         // Bottom-right subtle button legend

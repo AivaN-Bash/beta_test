@@ -231,7 +231,7 @@ public final class StatusUI {
             p.stats.level, p.stats.hp, p.stats.maxHp, p.stats.sp, p.stats.maxSp, p.calm);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
-        g2.drawString(Loc.t("Ward Keys: ", "กุญแจผนึก: ") + st.wardKeysHeld() + " / 3   ·   "
+        g2.drawString(Loc.t("Ward Keys: ", "กุญแจผนึก: ") + st.wardKeysHeld() + " / 3   |   "
             + Loc.t("Tonics: ", "ยาต้มลดไข้: ") + p.salves, rx + 18, h - 88);
 
         // Crystal-Clear Bottom Controls Strip (tells you exact key for current focus!)
@@ -345,7 +345,7 @@ public final class StatusUI {
 
     private void drawJournalTab(Graphics2D g2, int cx, int cw, StoryState st) {
         drawColumnHeader(g2, cx, cw, Loc.t("Journal", "สมุดบันทึก"),
-            Loc.t("The Ledger of Veyr  ·  Ward Keys: ", "บันทึกบัญชีแห่งเวียร์  ·  กุญแจผนึก: ") + st.wardKeysHeld() + " / 3");
+            Loc.t("The Ledger of Veyr  |  Ward Keys: ", "บันทึกบัญชีแห่งเวียร์  |  กุญแจผนึก: ") + st.wardKeysHeld() + " / 3");
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.GOLD);
         g2.drawString(Loc.t("Current Goal (Act " + st.act + ")", "เป้าหมายปัจจุบัน (องก์ที่ " + st.act + ")"), cx + 28, 138);
@@ -396,7 +396,7 @@ public final class StatusUI {
                 if (n++ >= 4) break;
                 g2.setFont(Theme.BODY_SM);
                 g2.setColor(Theme.PARCHMENT);
-                Theme.drawWrappedText(g2, "· " + Loc.clueJournal(e.getKey(), e.getValue()), cx + 28, clY, cw - 56, 20);
+                Theme.drawWrappedText(g2, "- " + Loc.clueJournal(e.getKey(), e.getValue()), cx + 28, clY, cw - 56, 20);
                 clY += 44;
             }
         }
@@ -413,7 +413,7 @@ public final class StatusUI {
         g2.drawString(Loc.t(p.name, "บราม"), cx + 120, 148);
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.GOLD);
-        g2.drawString(Loc.classTierTitle(p.playerClass, p.classTier, p.isForceRoute()) + "  ·  Lv. " + p.stats.level, cx + 120, 178);
+        g2.drawString(Loc.classTierTitle(p.playerClass, p.classTier, p.isForceRoute()) + "  -  Lv. " + p.stats.level, cx + 120, 178);
         g2.setFont(Theme.NUM_SM);
         g2.setColor(Theme.TAUPE);
         g2.drawString(Loc.t("Next Level: ", "เลเวลถัดไป: ") + (p.stats.nextLevelXp - p.stats.xp) + " EXP   |   "
@@ -446,8 +446,8 @@ public final class StatusUI {
             cx + 28, 448, cw - 56, 22);
         g2.setColor(Theme.TAUPE);
         g2.drawString(Loc.t("Fever-Bark Tonics: ", "ยาแก้ไข้: ") + p.salves
-            + Loc.t("   ·   Lives Taken: ", "   ·   สังหารไปแล้ว: ") + p.killCount
-            + Loc.t("   ·   Vocation Tier: ", "   ·   ขั้นอาชีพ: ") + p.classTier + " / 3", cx + 28, 534);
+            + Loc.t("   |   Lives Taken: ", "   |   สังหารไปแล้ว: ") + p.killCount
+            + Loc.t("   |   Vocation Tier: ", "   |   ขั้นอาชีพ: ") + p.classTier + " / 3", cx + 28, 534);
     }
 
     private void drawSkillsTab(Graphics2D g2, int cx, int cw, Player p) {
@@ -470,7 +470,7 @@ public final class StatusUI {
             g2.drawString(Loc.skillName(s.id, s.name), cx + 54, sy + 18);
             g2.setFont(Theme.NUM_SM);
             g2.setColor(Theme.SP_BAR);
-            String spTag = Loc.dmgLabel(s.type) + " · " + s.spCost + " SP";
+            String spTag = Loc.dmgLabel(s.type) + " | " + s.spCost + " SP";
             int tw = g2.getFontMetrics().stringWidth(spTag);
             g2.drawString(spTag, cx + cw - tw - 28, sy + 18);
             g2.setFont(Theme.BODY_SM);
@@ -606,8 +606,8 @@ public final class StatusUI {
         g2.setFont(Theme.NUM);
         String stats = Loc.t("Final Vocation: ", "สายอาชีพสุดท้าย: ")
             + Loc.classTierTitle(p.playerClass, p.classTier, p.isForceRoute())
-            + Loc.t("   ·   Calm: ", "   ·   ใจนิ่ง: ") + p.calm
-            + Loc.t("   ·   Lives Taken: ", "   ·   สังหาร: ") + p.killCount;
+            + Loc.t("   |   Calm: ", "   |   ใจนิ่ง: ") + p.calm
+            + Loc.t("   |   Lives Taken: ", "   |   สังหาร: ") + p.killCount;
         int stw = g2.getFontMetrics().stringWidth(stats);
         g2.setColor(Theme.GOLD);
         g2.drawString(stats, (w - stw) / 2, cy + 474);

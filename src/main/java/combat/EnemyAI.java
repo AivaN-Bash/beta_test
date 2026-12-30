@@ -323,7 +323,7 @@ public final class EnemyAI {
             case BLIND_STRIKE -> {
                 String line = Loc.t("\"Stay back from the loft!\" Marta flings a blinding cloud of granary flour!",
                                     "\"อย่าเข้าใกล้โรงฟางนะ!\" มาร์ตาสาดฝุ่นแป้งฟุ้งเข้าตาจนพร่ามัว!");
-                return new Decision(ActionKind.BLIND_STRIKE, 0.92f, false, 0, 0f, true, "hit_spark", line);
+                return new Decision(ActionKind.BLIND_STRIKE, 0.92f, false, 0, 0f, true, "chimney_smoke", line);
             }
 
             case BAIT_OPENING -> {
@@ -385,8 +385,13 @@ public final class EnemyAI {
                     default      -> Loc.t(eName + " charges with full weight!",
                                           eName + " พุ่งชนเข้ามาเต็มน้ำหนัก!");
                 };
+                String vfx = switch (e.id) {
+                    case "voss", "marta", "snow_marauder", "ration_lookout" -> "hammer_smash";
+                    case "soren" -> "spear_thrust";
+                    default -> "heavy_cleave";
+                };
                 float mult = diff == Difficulty.HARD ? 1.54f : (diff == Difficulty.EASY ? 1.24f : 1.40f);
-                return new Decision(ActionKind.HEAVY_CLEAVE, mult, false, 0, 0f, false, "heavy_cleave", line);
+                return new Decision(ActionKind.HEAVY_CLEAVE, mult, false, 0, 0f, false, vfx, line);
             }
 
             default -> {
@@ -410,7 +415,12 @@ public final class EnemyAI {
                     reactive = Loc.t(eName + " presses forward with a sharp strike.",
                                      eName + " พุ่งโจมตีเข้ามาอย่างเฉียบคม");
                 }
-                return new Decision(ActionKind.STRIKE, 1.05f, false, 0, 0f, false, "hit_spark", reactive);
+                String baseVfx = switch (e.id) {
+                    case "soren", "gorge_prowler", "kalt_deserter", "dain" -> "slash";
+                    case "siege_remnant" -> "frost_nova";
+                    default -> "hit_spark";
+                };
+                return new Decision(ActionKind.STRIKE, 1.05f, false, 0, 0f, false, baseVfx, reactive);
             }
         }
     }

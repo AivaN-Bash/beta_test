@@ -614,9 +614,15 @@ public final class GamePanel extends JPanel implements Runnable {
         atlas.vfx.update(dt);
 
         for (CombatEngine.VfxTrigger vt : combat.consumePendingVfx()) {
-            int cx = vt.onSelf ? 780 : 326;
-            int cy = vt.headEmote ? 330 : (vt.groundAnchored ? 448 : (vt.onSelf ? 398 : 394));
-            atlas.vfx.spawn(vt.clipId, cx, cy, vt.scale, vt.flipX);
+            int cx = vt.shieldFront ? (vt.onSelf ? 726 : 390) : (vt.onSelf ? 780 : 316);
+            int cy = vt.headEmote ? 330 : (vt.shieldFront ? 418 : (vt.groundAnchored ? 454 : (vt.onSelf ? 398 : 394)));
+            if (vt.projectile) {
+                int startX = vt.onSelf ? 364 : 716;
+                int startY = 396;
+                atlas.vfx.spawnProjectile(vt.clipId, startX, startY, cx, cy, 0.36f, vt.scale, vt.flipX);
+            } else {
+                atlas.vfx.spawn(vt.clipId, cx, cy, vt.scale, vt.flipX);
+            }
         }
 
         String sfx = combat.consumeSfx();
@@ -762,8 +768,8 @@ public final class GamePanel extends JPanel implements Runnable {
             String eName = Loc.enemyName(e.id, e.name);
             String reward = (mercy ? Loc.t("Calmed ", "เกลี้ยกล่อม ") : Loc.t("Cleared ", "กำราบ ")) + eName
                 + "  (+" + e.xpReward + " EXP"
-                + (leveled ? Loc.t(" · LEVEL UP Lv.", " · เลเวลอัป Lv.") + player.stats.level + "!" : "")
-                + (foundTonic ? Loc.t(" · +1 Tonic", " · +1 ยาแก้ไข้") : "") + ")";
+                + (leveled ? Loc.t(" - LEVEL UP Lv.", " · เลเวลอัป Lv.") + player.stats.level + "!" : "")
+                + (foundTonic ? Loc.t(" - +1 Tonic", " · +1 ยาแก้ไข้") : "") + ")";
             transition.start(Loc.mapTitle(currentMapId), () -> {
                 state = GameState.PLAY;
                 showToast(reward);
