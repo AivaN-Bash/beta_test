@@ -71,8 +71,8 @@ public final class DialogueUI {
         Theme.drawOctoDivider(g2, px - 12, py, pw + 24, Theme.HAIRLINE_BRIGHT);
         Theme.drawOctoDivider(g2, px - 12, py + ph, pw + 24, Theme.HAIRLINE);
 
-        // Speaker Portrait Medallion on left side (Ref Image 2 twilight enamel pin + 1px ivory sticker rim!)
-        BufferedImage portrait = resolvePortrait(n.speaker, atlas, timeSec);
+        // Speaker Portrait Medallion on left side (Ref Image 2 twilight enamel pin + expressive blinking chibi!)
+        BufferedImage portrait = resolvePortrait(n.speaker, atlas, timeSec, forceRoute);
         int textLeft = px + 34;
         if (portrait != null) {
             int bx = px + 22, by = py + 24, bs = 104;
@@ -138,31 +138,50 @@ public final class DialogueUI {
         g2.drawString(logHint, px + pw - lw - 50, py + ph - 14);
     }
 
-    private BufferedImage resolvePortrait(String speaker, SpriteAtlas atlas, float timeSec) {
+    private BufferedImage resolvePortrait(String speaker, SpriteAtlas atlas, float timeSec, boolean forceRoute) {
         if (speaker == null) return null;
         String s = speaker.toLowerCase();
-        int f = ((int) (timeSec * 4.5f)) % 4;
-        if (s.startsWith("bram") || s.startsWith("บราม")) return atlas.playerIdleDown[f % atlas.playerIdleDown.length];
-        if (s.contains("marta") || s.contains("มาร์ตา")) return atlas.actors.get("marta").idleLeft[f % 4];
-        if (s.contains("hana") || s.contains("nora") || s.contains("ฮานะ") || s.contains("โนรา")) {
-            return atlas.actors.get("tavern_a").idleRight[f % 4];
+        int f = (int) (timeSec * 2.8f);
+        if (s.startsWith("bram") || s.startsWith("บราม")) {
+            if (forceRoute && atlas.bramSternFace != null) return atlas.bramSternFace;
+            return atlas.playerIdleDown[f % atlas.playerIdleDown.length];
+        }
+        if (s.contains("marta") || s.contains("มาร์ตา")) {
+            BufferedImage[] arr = atlas.actors.get("marta").idleRight;
+            return arr[f % arr.length];
+        }
+        if (s.contains("hana") || s.contains("ฮานะ")) {
+            BufferedImage[] arr = atlas.actors.get("tavern_a").idleRight;
+            return arr[f % arr.length];
+        }
+        if (s.contains("nora") || s.contains("โนรา") || s.contains("edith") || s.contains("resident") || s.contains("อีดิธ") || s.contains("ชาวเมือง")) {
+            BufferedImage[] arr = atlas.actors.get("peasant").idleRight;
+            return arr[f % arr.length];
         }
         if (s.contains("aldric") || s.contains("garrick") || s.contains("tomasz")
             || s.contains("rowan") || s.contains("orin") || s.contains("willem")
             || s.contains("อัลดริก") || s.contains("การ์ริก") || s.contains("โทมัสซ์")
             || s.contains("โรแวน") || s.contains("อริน") || s.contains("วิลเล็ม")) {
-            return atlas.actors.get("villager_m").idleRight[f % 4];
-        }
-        if (s.contains("edith") || s.contains("resident") || s.contains("อีดิธ") || s.contains("ชาวเมือง")) {
-            return atlas.actors.get("peasant").idleRight[f % 4];
+            BufferedImage[] arr = atlas.actors.get("villager_m").idleRight;
+            return arr[f % arr.length];
         }
         if (s.contains("courier") || s.contains("henrik") || s.contains("คนส่งสาร") || s.contains("เฮนริก")) {
-            return atlas.actors.get("tavern_b").idleRight[f % 4];
+            BufferedImage[] arr = atlas.actors.get("tavern_b").idleRight;
+            return arr[f % arr.length];
         }
-        if (s.contains("voss") || s.contains("วอสส์")) return atlas.actors.get("rogue").idleLeft[f % 4];
+        if (s.contains("voss") || s.contains("วอสส์")) {
+            BufferedImage[] arr = atlas.actors.get("rogue").idleRight;
+            return arr[f % arr.length];
+        }
         if (s.contains("lookout") || s.contains("ยามตรวจ")) return atlas.actors.get("orc_rogue").idleLeft[f % 4];
-        if (s.contains("dain") || s.contains("เดน")) return atlas.actors.get("knight").idleLeft[f % 4];
-        if (s.contains("soren") || s.contains("โซเรน")) return atlas.actors.get("soren").idleLeft[f % 4];
+        if (s.contains("dain") || s.contains("เดน")) {
+            BufferedImage[] arr = atlas.actors.get("knight").idleRight;
+            return arr[f % arr.length];
+        }
+        if (s.contains("soren") || s.contains("โซเรน")) {
+            BufferedImage[] arr = atlas.actors.get("soren").idleRight;
+            return arr[f % arr.length];
+        }
         if (s.contains("prowler") || s.contains("มือมีด") || s.contains("นักซุ่ม")) return atlas.actors.get("skel_rogue").idleLeft[f % 4];
         if (s.contains("marauder") || s.contains("โจรหิว")) return atlas.actors.get("orc_warrior").idleLeft[f % 4];
         if (s.contains("scavenger") || s.contains("โจรลุ่ม")) return atlas.actors.get("orc_rogue").idleLeft[f % 4];

@@ -12,7 +12,7 @@ import java.awt.image.BufferedImage;
 public final class ChibiPixelCraft {
     public static final int W = 96;
     public static final int H = 96;
-    public static final int FOOT_Y = 84;
+    public static final int FOOT_Y = 86;
     public static final int INK = 0xFF1D1722;
 
     private ChibiPixelCraft() {}
@@ -65,6 +65,28 @@ public final class ChibiPixelCraft {
             }
         }
         return out;
+    }
+
+    /** Maps a 4-frame drawn idle strip (where frame 3 is blink) into a natural 6-beat breath + blink loop. */
+    public static BufferedImage[] smoothIdleCycle(BufferedImage[] f4) {
+        if (f4 == null || f4.length == 0) return new BufferedImage[]{ fallback() };
+        if (f4.length < 4) return expandBlinkCycle(f4);
+        return new BufferedImage[]{ f4[0], f4[1], f4[2], f4[1], f4[0], f4[3] };
+    }
+
+    /** Maps a 2-frame drawn NPC/Calmed strip (0=open, 1=smile/blink) into a natural 6-beat loop (blinks every ~2s). */
+    public static BufferedImage[] expandBlinkCycle(BufferedImage[] f2) {
+        if (f2 == null || f2.length == 0) return new BufferedImage[]{ fallback() };
+        if (f2.length == 1) return animateIdle(f2[0]);
+        BufferedImage breath = animateIdle(f2[0])[1];
+        return new BufferedImage[]{ f2[0], breath, f2[0], f2[0], f2[1], f2[1] };
+    }
+
+    /** Maps a 4-frame drawn attack strip (0=windup, 1=peak, 2=follow-through, 3=recover) into a punchy 6-frame arc. */
+    public static BufferedImage[] punchyAttackCycle(BufferedImage[] f4) {
+        if (f4 == null || f4.length == 0) return new BufferedImage[]{ fallback() };
+        if (f4.length < 4) return f4;
+        return new BufferedImage[]{ f4[0], f4[0], f4[1], f4[1], f4[2], f4[3] };
     }
 
     /** 4-frame subtle breathing idle: boots 100% locked to footY, torso+head exhale +1px on beats 1..2. */

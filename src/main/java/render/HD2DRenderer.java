@@ -527,8 +527,8 @@ public final class HD2DRenderer {
             renderQueue.add(new DrawableItem(pr.sortY, () -> drawProp(g2, pr, fCamX, fCamY, tile, timeSec, isAlpine, emptyRack, onPaved, fMapId, veyrBarred)));
         }
 
-        // NPCs (2x exact integer chibi scaling + Ref-3 tabletop focus/hostile 1px sticker rims!)
-        int idleIdx = ((int) (timeSec * 5.0)) % 4;
+        // NPCs (exact 1:1 native 96x96 chibi scaling + natural 2.8 FPS blink & tabletop focus/hostile 1px rims!)
+        int idleIdx = ((int) (timeSec * 2.8)) % 6;
         final Color hostileRim = new Color(218, 86, 86, 185);
         final Color talkRim    = new Color(242, 214, 146, 205);
         final Color bramRim    = new Color(244, 236, 220, 175);
@@ -550,8 +550,8 @@ public final class HD2DRenderer {
                     int drawSize = 64; // exact 2x integer for 32x32 wild creatures
                     g2.drawImage(frame, nx + (tile - drawSize) / 2, ny + tile - drawSize + 4, drawSize, drawSize, null);
                 } else {
-                    // Exact 1:1 native integer (96x96) for high-detail Japanese chibi cast (footY=84 resting on shadow at ny+42!)
-                    g2.drawImage(frame, nx - 24, ny - 42, 96, 96, null);
+                    // Exact 1:1 native integer (96x96) for high-detail Japanese chibi cast (footY=86 resting on shadow at ny+42!)
+                    g2.drawImage(frame, nx - 24, ny - 44, 96, 96, null);
                 }
                 if (drawPlayerAndTags) {
                     String nLabel = story.Loc.npcName(npc.id, npc.name);
@@ -574,8 +574,8 @@ public final class HD2DRenderer {
                 int px = player.worldX - fCamX;
                 int py = player.worldY - fCamY;
                 drawShadow(g2, px + 7, py + 35, 34, 11);
-                BufferedImage pFrame = atlas.withStickerRim(selectPlayerOverworldFrame(player), bramRim);
-                g2.drawImage(pFrame, px - 24, py - 42, 96, 96, null);
+                BufferedImage pFrame = atlas.withStickerRim(selectPlayerOverworldFrame(player, timeSec), bramRim);
+                g2.drawImage(pFrame, px - 24, py - 44, 96, 96, null);
             }));
         }
 
@@ -1570,14 +1570,15 @@ public final class HD2DRenderer {
         g2.fillPolygon(arrow);
     }
 
-    private BufferedImage selectPlayerOverworldFrame(Player p) {
+    private BufferedImage selectPlayerOverworldFrame(Player p, float timeSec) {
         BufferedImage[] arr = switch (p.direction) {
             case UP -> p.moving ? atlas.playerWalkUp : atlas.playerIdleUp;
             case LEFT -> p.moving ? atlas.playerWalkLeft : atlas.playerIdleLeft;
             case RIGHT -> p.moving ? atlas.playerWalkRight : atlas.playerIdleRight;
             default -> p.moving ? atlas.playerWalkDown : atlas.playerIdleDown;
         };
-        return arr[Math.abs(p.spriteNum) % arr.length];
+        int idx = p.moving ? Math.abs(p.spriteNum) : (int) (timeSec * 2.8f);
+        return arr[idx % arr.length];
     }
 
     private void drawShadow(Graphics2D g2, int x, int y, int w, int h) {

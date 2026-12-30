@@ -313,16 +313,16 @@ public final class BattleUI {
             enemyFrame = eset.hitRight[idx];
             enemyFootPx = eset.idleFootY;
         } else if (e.canLayArms() || e.spared) {
-            // Ticket-04 IDLE_CALMED posture state: visibly lowered weapon / slumped shoulders locked to exact idleFootY!
+            // Ticket-04 IDLE_CALMED posture state: visibly lowered weapon / relieved blinking expression locked to idleFootY!
             BufferedImage[] calmed = (eset.idleCalmedRight != null && eset.idleCalmedRight.length > 0)
                 ? eset.idleCalmedRight : eset.idleRight;
-            int idx = ((int) (timeSec * 2.2f)) % calmed.length;
+            int idx = ((int) (timeSec * 2.6f)) % calmed.length;
             enemyFrame = calmed[idx];
             enemyFootPx = eset.idleFootY;
         } else {
             boolean halfway = e.trust > 0 && e.trust * 2 >= e.trustGoal;
             if (halfway) enemyCenterX -= 3;
-            float idleFps = halfway ? 3.3f : 5.2f;
+            float idleFps = halfway ? 2.6f : 3.2f;
             int idx = ((int) (timeSec * idleFps)) % eset.idleRight.length;
             enemyFrame = eset.idleRight[idx];
             enemyFootPx = eset.idleFootY;
@@ -506,15 +506,18 @@ public final class BattleUI {
             int knock = Math.round((float) Math.sin(Math.max(0f, recP) * Math.PI) * (eng.playerEnduring ? 8f : 20f));
             bramX = bramBaseX + knock;
             if (eng.playerEnduring) {
-                bramFrame = atlas.battleGuardL[0];
+                // Action-matched impact brace frame: gritted > < wince + billowing cloak!
+                bramFrame = atlas.battleGuardL[Math.min(2, atlas.battleGuardL.length - 1)];
             } else {
                 int idx = Math.min(atlas.battleHitL.length - 1, Math.max(0, (int) (recP * atlas.battleHitL.length)));
                 bramFrame = atlas.battleHitL[idx];
             }
         } else if (eng.playerEnduring) {
-            bramFrame = atlas.battleGuardL[((int) (timeSec * 4.0f)) % atlas.battleGuardL.length];
+            // Steady defensive forearm brace while awaiting enemy blow (frames 1 & 3)
+            int gIdx = (((int) (timeSec * 2.5f)) % 2 == 0) ? 1 : Math.min(3, atlas.battleGuardL.length - 1);
+            bramFrame = atlas.battleGuardL[Math.min(gIdx, atlas.battleGuardL.length - 1)];
         } else {
-            bramFrame = atlas.battleIdleL[((int) (timeSec * 5.2f)) % atlas.battleIdleL.length];
+            bramFrame = atlas.battleIdleL[((int) (timeSec * 3.0f)) % atlas.battleIdleL.length];
         }
 
         g2.setColor(new Color(8, 7, 6, 168));

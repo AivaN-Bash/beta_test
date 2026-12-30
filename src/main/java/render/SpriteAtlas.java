@@ -30,6 +30,7 @@ public final class SpriteAtlas {
     public BufferedImage[] battleIdleL, battleRunL, battleSliceL, battlePierceL, battleCrushL, battleCastL, battleGuardL, battleHitL, battleDeathL;
     // Class Select Showcase Previews (0=Lockwright, 1=Driftblade, 2=Lantern Keeper) with ivory sticker rim!
     public BufferedImage[][] bramClassPreview = new BufferedImage[3][];
+    public BufferedImage bramWarmSmile, bramSternFace;
     private final Map<BufferedImage, Map<Integer, BufferedImage>> stickerCache = new java.util.IdentityHashMap<>();
 
     public enum PostureState { HOSTILE, IDLE_CALMED }
@@ -189,34 +190,41 @@ public final class SpriteAtlas {
 
     private void loadPlayerAnimations() {
         String c = "resources/sprites/chibi/";
-        BufferedImage bDown   = loadRaw(c + "bram_down.png");
-        BufferedImage bUp     = loadRaw(c + "bram_up.png");
-        BufferedImage bSide   = loadRaw(c + "bram_side.png");
-        BufferedImage bSlash  = loadRaw(c + "bram_slash.png");
-        BufferedImage bOpen   = loadRaw(c + "bram_open.png");
-        BufferedImage bGuard  = loadRaw(c + "bram_guard.png");
-        BufferedImage bLock   = loadRaw(c + "bram_lockwright.png");
-        BufferedImage bLantern = loadRaw(c + "bram_lantern.png");
+        BufferedImage[] walkDown  = sliceHorizontal(c + "bram_walk_down.png",   96, 96);
+        BufferedImage[] walkUp    = sliceHorizontal(c + "bram_walk_up.png",     96, 96);
+        BufferedImage[] walkSide  = sliceHorizontal(c + "bram_walk_side.png",   96, 96);
+        BufferedImage[] cbtIdle   = sliceHorizontal(c + "bram_combat_idle.png", 96, 96);
+        BufferedImage[] slash4    = sliceHorizontal(c + "bram_slash.png",       96, 96);
+        BufferedImage[] open4     = sliceHorizontal(c + "bram_open.png",        96, 96);
+        BufferedImage[] guard4    = sliceHorizontal(c + "bram_guard.png",       96, 96);
+        BufferedImage[] hit2      = sliceHorizontal(c + "bram_hit.png",         96, 96);
+        BufferedImage[] death4    = sliceHorizontal(c + "bram_death.png",       96, 96);
+        BufferedImage[] crush4    = sliceHorizontal(c + "bram_crush.png",       96, 96);
+        BufferedImage[] voc4      = sliceHorizontal(c + "bram_vocations.png",   96, 96);
 
-        playerIdleDown  = ChibiPixelCraft.animateIdle(bDown);
-        playerIdleUp    = ChibiPixelCraft.animateIdle(bUp);
-        playerIdleRight = ChibiPixelCraft.animateIdle(bSide);
-        playerIdleLeft  = flipAll(playerIdleRight);
-
-        playerWalkDown  = ChibiPixelCraft.animateWalk(bDown);
-        playerWalkUp    = ChibiPixelCraft.animateWalk(bUp);
-        playerWalkRight = ChibiPixelCraft.animateWalk(bSide);
+        // Overworld 4-way real walk cycles + natural 6-beat standing breathing/blink idles!
+        playerWalkDown  = walkDown;
+        playerWalkUp    = walkUp;
+        playerWalkRight = walkSide;
         playerWalkLeft  = flipAll(playerWalkRight);
 
+        BufferedImage downBreath = ChibiPixelCraft.animateIdle(walkDown[0])[1];
+        BufferedImage downBlink  = walkDown.length >= 4 ? walkDown[3] : walkDown[0];
+        playerIdleDown  = new BufferedImage[]{ walkDown[0], downBreath, walkDown[0], walkDown[0], downBreath, downBlink };
+        playerIdleUp    = ChibiPixelCraft.animateIdle(walkUp[0]);
+        playerIdleRight = ChibiPixelCraft.smoothIdleCycle(cbtIdle);
+        playerIdleLeft  = flipAll(playerIdleRight);
+
+        // Full Frame-by-Frame Combat Suite (with action-synced anime facial expressions!)
         battleIdle   = playerIdleRight;
-        battleRun    = playerWalkRight;
-        battleSlice  = ChibiPixelCraft.animateAttack(bSide, bSlash, 0);
-        battlePierce = ChibiPixelCraft.animateAttack(bSide, bSlash, 1);
-        battleCrush  = ChibiPixelCraft.animateAttack(bSide, bLock != null ? bLock : bSlash, 0);
-        battleCast   = ChibiPixelCraft.animateAttack(bSide, bOpen, 0);
-        battleGuard  = ChibiPixelCraft.animateGuard(bGuard != null ? bGuard : bSide);
-        battleHit    = ChibiPixelCraft.animateHit(bSide);
-        battleDeath  = ChibiPixelCraft.animateDeath(bSide);
+        battleRun    = walkSide;
+        battleSlice  = ChibiPixelCraft.punchyAttackCycle(slash4);
+        battlePierce = new BufferedImage[]{ slash4[0], slash4[1], slash4[2], slash4[2], slash4[2], slash4[3] };
+        battleCrush  = ChibiPixelCraft.punchyAttackCycle(crush4);
+        battleCast   = new BufferedImage[]{ open4[0], open4[1], open4[2], open4[2], open4[2], open4[3] };
+        battleGuard  = guard4; // [0]=plant, [1]=forearms up, [2]=impact > < brace!, [3]=hold firm!
+        battleHit    = new BufferedImage[]{ hit2[0], hit2[0], hit2[Math.min(1, hit2.length - 1)], hit2[Math.min(1, hit2.length - 1)] };
+        battleDeath  = death4;
 
         battleIdleL   = flipAll(battleIdle);
         battleRunL    = flipAll(battleRun);
@@ -228,18 +236,16 @@ public final class SpriteAtlas {
         battleHitL    = flipAll(battleHit);
         battleDeathL  = flipAll(battleDeath);
 
-        // Class-Select Showcase Previews (Ref Image 2 enamel sticker pin look!)
-        BufferedImage[] classBases = {
-            bLock != null ? bLock : bDown,
-            bSide != null ? bSide : bDown,
-            bLantern != null ? bLantern : bDown
-        };
+        // Class-Select Showcase Previews & Dialogue Emotion Variants
+        bramWarmSmile = voc4.length >= 4 ? voc4[3] : walkDown[0];
+        bramSternFace = voc4.length >= 2 ? voc4[1] : walkDown[0];
         Color ivoryRim = new Color(245, 239, 226);
         for (int i = 0; i < 3; i++) {
-            BufferedImage[] raw = ChibiPixelCraft.animateIdle(classBases[i]);
-            bramClassPreview[i] = new BufferedImage[raw.length];
-            for (int f = 0; f < raw.length; f++) {
-                bramClassPreview[i][f] = ChibiPixelCraft.addStickerRim(raw[f], ivoryRim);
+            BufferedImage base = (i < voc4.length) ? voc4[i] : walkDown[0];
+            BufferedImage[] anim = ChibiPixelCraft.animateIdle(base);
+            bramClassPreview[i] = new BufferedImage[anim.length];
+            for (int f = 0; f < anim.length; f++) {
+                bramClassPreview[i][f] = ChibiPixelCraft.addStickerRim(anim[f], ivoryRim);
             }
         }
     }
@@ -774,25 +780,30 @@ public final class SpriteAtlas {
         return out;
     }
 
-    private AnimSet buildChibiBoss(String hostilePath, String calmedPath) {
-        BufferedImage h = loadRaw(hostilePath);
-        BufferedImage c = loadRaw(calmedPath);
+    private AnimSet buildChibiBossStrip(String prefix) {
+        BufferedImage[] idle4   = sliceHorizontal(prefix + "_idle.png",   96, 96);
+        BufferedImage[] atk4    = sliceHorizontal(prefix + "_attack.png", 96, 96);
+        BufferedImage[] calmed2 = sliceHorizontal(prefix + "_calmed.png", 96, 96);
+        BufferedImage[] hit1    = sliceHorizontal(prefix + "_hit.png",    96, 96);
+        BufferedImage[] death1  = sliceHorizontal(prefix + "_death.png",  96, 96);
+        BufferedImage[] hit4    = new BufferedImage[]{ hit1[0], hit1[0], idle4[0], idle4[0] };
+        BufferedImage[] death4  = new BufferedImage[]{ hit1[0], death1[0], death1[0], death1[0] };
         return new AnimSet(
-            ChibiPixelCraft.animateIdle(h),
-            ChibiPixelCraft.animateWalk(h),
-            ChibiPixelCraft.animateAttack(h, h, 1),
-            ChibiPixelCraft.animateHit(h),
-            ChibiPixelCraft.animateDeath(h),
-            ChibiPixelCraft.animateIdle(c != null ? c : h),
+            ChibiPixelCraft.smoothIdleCycle(idle4),
+            ChibiPixelCraft.animateWalk(idle4[0]),
+            ChibiPixelCraft.punchyAttackCycle(atk4),
+            hit4,
+            death4,
+            ChibiPixelCraft.expandBlinkCycle(calmed2),
             true
         );
     }
 
-    private AnimSet buildChibiNpc(String path) {
-        BufferedImage base = loadRaw(path);
+    private AnimSet buildChibiNpcStrip(String idleStripPath) {
+        BufferedImage[] pair = sliceHorizontal(idleStripPath, 96, 96);
         return new AnimSet(
-            ChibiPixelCraft.animateIdle(base),
-            ChibiPixelCraft.animateWalk(base),
+            ChibiPixelCraft.expandBlinkCycle(pair),
+            ChibiPixelCraft.animateWalk(pair[0]),
             null, null, null, null, true
         );
     }
@@ -801,15 +812,15 @@ public final class SpriteAtlas {
         String a = CRAWLER + "actors/";
         String c = "resources/sprites/chibi/";
 
-        // High-Craft 96x96 Japanese Chibi Anime Cast & All 4 Bosses (Hostile + Dedicated IDLE_CALMED!)
-        actors.put("soren",      buildChibiBoss(c + "soren_hostile.png", c + "soren_calmed.png"));
-        actors.put("rogue",      buildChibiBoss(c + "voss_hostile.png",  c + "voss_calmed.png"));
-        actors.put("marta",      buildChibiBoss(c + "marta_hostile.png", c + "marta_calmed.png"));
-        actors.put("knight",     buildChibiBoss(c + "dain_hostile.png",  c + "dain_calmed.png"));
-        actors.put("tavern_a",   buildChibiNpc(c + "hana.png"));
-        actors.put("peasant",    buildChibiNpc(c + "nora.png"));
-        actors.put("villager_m", buildChibiNpc(c + "aldric.png"));
-        actors.put("tavern_b",   buildChibiNpc(c + "henrik.png"));
+        // High-Craft Frame-by-Frame TFT-Style Japanese Chibi Cast & All 4 Bosses!
+        actors.put("soren",      buildChibiBossStrip(c + "soren"));
+        actors.put("rogue",      buildChibiBossStrip(c + "voss"));
+        actors.put("marta",      buildChibiBossStrip(c + "marta"));
+        actors.put("knight",     buildChibiBossStrip(c + "dain"));
+        actors.put("tavern_a",   buildChibiNpcStrip(c + "hana_idle.png"));
+        actors.put("peasant",    buildChibiNpcStrip(c + "nora_idle.png"));
+        actors.put("villager_m", buildChibiNpcStrip(c + "aldric_idle.png"));
+        actors.put("tavern_b",   buildChibiNpcStrip(c + "henrik_idle.png"));
 
         // Authentic Hand-Pixelled Pixel Crawler Monster Crews with reinforced #19141E dark ink outlines!
         actors.put("wizzard", new AnimSet(
