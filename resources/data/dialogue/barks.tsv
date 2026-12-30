@@ -1,11 +1,21 @@
 NODE_ID	SPEAKER	CONDITION_EXPR	NEXT_ID	TEXT_EN	TEXT_TH
-BARK_VOSS_HOSTILE	VOSS	TRUST==0	END	Stay back! The pass is shut!	ถอยไป! ช่องเขานี้ปิดตายแล้ว!
-BARK_VOSS_SOFT	VOSS	TRUST>=2	END	...If that coal gets wet, my kids freeze tonight.	...ถ้าถ่านนั่นเปียก คืนนี้ลูกฉันแข็งตายแน่
+BARK_VOSS_01	VOSS	TRUST==0	END	Stay back! The pass is shut!	ถอยไป! ช่องเขานี้ปิดตายแล้ว!
+BARK_VOSS_02	VOSS	TRUST==1	END	Wait... you're not with the royal scouts?	...แกไม่ได้มาจากกองทัพหลวงเหรอ
+BARK_VOSS_03	VOSS	CAN_LAY_ARMS	END	Just keep that coal dry... that's all I ask.	แค่ถ่านลังนี้... อย่าให้มันเปียกก็พอ
+BARK_MARTA_01	MARTA	TRUST==0	END	One more step and you're pinned to the door!	ก้าวมาอีกก้าว ลูกธนูปักอกแน่!
+BARK_MARTA_02	MARTA	TRUST==1	END	Wait... that vial's from the lowland doctor?	เดี๋ยว... ยานั่นของหมอจากตีนเขาเหรอ
+BARK_MARTA_03	MARTA	CAN_LAY_ARMS	END	If that breaks her fever... the doors are yours.	ถ้าลดไข้ลูกฉันได้... ยุ้งฉางนี้เปิดให้คุณ
+BARK_DAIN_01	DAIN	TRUST==0	END	Draw steel, boss. Quit pretending you forgot.	ชักดาบขึ้นมาสิ หัวหน้า... อย่ามาทำเป็นลืม
+BARK_DAIN_02	DAIN	TRUST==1	END	Shut up... guarding this door is all I deserve.	หุบปาก... ฉันเฝ้าประตูนี้ก็เพราะสมควรแล้ว
+BARK_DAIN_03	DAIN	CAN_LAY_ARMS	END	That kid... he reads your notebook every night.	ไอ้เด็กนั่น... มันท่องสมุดหัวหน้าทุกคืน
+BARK_SOREN_PARRY	SOREN	PARRIED_BLADE	END	Page twelve. Half a step too slow.	หน้าสิบสอง... จังหวะช้าไปครึ่งก้าว
+BARK_SOREN_01	SOREN	TRUST<=1	END	Rule Four: no way out for soft hands.	กฎข้อที่สี่... ไม่มีทางรอดให้คนใจอ่อน
+BARK_SOREN_02	SOREN	TELL_SHOULDER	END	Shut up! Don't say my father's name now!	หุบปาก! อย่าเอาชื่อพ่อมาพูดตอนนี้!
+BARK_SOREN_03	SOREN	WINCH_ALLIES	END	Why are they turning it—I didn't order them!	ทำไมชาวบ้านถึง... ฉันไม่ได้สั่งพวกนั้น
 BARK_WOLF_TELL	BEAST	STATE==SHAKEN	END	[Ears pinned flat. Its eyes dart back toward the stone den.]	[หูของมันลู่ลง แววตาเหลือบมองกลับไปทางโพรงหิน]
 BARK_VOSS_MID	voss	MIDFIGHT	-	"My stove died Tuesday... Hands off that coal!"	"เตาที่บ้านดับแล้ว... ห้ามแตะลังถ่านข้า!"
 BARK_MARTA_MID	marta	MIDFIGHT	-	"She's seven and burning up! What would you do?!"	"ลูกฉันเพิ่งเจ็ดขวบ ไข้ขึ้นสูง... แกจะทำไง?!"
 BARK_DAIN_MID	dain	MIDFIGHT	-	"Rope scars, not steel... How'd you wash Kalt off, Chief?"	"รอยเชือกไม่ใช่รอยดาบ... ล้างคาลท์ออกได้ไง หัวหน้า"
 BARK_SOREN_MID	soren	MIDFIGHT	-	"Every move's in your Ledger—except why you ran."	"ทุกท่าอยู่ในสมุดคุณ... ยกเว้นว่าทำไมถึงหนี"
 BARK_BRACE_WIN	system	BRACE	-	Timed Brace! Blow deflected—enemy Exposed!	ตั้งรับเป๊ะ! ปัดแรงฟาดออก—ศัตรูเสียหลัก!
-BARK_SOREN_PARRY	soren	PARRY	-	"Chapter two, line four. Memorized it at twelve."	"บทที่สอง บรรทัดสี่... ฉันจำได้ตั้งแต่สิบสอง"
 BARK_SOREN_WEAK	soren	WEAK	-	"Ugly street tricks... Not in your Ledger."	"ลูกไม้ข้างถนน... ไม่มีในสมุดของคุณเลยนะ"

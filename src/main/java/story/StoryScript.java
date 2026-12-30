@@ -262,14 +262,15 @@ public final class StoryScript {
                     d("ACT3_HANA_04",
                       "Stop hiding behind that ferryman guilt, Bram. Leaving a twelve-year-old alive beside his dead father with a siege manual on the floor wasn't mercy—it was running away.",
                       "พอเถอะบราม เลิกเอาคราบคนแจวเรือมาหลบหลังความรู้สึกผิดได้แล้ว ทิ้งเด็กสิบสองขวบไว้ข้างศพพ่อพร้อมสมุดแผนศึกตกอยู่บนพื้น มันไม่เรียกว่าเมตตาหรอก—นั่นมันวิ่งหนีชัดๆ"), "f_refusal"));
-                // Mandatory Act III 3-Branch Mirror Beat (SPRING_MELT vs THE_DEBT vs RULE_FOUR) from act3.tsv!
-                String mirrorId = (p.killCount >= 2 || (p.forceCount >= 8 && p.calm < 45)) ? "ACT3_HANA_MIRROR_RELAPSE"
-                    : ((p.killCount == 0 && st.sparedWardens() >= 2 && p.forceCount < 8 && p.calm >= 58) ? "ACT3_HANA_MIRROR_MERCY" : "ACT3_HANA_MIRROR_DEBT");
-                String mirrorLine = TsvDialogueLoader.textOrEmpty(mirrorId);
-                if (!mirrorLine.isEmpty()) {
-                    lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
-                        mirrorLine, "ACT3_HANA_MIRROR_RELAPSE".equals(mirrorId) ? "f_refusal" : "f_confirm"));
-                }
+                // Mandatory Act III 3-Branch Mirror Beat (A3_MIRROR_MERCY / A3_MIRROR_DEBT / A3_MIRROR_FORCE) from act3.tsv!
+                boolean forceBranch = (p.killCount >= 1 || p.forceCount >= 8);
+                boolean mercyBranch = (!forceBranch && p.killCount == 0 && p.calm >= 58 && st.sparedWardens() >= 2);
+                String mirrorPrefix = forceBranch ? "A3_MIRROR_FORCE_" : (mercyBranch ? "A3_MIRROR_MERCY_" : "A3_MIRROR_DEBT_");
+                String mirrorSfx = forceBranch ? "f_refusal" : "f_confirm";
+                String m1 = TsvDialogueLoader.textOrEmpty(mirrorPrefix + "1");
+                String m2 = TsvDialogueLoader.textOrEmpty(mirrorPrefix + "2");
+                if (!m1.isEmpty()) lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"), m1, mirrorSfx));
+                if (!m2.isEmpty()) lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"), m2, mirrorSfx));
                 lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
                     d("ACT3_HANA_OUTRO",
                       "Soren isn't hunting blind revenge. He's trying to pass your test. Walk across the hall and sit at his table—and don't lie to him.",

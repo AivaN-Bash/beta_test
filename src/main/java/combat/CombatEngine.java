@@ -132,8 +132,23 @@ public final class CombatEngine {
         this.battleLog = Loc.t(
             enName + " (" + enTitle + ") blocks your path.",
             enName + " (" + enTitle + ") ขวางทางอยู่ข้างหน้า");
-        setEnemyBark(enemy.currentTell() != null ? enemy.currentTell().enemyLine
-            : Loc.t("\"Stay back.\"", "\"ถอยไป!\""), false);
+        String openerBark = bossBarkForState(enemy.id, 0, false, false);
+        setEnemyBark(openerBark != null ? openerBark
+            : (enemy.currentTell() != null ? enemy.currentTell().enemyLine : Loc.t("\"Stay back.\"", "\"ถอยไป!\"")), false);
+    }
+
+    /** Resolves Ticket-08 verbatim boss talk-back barks from resources/data/dialogue/barks.tsv. */
+    private static String bossBarkForState(String bossId, int trust, boolean canLayArms, boolean tellShoulder) {
+        String key = switch (bossId) {
+            case "voss"  -> canLayArms ? "BARK_VOSS_03"  : (trust >= 1 ? "BARK_VOSS_02"  : "BARK_VOSS_01");
+            case "marta" -> canLayArms ? "BARK_MARTA_03" : (trust >= 1 ? "BARK_MARTA_02" : "BARK_MARTA_01");
+            case "dain"  -> canLayArms ? "BARK_DAIN_03"  : (trust >= 1 ? "BARK_DAIN_02"  : "BARK_DAIN_01");
+            case "soren" -> canLayArms ? "BARK_SOREN_03" : (tellShoulder ? "BARK_SOREN_02" : "BARK_SOREN_01");
+            default      -> null;
+        };
+        if (key == null) return null;
+        String val = TsvDialogueLoader.textOrEmpty(key);
+        return val.isEmpty() ? null : val;
     }
 
     private void setEnemyBark(String text, boolean sharp) {
@@ -620,7 +635,11 @@ public final class CombatEngine {
             battleLog = clueBoost
                 ? (opt.bodyCue + Loc.t(" (Your journal clue hit home!)", " (เบาะแสที่สืบมาแทงใจดำเข้าเต็มๆ!)"))
                 : opt.bodyCue;
-            setEnemyBark(opt.enemyReply, opt.hiddenDelta < 0);
+            String bossBeatBark = (enemy.humanBoss && opt.hiddenDelta > 0)
+                ? bossBarkForState(enemy.id, enemy.trust, enemy.canLayArms(),
+                    "soren".equals(enemy.id) && (opt.hiddenDelta >= 2 || enemy.trust >= 2))
+                : null;
+            setEnemyBark(bossBeatBark != null ? bossBeatBark : opt.enemyReply, opt.hiddenDelta < 0);
 
             if (opt.hiddenDelta >= 2) {
                 player.adjustCalm(+9);
