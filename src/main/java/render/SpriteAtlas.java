@@ -93,7 +93,7 @@ public final class SpriteAtlas {
     public BufferedImage tavernBarCounter, bottleShelf, diningTableSet, checkeredTable, stoneFireplace, hearthChimney;
     public BufferedImage apothecaryDesk, herbRack, boardGameTable, interiorWindow, houseTavern;
     public BufferedImage potionTable, herbCabinet, swordRack, emptySwordRack, roundDiningTable, hangingHerbs, cozyBed, clinicBedWood;
-    public BufferedImage tallBookshelf, lowShelf, wardrobe, nightstandLamp, herbBasket1, herbBasket2, armchair;
+    public BufferedImage tallBookshelf, lowShelf, wardrobe, nightstandLamp, herbBasket1, herbBasket2, armchair, woodenChest;
     public BufferedImage woodStairs, woodRail, wallPainting, wallClock, pottedFlowers;
     public BufferedImage curtainWindowBlue, curtainWindowRed;
     public BufferedImage braidedRug, crimsonFringeRug, ovalCrimsonRug, creamOvalRug, amberRug, ovalPlumRug;
@@ -580,6 +580,7 @@ public final class SpriteAtlas {
         hangingHerbs      = safeCrop(homeInt, 83, 202, 22, 31);
         cozyBed           = safeCrop(homeInt, 51, 0, 23, 39);
         armchair          = safeCrop(pixInt, 528, 70, 15, 26); // Real warm oak medieval high-backed chair!
+        woodenChest       = safeCrop(pixInt, 496, 428, 24, 20); // Real oak travel & storage chest!
         crimsonFringeRug  = safeCrop(homeInt, 126, 297, 52, 62);
         ovalPlumRug       = maskOvalRug(safeCrop(homeInt, 12, 280, 90, 79));
 

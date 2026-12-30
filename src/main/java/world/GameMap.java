@@ -76,6 +76,7 @@ public final class GameMap {
         WARDROBE,
         NIGHTSTAND_LAMP,
         ARMCHAIR,
+        WOODEN_CHEST,
         WOOD_STAIRS,
         WOOD_RAILING,
         ARCH_DOOR,
@@ -200,7 +201,11 @@ public final class GameMap {
         boolean isDoorOrArch = interior || (wp.targetMap != null && (wp.targetMap.interiorRoom
             || wp.targetMap == MapId.VEYR_KEEP || wp.targetMap == MapId.SLUICE_BRIDGE));
         if (!isDoorOrArch) {
-            solidBoxes.add(new Rectangle(wp.col * t + 12, wp.row * t + 18, 24, 22));
+            Rectangle wb = new Rectangle(wp.col * t + 12, wp.row * t + 18, 24, 22);
+            solidBoxes.add(wb);
+            markDecalBlockedBox(wb);
+        } else if (wp.col >= 0 && wp.col < cols && wp.row >= 0 && wp.row < rows) {
+            decalBlocked[wp.col][wp.row] = true;
         }
     }
 
@@ -210,7 +215,9 @@ public final class GameMap {
     public void addSavePoint(int col, int row, String label) {
         savePoints.add(new SavePoint(col, row, label));
         int t = MapFactory.TILE;
-        solidBoxes.add(new Rectangle(col * t + 8, row * t + 14, 32, 28));
+        Rectangle sb = new Rectangle(col * t + 8, row * t + 14, 32, 28);
+        solidBoxes.add(sb);
+        markDecalBlockedBox(sb);
     }
 
     public void addProp(int col, int row, PropKind kind) {
@@ -261,9 +268,9 @@ public final class GameMap {
                 box = new Rectangle(wx + 4, wy + 10, 44, 38);
                 sortY = wy + 50;
             }
-            case ARMCHAIR -> {
-                box = new Rectangle(wx + 8, wy + 14, 28, 32);
-                sortY = wy + 48;
+            case ARMCHAIR, WOODEN_CHEST -> {
+                box = new Rectangle(wx + 8, wy + 14, 32, 28);
+                sortY = wy + 44;
             }
             case WOOD_STAIRS -> {
                 box = null; // walkable stairs!

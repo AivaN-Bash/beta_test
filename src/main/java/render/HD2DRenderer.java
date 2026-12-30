@@ -153,13 +153,12 @@ public final class HD2DRenderer {
                     g2.drawImage(tImg, sx, sy, tile, tile, null);
                 }
 
-                // Raised Northeast Dining Loft Step in The Driftwood Tavern (gives real depth under stairs & balustrade!)
+                // Raised Northeast Dining Loft Step in The Driftwood Tavern (aligned cleanly: stairs at col 13, fascia + balustrade across cols 14..16!)
                 if (map.id == MapId.RIVERSIDE_TAVERN && tid == 19 && c >= 13 && c <= 16) {
                     if (r == 4 || r == 5) {
                         g2.setColor(new Color(255, 226, 174, 24));
                         g2.fillRect(sx, sy, tile, tile);
-                    } else if (r == 6) {
-                        // Dark oak timber loft fascia + cast floor shadow directly beneath the balustrade!
+                    } else if (r == 6 && c >= 14) {
                         g2.setColor(new Color(62, 42, 26));
                         g2.fillRect(sx, sy + 24, tile, 12);
                         g2.setColor(new Color(98, 70, 44));
@@ -328,19 +327,7 @@ public final class HD2DRenderer {
             }
         }
 
-        // 3. Story Clue sparks (Waypoints & Save Ledger Pedestals are Y-sorted with props below!)
-        for (GameMap.WorldClue clue : map.clues) {
-            int cx = clue.col * tile - camX + tile / 2;
-            int cy = clue.row * tile - camY + tile / 2;
-            float pulse = 0.65f + 0.35f * (float) Math.sin(timeSec * 3.6 + clue.col);
-            int r = Math.round(5 + pulse * 4);
-            g2.setColor(new Color(245, 212, 134, Math.round(90 + pulse * 115)));
-            g2.drawLine(cx - r, cy, cx + r, cy);
-            g2.drawLine(cx, cy - r, cx, cy + r);
-            Theme.drawDiamond(g2, cx, cy, 3, Theme.GOLD);
-        }
-
-        // 4. TRUE Y-SORTED PAINTER'S ALGORITHM: Forest Edge Trees + Standing Props + Save Pedestals + Waypoints + NPCs + Bram!
+        // 3. Y-SORTED PAINTER'S ALGORITHM: Forest Edge Trees + Standing Props + Save Pedestals + Waypoints + NPCs + Bram!
         List<DrawableItem> renderQueue = new ArrayList<>(80);
         final int fCamX = camX, fCamY = camY;
 
@@ -435,6 +422,23 @@ public final class HD2DRenderer {
 
         renderQueue.sort(Comparator.comparingInt(a -> a.sortY));
         for (DrawableItem item : renderQueue) item.draw.run();
+
+        // 4B. Subtle Diegetic Inspection Glints directly ON inspectable Story Clue props (zero floating floor crosshairs!)
+        for (GameMap.WorldClue clue : map.clues) {
+            int cx = clue.col * tile - camX + tile / 2;
+            int cy = clue.row * tile - camY + tile / 2 - 6;
+            float pulse = 0.55f + 0.45f * (float) Math.sin(timeSec * 3.2 + clue.col * 1.7f);
+            int halo = Math.round(22 + pulse * 10);
+            Composite old = g2.getComposite();
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.22f + pulse * 0.16f));
+            g2.drawImage(lanternGlow, cx - halo, cy - halo, halo * 2, halo * 2, null);
+            g2.setComposite(old);
+            int a = Math.round(135 + pulse * 110);
+            g2.setColor(new Color(255, 240, 186, a));
+            g2.fillOval(cx - 3, cy - 3, 6, 6);
+            g2.setColor(new Color(255, 252, 232, Math.min(255, a + 30)));
+            g2.fillRect(cx - 1, cy - 1, 2, 2);
+        }
 
         // 5. Volumetric Lighting (gradually shifts cooler as Bram leans on violence!)
         BufferedImage glowImg = (coldness >= 0.55f) ? coldLanternGlow : lanternGlow;
@@ -717,7 +721,19 @@ public final class HD2DRenderer {
                 if (atlas.armchair != null) {
                     g2.setColor(new Color(10, 8, 6, 92));
                     g2.fillOval(px + 10, py + 34, 28, 10);
-                    g2.drawImage(atlas.armchair, px + 12, py + 2, 24, 40, null);
+                    // Chairs on right side of room face inward (left) toward tables/hearths instead of staring at blank walls!
+                    if (pr.col >= 8) {
+                        g2.drawImage(atlas.armchair, px + 36, py + 2, -24, 40, null);
+                    } else {
+                        g2.drawImage(atlas.armchair, px + 12, py + 2, 24, 40, null);
+                    }
+                }
+            }
+            case WOODEN_CHEST -> {
+                if (atlas.woodenChest != null) {
+                    g2.setColor(new Color(10, 8, 6, 96));
+                    g2.fillRect(px + 6, py + 32, 38, 10);
+                    g2.drawImage(atlas.woodenChest, px + 4, py + 10, 40, 32, null);
                 }
             }
             case WOOD_RAILING -> {
@@ -1287,7 +1303,8 @@ public final class HD2DRenderer {
             g2.drawRect(wx + 6, wy + 14, 36, 22);
             g2.setColor(new Color(142, 104, 64));
             g2.fillRect(wx + 10, wy + 18, 28, 14);
-        } else if ((wp.targetMap == MapId.VEYR_KEEP || wp.targetMap == MapId.SLUICE_BRIDGE || interior) && atlas.stoneArchGate != null) {
+        } else if (wp.targetMap != null && (wp.targetMap == MapId.VEYR_KEEP || wp.targetMap == MapId.SLUICE_BRIDGE
+                || (interior && wp.targetMap == MapId.VEYR_BARRACKS)) && atlas.stoneArchGate != null) {
             g2.drawImage(atlas.stoneArchGate, wx - 4, wy - 24, 56, 72, null);
         } else {
             g2.setColor(new Color(10, 8, 7, 108));

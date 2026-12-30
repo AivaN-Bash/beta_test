@@ -83,27 +83,28 @@ public final class MapFactory {
         rect(m, 2, 8, 22, 13, 9);   // Main town square cobbles (Tavern on west, Market on east!)
         rect(m, 19, 13, 22, 14, 5); // Timber sawmill deck
 
-        // Organic lush Tall-Grass XP Meadow on east riverbank outskirts (clear of sawmill deck & waterline!)
+        // Organic lush Tall-Grass XP Meadow on east riverbank outskirts (rocks & logs sit on cleared earth, NEVER under swaying tall grass!)
         rect(m, 24, 9, 27, 15, 15);
         m.tiles[23][11] = 15; m.tiles[23][12] = 15; m.tiles[23][13] = 15;
         m.tiles[28][10] = 15; m.tiles[28][11] = 15; m.tiles[28][12] = 15; m.tiles[28][13] = 15; m.tiles[28][14] = 15;
-        m.tiles[24][9] = 0;   m.tiles[27][15] = 0;
+        m.tiles[24][9] = 0;   m.tiles[27][9] = 0;   m.tiles[27][15] = 0;
+        m.tiles[25][13] = 0;  m.tiles[26][14] = 0;  m.tiles[23][15] = 0; // Firm grass beneath log & boulders!
         m.addProp(24, 9, PropKind.BUSH_LUSH);
         m.addProp(27, 9, PropKind.BUSH_BERRY);
         m.addProp(26, 11, PropKind.MEADOW_SHRUB);
         m.addProp(25, 13, PropKind.MOSS_LOG);
         m.addProp(26, 14, PropKind.ROCK_MOSS);
-        m.addProp(28, 14, PropKind.TREE_BIRCH);     // Weeping riverside birch clear of sawmill deck & moss log!
+        m.addProp(27, 15, PropKind.BUSH_BERRY);     // Lush shore berry bush clear of border forest!
 
         // Upper Terrace Buildings & Landmarks (Hana's Clinic & Bram's Ferryman Cottage — BOTH enterable!)
         m.addProp(3, 2, PropKind.HOUSE_CLINIC);     // Hana's Clinic (walls 3..7, 3..5; open door at 5,6!)
         m.addProp(9, 4, PropKind.STONE_WELL);       // Medieval Stone Village Well beside clinic
         m.addProp(20, 2, PropKind.HOUSE_TIMBER);    // Bram's Cottage (walls 20..24, 3..5; open door at 22,6!)
         m.addProp(18, 4, PropKind.WORKBENCH);       // Cleanly on upper lawn beside Bram's wall (zero cobble edge clip!)
-        // Bram's firewood yard: chopping block + split logs + ONE practical hearth fire right beside them!
-        m.addProp(25, 3, PropKind.WOOD_STUMP);
-        m.addProp(26, 3, PropKind.FIREWOOD_LOGS);
-        m.addProp(26, 4, PropKind.FIREWOOD_LOGS);
+        // Bram's firewood yard: chopping block + split logs + practical hearth fire (clear of cottage gable!)
+        m.addProp(26, 5, PropKind.WOOD_STUMP);
+        m.addProp(27, 4, PropKind.FIREWOOD_LOGS);
+        m.addProp(27, 5, PropKind.FIREWOOD_LOGS);
         m.addProp(25, 5, PropKind.BONFIRE);
         // Real carved wooden terrace railings flush along the stone cliff lip!
         m.addProp(9, 6, PropKind.BALUSTRADE);
@@ -121,9 +122,9 @@ public final class MapFactory {
         m.addProp(10, 15, PropKind.ROPE_BOLLARD);   // Clean connected 3-post mooring rail beside main pier!
         m.addProp(17, 15, PropKind.ROPE_BOLLARD);
         m.addProp(8, 15, PropKind.ROCK_MOSS);       // Inland mossy boulder (clear of rope bollard & reeds!)
-        m.addProp(23, 15, PropKind.ROCK_MOSS);      // Inland mossy boulder (clear of sawmill deck & water corner!)
-        m.addProp(1, 15, PropKind.TREE_BIRCH);      // Quiet lakeside birch clear below tavern!
-        m.addProp(3, 14, PropKind.BUSH_LUSH);
+        m.addProp(23, 15, PropKind.ROCK_MOSS);      // Inland mossy boulder on firm grass (clear of sawmill deck!)
+        m.addProp(2, 15, PropKind.TREE_BIRCH);      // Quiet lakeside birch clear of west border forest & tavern!
+        m.addProp(4, 15, PropKind.BUSH_LUSH);
         m.addProp(12, 9, PropKind.LANTERN_POST);    // Plaza lantern clear below retaining wall!
         m.addProp(16, 9, PropKind.LANTERN_POST);
         m.addProp(12, 14, PropKind.LANTERN_POST);   // Pier head lantern
@@ -166,8 +167,9 @@ public final class MapFactory {
         rect(m, 2, 2, 16, 3, 20);     // Real plaster & stone back wall
         rect(m, 8, 11, 10, 12, 19);   // South entry alcove
 
-        // Real Pixel-Art Woven Floor Rugs (zero giant flat square tiles!)
+        // Real Pixel-Art Woven Floor Rugs (cozy hearth rug + taproom seating rugs!)
         m.addProp(7, 8, PropKind.RUG_BRAIDED);
+        m.addProp(7, 4, PropKind.RUG_CRIMSON_OVAL);
         m.addProp(2, 9, PropKind.RUG_CREAM_OVAL);
         m.addProp(13, 8, PropKind.RUG_AMBER);
 
@@ -188,18 +190,19 @@ public final class MapFactory {
         m.addProp(6, 4, PropKind.HERB_BASKETS);
         m.addProp(3, 6, PropKind.TAVERN_BAR);
 
-        // Northeast Raised Dining Gallery: walkable oak stairs flush with loft timber edge + carved wood railing + private loft table
-        m.addProp(12, 6, PropKind.WOOD_STAIRS);
+        // Northeast Raised Dining Gallery: walkable oak stairs flush against carved railing + loft table & tavern storage chest!
+        m.addProp(13, 6, PropKind.WOOD_STAIRS);
         m.addProp(14, 6, PropKind.WOOD_RAILING);
         m.addProp(14, 4, PropKind.DINING_TABLE);
+        m.addProp(16, 4, PropKind.WOODEN_CHEST);
 
         // Main Taproom Tables & Potted Corners
         m.addProp(3, 9, PropKind.ROUND_DINING_TABLE);
-        m.addProp(13, 9, PropKind.CHECKERED_TABLE);
+        m.addProp(14, 9, PropKind.CHECKERED_TABLE);
         m.addProp(2, 11, PropKind.POTTED_FLOWERS);
         m.addProp(16, 11, PropKind.POTTED_FLOWERS);
 
-        // Tavern Cast: Barkeep Rowan (talkable across bar counter!), Alpine Trader Henrik, Bargeman Orin!
+        // Tavern Cast: Barkeep Rowan (talkable across bar counter!), Alpine Trader Henrik (clear of stool!), Bargeman Orin!
         m.npcs.add(new NPC("tavern_barkeep", "Rowan", "BARKEEP", "peasant", 4, 5, TILE, false, false, null));
         m.npcs.add(new NPC("tavern_trader", "Henrik", "ALPINE TRADER", "tavern_b", 12, 9, TILE, false, false, null));
         m.npcs.add(new NPC("tavern_bargeman", "Orin", "BARGEMAN", "peasant", 5, 9, TILE, false, false, null));
@@ -243,20 +246,22 @@ public final class MapFactory {
         m.addProp(2, 8, PropKind.HERB_BASKETS);
         m.addProp(3, 8, PropKind.HERB_BASKETS);
 
-        // East Healer's Desk + Real Oak Reading Chair (clear of flowers!) + Corner Blooms
+        // East Healer's Desk + Real Oak Reading Chair facing desk + Medical Supply Chest & Hearth Logs!
         m.addProp(10, 6, PropKind.APOTHECARY_DESK);
         m.addProp(12, 7, PropKind.ARMCHAIR);
+        m.addProp(10, 4, PropKind.FIREWOOD_LOGS);
+        m.addProp(12, 5, PropKind.WOODEN_CHEST);
         m.addProp(12, 9, PropKind.POTTED_FLOWERS);
         m.addProp(5, 9, PropKind.POTTED_FLOWERS);
 
-        // Recovering Patient inside Hana's Clinic
-        m.npcs.add(new NPC("clinic_patient", "Old Willem", "PATIENT", "peasant", 4, 6, TILE, false, false, null));
+        // Recovering Patient inside Hana's Clinic (clear of bedside lamp!)
+        m.npcs.add(new NPC("clinic_patient", "Old Willem", "PATIENT", "peasant", 5, 6, TILE, false, false, null));
 
-        // Story Bible Act I Clues right in front of Hana's Clinic Desk (100% walkable!)
-        m.clues.add(new GameMap.WorldClue("hana_satchel", 10, 7, "Hana's Open Satchel",
+        // Story Bible Act I Clues anchored DIRECTLY ON Hana's Clinic Desk (zero floating floor crosshairs!)
+        m.clues.add(new GameMap.WorldClue("hana_satchel", 10, 6, "Hana's Open Satchel",
             "Hana's canvas clinic bag sits unbuckled on her desk. Fever-bark and sedatives are gone—not a single roll of bandages touched. She didn't expect a battle; she went up the pass to talk down a sick kid.",
             "Hana's Satchel — Took fever-bark and sedatives, no bandages. She believes the commander in Veyr is a sick kid."));
-        m.clues.add(new GameMap.WorldClue("supply_order", 11, 7, "Torn Supply Order",
+        m.clues.add(new GameMap.WorldClue("supply_order", 11, 6, "Torn Supply Order",
             "A half-torn alpine grain requisition pinned under her pestle. Stamped in the bottom corner: three tiny black ink dots—your own Kalt shorthand for 'Rule One: Close the road.'",
             "Three-Dot Mark — Someone above Veyr is enforcing Bram's old Kalt siege rules word for word."));
 
@@ -267,7 +272,7 @@ public final class MapFactory {
     /**
      * 01H — BRAM'S FERRYMAN COTTAGE (13x11 intimate austere home — Vinland Saga quiet solitude):
      * Narrow bunk + bedside lamp, wardrobe, animated cast-iron hearth stove + pine logs, rope-mending bench,
-     * round board-game table w/ two stools on oval wool rug, and empty oiled-linen sword rack by the door!
+     * round board-game table w/ two stools on warm woven amber rug, travel chest & empty sword rack by the door!
      */
     private static GameMap buildBramHome() {
         GameMap m = new GameMap(MapId.BRAM_HOME, 13, 11, 6, 8,
@@ -278,30 +283,32 @@ public final class MapFactory {
         rect(m, 2, 2, 10, 3, 20);
         rect(m, 5, 8, 7, 9, 19);
 
-        // Real oval wool rug under Bram & Hana's board game table
-        m.addProp(5, 5, PropKind.RUG_PLUM_OVAL);
+        // Warm woven cream-wool oval rug centered cleanly beneath Bram & Hana's board game table!
+        m.addProp(5, 5, PropKind.RUG_CREAM_OVAL);
 
-        // North Wall: windows, faded alpine painting, wardrobe, cast-iron hearth + logs (zero prop overlap!)
+        // North Wall: windows, faded alpine painting, wardrobe, cast-iron hearth + stove wood right beside it
         m.addProp(3, 2, PropKind.INTERIOR_WINDOW);
         m.addProp(5, 2, PropKind.WALL_PAINTING);
         m.addProp(7, 2, PropKind.INTERIOR_WINDOW);
         m.addProp(4, 4, PropKind.WARDROBE);
+        m.addProp(8, 4, PropKind.FIREWOOD_LOGS);
         m.addProp(9, 3, PropKind.STONE_FIREPLACE);
-        m.addProp(10, 5, PropKind.FIREWOOD_LOGS);
 
-        // Living Space: bunk + lamp, flower vase, workbench, strategy board table, real oak chair, empty sword rack
+        // Living Space: bunk + lamp, workbench, strategy board table, chest, hearth chair, empty sword rack & corner bloom
         m.addProp(2, 4, PropKind.CLINIC_BED);
         m.addProp(3, 4, PropKind.NIGHTSTAND_LAMP);
-        m.addProp(7, 4, PropKind.POTTED_FLOWERS);
         m.addProp(2, 7, PropKind.WORKBENCH);
         m.addProp(6, 5, PropKind.BOARD_GAME_TABLE);
+        m.addProp(10, 5, PropKind.WOODEN_CHEST);
         m.addProp(10, 6, PropKind.ARMCHAIR);
         m.addProp(9, 7, PropKind.SWORD_RACK);
+        m.addProp(10, 8, PropKind.POTTED_FLOWERS);
 
-        m.clues.add(new GameMap.WorldClue("unfinished_game", 6, 7, "Unfinished Board Game",
+        // Clues anchored DIRECTLY ON the board game table & empty sword rack (zero floating floor sparks!)
+        m.clues.add(new GameMap.WorldClue("unfinished_game", 6, 5, "Unfinished Board Game",
             "Two wooden stools pulled up to an inlaid strategy board. Last night Hana beat your flank while scolding you for hiding a rope-burned knuckle—'Still thinking three moves ahead, ferryman.'",
             "Evening Board Game — Hana's quiet warmth is the anchor of Bram's lowland life."));
-        m.clues.add(new GameMap.WorldClue("wrapped_blade", 8, 7, "Empty Hook by the Door",
+        m.clues.add(new GameMap.WorldClue("wrapped_blade", 9, 7, "Empty Hook by the Door",
             "A strip of oiled linen hangs empty beside the front door frame. After five winters untouched, the short sword sits strapped under your wool coat again.",
             "The Wrapped Sword — Fast, familiar muscle memory strapped beneath a ferryman's coat."));
 
@@ -311,64 +318,69 @@ public final class MapFactory {
 
     /**
      * 02 — FROZEN GORGE BRIDGE (Act I):
-     * Narrow winter bridge over an icy glacier gorge. Solid Save Ledger at south camp,
-     * Voss's iron coal brazier beside his dry coal crate, and east Frost-Brush XP field.
+     * Narrow winter bridge over an icy glacier gorge. Continuous cliff lips flush to bridge abutments,
+     * Voss's sheltered north coal-brazier watchpost, clean south camp w/ Save Ledger, and east Frost-Brush XP hollow!
      */
     private static GameMap buildGorgeBridge() {
         GameMap m = new GameMap(MapId.GORGE_BRIDGE, 26, 20, 12, 16,
             "Rule One: Hold narrow stone. Freezing mist spills down the glacier gorge.",
-            new Color(142, 168, 198, 34), 0.36f, new Color(26, 36, 48), new Color(84, 102, 118), false);
+            new Color(142, 168, 198, 32), 0.34f, new Color(26, 36, 48), new Color(84, 102, 118), false);
         fill(m, 2);
         border(m, 8);
         rect(m, 1, 14, 24, 18, 10);
         rect(m, 1, 1, 24, 5, 10);
-        rect(m, 1, 13, 9, 13, 11);
-        rect(m, 16, 13, 24, 13, 11);
-        rect(m, 1, 6, 9, 6, 11);
-        rect(m, 16, 6, 24, 6, 11);
+        // Continuous frost cliff lips flush right into the bridge abutments (ZERO awkward 1-tile water notches!)
+        rect(m, 1, 13, 10, 13, 11);
+        rect(m, 15, 13, 24, 13, 11);
+        rect(m, 1, 6, 10, 6, 11);
+        rect(m, 15, 6, 24, 6, 11);
         rect(m, 11, 5, 14, 14, 5);
         rect(m, 11, 2, 14, 5, 3);
         rect(m, 11, 14, 14, 18, 3);
         m.tiles[12][1] = 3; m.tiles[13][1] = 3;
 
-        // Organic Alpine Frost-Brush XP Hollow on east snowbank (irregular edges framed by snow crags & frost bushes!)
-        rect(m, 18, 15, 22, 17, 16);
-        m.tiles[17][16] = 16; m.tiles[19][14] = 16; m.tiles[20][14] = 16; m.tiles[21][14] = 16;
+        // Organic Alpine Frost-Brush XP Hollow on southeast snowbank (zero prop overlap!)
+        rect(m, 19, 15, 22, 17, 16);
+        m.tiles[18][16] = 16; m.tiles[20][14] = 16; m.tiles[21][14] = 16;
         m.tiles[23][15] = 16; m.tiles[23][16] = 16;
-        m.tiles[18][17] = 10; // softened natural corner!
-        m.addProp(17, 14, PropKind.BUSH_FROST);
+        m.tiles[19][17] = 10;
+        m.addProp(18, 14, PropKind.BUSH_FROST);
         m.addProp(23, 14, PropKind.ROCK_SNOW);
         m.addProp(23, 17, PropKind.BUSH_FROST);
-        m.addProp(17, 17, PropKind.ROCK_SNOW);
+        m.addProp(18, 17, PropKind.ROCK_SNOW);
 
-        // Voss's sheltered north bridgehead checkpoint: coal brazier right next to his dry coal crate!
+        // Voss's sheltered north bridgehead checkpoint: coal brazier + dry coal crate + coal pile + east watch barrels!
         m.addProp(9, 4, PropKind.IRON_BRAZIER);
         m.addProp(8, 4, PropKind.COAL_CRATE);
         m.addProp(7, 4, PropKind.COAL_PILE);
-        m.addProp(9, 3, PropKind.FENCE_RAIL);
-        m.addProp(16, 4, PropKind.FENCE_RAIL);
+        m.addProp(8, 2, PropKind.FARM_CRATES);
+        m.addProp(16, 4, PropKind.LANTERN_POST);
+        m.addProp(18, 4, PropKind.BARRELS);
 
-        // South bridgehead camp: lantern post + solid Save Ledger Pedestal
+        // South bridgehead camp: matched twin bridgehead lanterns + solid Save Ledger Pedestal (zero smashed fence/rock pile!)
         m.addProp(10, 14, PropKind.LANTERN_POST);
-        m.addProp(15, 14, PropKind.FENCE_RAIL);
-        m.addSavePoint(9, 15, "Gorge Bridge Ledger");
+        m.addProp(15, 14, PropKind.LANTERN_POST);
+        m.addSavePoint(8, 15, "Gorge Bridge Ledger");
 
-        // Alpine Snow Conifers, Snowy Gorge Crags & Glacier Ice Rocks framing cliff & river shore naturally!
-        m.addProp(3, 15, PropKind.TREE_WINTER_CONIFER);
+        // Rich Alpine Snow Conifers, Snowy Gorge Crags, Dead Pines & Glacier Ice Outcrops framing BOTH banks cleanly!
+        m.addProp(2, 15, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(6, 14, PropKind.ROCK_ICE);
         m.addProp(2, 17, PropKind.ROCK_SNOW);
-        m.addProp(7, 14, PropKind.ROCK_ICE);
-        m.addProp(16, 14, PropKind.ROCK_ICE);
-        m.addProp(3, 2, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(5, 4, PropKind.BUSH_FROST);
+        m.addProp(4, 17, PropKind.BUSH_FROST);
+        m.addProp(2, 2, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(5, 3, PropKind.ROCK_SNOW);
+        m.addProp(4, 4, PropKind.BUSH_FROST);
         m.addProp(19, 2, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(22, 3, PropKind.ROCK_SNOW);
-        m.addProp(18, 5, PropKind.ROCK_ICE);
-        m.addProp(6, 16, PropKind.FROST_PATCH);
+        m.addProp(23, 2, PropKind.TREE_PINE_DEAD);
+        m.addProp(22, 4, PropKind.ROCK_SNOW);
+        m.addProp(19, 5, PropKind.ROCK_ICE);
+        m.addProp(16, 16, PropKind.FROST_PATCH);
 
         m.npcs.add(new NPC("voss_npc", "Voss", "BRIDGE GUARD", "rogue", 12, 9, TILE, false, true, "voss"));
 
-        m.clues.add(new GameMap.WorldClue("rule_one_post", 15, 15, "Three-Dot Iron Spike",
-            "A blackened iron toll pin hammered into the bridge coping—stamped with three ink dots. Scratched below: 'I. HOLD NARROW STONE.'",
+        // Clue anchored directly on the south-east bridgehead lantern post (zero floating snow spark!)
+        m.clues.add(new GameMap.WorldClue("rule_one_post", 15, 14, "Three-Dot Iron Spike",
+            "A blackened iron toll pin hammered into the bridge lantern post—stamped with three ink dots. Scratched below: 'I. HOLD NARROW STONE.'",
             "Gorge Toll Pin — Rule One from Bram's Kalt journal hammered straight into Veyr's bridge."));
 
         m.addWaypoint(new Waypoint(12, 18, "LOWLAND PIER", MapId.LOWLAND_PIER, 14, 3, false));
@@ -390,23 +402,24 @@ public final class MapFactory {
         fill(m, 10);
         border(m, 4);
 
-        // Tiered Alpine Retaining Wall along Row 9 + Wide Stone Stairs!
+        // Tiered Alpine Retaining Wall along Row 9 + Wide Stone Stairs (east stair aligned cleanly to east shoveled alley — NEVER into a cottage roof!)
         rect(m, 1, 9, 26, 9, 18);
         rect(m, 12, 9, 15, 9, 17);  // Main Granary Terrace Stone Stairs
-        rect(m, 22, 9, 24, 9, 17);  // East Alley Stone Stairs
+        rect(m, 25, 9, 26, 9, 17);  // East Alley Stone Stairs leading down beside the Ration Store!
 
         // Upper cut-slate granary forecourt & road east to Barracks
         rect(m, 8, 6, 19, 8, 3);
         rect(m, 19, 6, 26, 8, 9);
-        // Lower snow-cobble town square
+        // Lower snow-cobble town square + shoveled east side lane connecting to east stairs!
         rect(m, 12, 10, 15, 18, 9);
         rect(m, 7, 11, 20, 15, 9);
+        rect(m, 25, 10, 26, 15, 9);
 
-        // Organic Alpine Frost-Brush XP Hollow on northwest snow slope (zero prop overlap!)
+        // Organic Alpine Frost-Brush XP Hollow on northwest snow slope (clear snow under rocks & shrubs!)
         rect(m, 2, 4, 5, 7, 16);
-        m.tiles[3][3] = 16; m.tiles[4][3] = 16; m.tiles[5][3] = 16;
+        m.tiles[4][3] = 16; m.tiles[5][3] = 16;
         m.tiles[6][5] = 16; m.tiles[6][6] = 16;
-        m.tiles[2][7] = 10;
+        m.tiles[2][7] = 10; m.tiles[3][3] = 10;
         m.addProp(3, 3, PropKind.ROCK_SNOW);
         m.addProp(6, 3, PropKind.BUSH_FROST);
         m.addProp(2, 7, PropKind.BUSH_FROST);
@@ -439,7 +452,7 @@ public final class MapFactory {
         m.addProp(16, 16, PropKind.LANTERN_POST);
         m.addProp(20, 7, PropKind.LANTERN_POST);
         m.addProp(7, 13, PropKind.FIREWOOD_LOGS);     // Stacked winter kindling by barred cottage door
-        m.addProp(25, 14, PropKind.FIREWOOD_LOGS);    // Cold ration store woodpile
+        m.addProp(19, 14, PropKind.FIREWOOD_LOGS);    // Cold ration store woodpile (clear of east stair lane!)
         m.addProp(19, 13, PropKind.GRAIN_SACKS);
         // Lively snow-covered conifers, alpine boulders & frost shrubs (zero overlaps!)
         m.addProp(2, 2, PropKind.TREE_WINTER_CONIFER);
@@ -456,9 +469,8 @@ public final class MapFactory {
         m.addProp(19, 17, PropKind.TREE_WINTER_CONIFER);
         m.addProp(24, 17, PropKind.TREE_PINE_DEAD);
         m.addProp(26, 17, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(26, 12, PropKind.ROCK_SNOW);
         m.addProp(23, 17, PropKind.BUSH_FROST);
-        m.addProp(10, 15, PropKind.FROST_PATCH);
+        m.addProp(13, 14, PropKind.FROST_PATCH);
 
         // Reactive Veyr townsfolk + Patrol + Boss #2 Marta
         m.npcs.add(new NPC("veyr_villager", "Edith", "VEYR RESIDENT", "peasant", 9, 13, TILE, true, false, null));
@@ -466,7 +478,8 @@ public final class MapFactory {
         m.npcs.add(new NPC("ration_lookout", "Ration Lookout", "MILITIA", "orc_rogue", 18, 13, TILE, false, true, "ration_lookout"));
         m.npcs.add(new NPC("marta_npc", "Marta", "GRANARY WARDEN", "tavern_a", 13, 7, TILE, true, true, "marta"));
 
-        m.clues.add(new GameMap.WorldClue("hayloft_cough", 18, 6, "Hayloft Slats",
+        // Clue anchored directly ON the hayloft straw pile behind the grain sacks!
+        m.clues.add(new GameMap.WorldClue("hayloft_cough", 18, 5, "Hayloft Slats",
             "Through a cracked board behind the grain sacks comes a small, dry fever cough. A child's wool mitten is tucked into the straw beside an empty herbal tin.",
             "Marta's Secret — Her feverish daughter is hidden in the granary hayloft; Soren promised medicine if Marta obeys Rule Two."));
 
@@ -488,9 +501,10 @@ public final class MapFactory {
         fill(m, 10); // Cohesive snowy mountain garrison grounds (zero jarring dark-teal seams!)
         border(m, 14);
 
-        // Unified cut-slate garrison parade yard + wide stone avenue & warm cobble armory terrace
-        rect(m, 2, 5, 25, 14, 3);
-        rect(m, 16, 6, 25, 11, 9);
+        // Unified cut-slate garrison parade yard + wide stone avenue & warm cobble armory terrace (flush right into east fortress wall!)
+        rect(m, 1, 0, 26, 1, 14); // Solid north stone garrison battlement wall (banners hang ON stone masonry — NEVER floating on snow!)
+        rect(m, 2, 5, 26, 14, 3);
+        rect(m, 16, 6, 26, 11, 9);
         rect(m, 12, 14, 15, 17, 3);
         // Organic Snow-Scrub XP Drift before Captain Dain (irregular edges + snow crags & frost bushes)
         rect(m, 5, 16, 9, 18, 16);
@@ -499,8 +513,11 @@ public final class MapFactory {
         m.addProp(11, 16, PropKind.BUSH_FROST);
         m.addProp(1, 15, PropKind.TREE_WINTER_CONIFER);
         m.addProp(16, 17, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(25, 2, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(24, 4, PropKind.ROCK_SNOW);
+        m.addProp(12, 3, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(19, 3, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(15, 3, PropKind.ROCK_SNOW);
+        m.addProp(25, 3, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(23, 4, PropKind.ROCK_SNOW);
         m.addProp(22, 17, PropKind.BUSH_FROST);
 
         // Twin Snow-Roofed Garrison Watchhouses framing the yard!
@@ -519,7 +536,7 @@ public final class MapFactory {
         m.addProp(19, 6, PropKind.SWORD_RACK);
         m.addProp(23, 6, PropKind.SWORD_RACK);
 
-        // Supply Depot & Wall Banners
+        // Supply Depot & Wall Banners (hanging flush on north stone battlement row 1!)
         m.addProp(8, 4, PropKind.FARM_CRATES);
         m.addProp(9, 4, PropKind.COAL_CRATE);
         m.addProp(17, 13, PropKind.BARRELS);
@@ -537,12 +554,13 @@ public final class MapFactory {
         m.npcs.add(new NPC("kalt_deserter", "Kalt Deserter", "OLD 3RD COMPANY", "skel_warrior", 10, 7, TILE, false, true, "kalt_deserter"));
         m.npcs.add(new NPC("dain_npc", "Capt. Dain", "BARRACKS WARDEN", "knight", 21, 10, TILE, false, true, "dain"));
 
-        m.clues.add(new GameMap.WorldClue("kalt_manual_page", 8, 5, "Torn Ledger Sheet",
+        // Clue anchored directly ON the supply crate!
+        m.clues.add(new GameMap.WorldClue("kalt_manual_page", 8, 4, "Torn Ledger Sheet",
             "Pinned under a rusted knife on the supply crate: 'III. MAKE COWARDS GUARD THE DOOR—THEY FIGHT HARDER THAN HEROES.' The margin ink is your own handwriting from Kalt.",
             "Ledger Page III — Dain is enforcing orders copied straight out of Bram's dropped siege notebook."));
 
         m.addWaypoint(new Waypoint(2, 10, "VEYR GRANARY YARD", MapId.VEYR_GRANARY, 24, 7, false));
-        m.addWaypoint(new Waypoint(25, 10, "VEYR KEEP", MapId.VEYR_KEEP, 13, 17, true));
+        m.addWaypoint(new Waypoint(26, 10, "VEYR KEEP", MapId.VEYR_KEEP, 13, 17, true));
         m.addWaypoint(new Waypoint(13, 17, "VALLEY WORLD MAP", null, 0, 0, false));
         return m;
     }
@@ -578,15 +596,17 @@ public final class MapFactory {
         m.addProp(7, 2, PropKind.WALL_CLOCK);
         m.addProp(8, 2, PropKind.INTERIOR_WINDOW);
         m.addProp(3, 3, PropKind.STONE_FIREPLACE);
+        m.addProp(5, 4, PropKind.FIREWOOD_LOGS);
         m.addProp(4, 5, PropKind.CLINIC_BED);
         m.addProp(6, 5, PropKind.NIGHTSTAND_LAMP);
         m.addProp(7, 4, PropKind.HERB_CABINET);
+        m.addProp(8, 6, PropKind.ARMCHAIR);
         m.addProp(3, 8, PropKind.WARDROBE);
         m.addProp(4, 11, PropKind.HERB_BASKETS);
         m.addProp(5, 11, PropKind.HERB_BASKETS);
         m.addProp(8, 12, PropKind.POTTED_FLOWERS);
 
-        // East/North Wing: Stone War Room (crimson runner leading straight to Soren's oak war table — zero double-stacked rugs!)
+        // East/North Wing: Stone War Room (crimson runner leading straight to Soren's oak war table + east command study nook!)
         rect(m, 13, 3, 24, 13, 12);
         rect(m, 13, 1, 16, 2, 20);
         rect(m, 20, 1, 24, 2, 20);
@@ -594,6 +614,7 @@ public final class MapFactory {
         rect(m, 17, 2, 19, 3, 7);
 
         m.addProp(14, 10, PropKind.RUG_AMBER);
+        m.addProp(21, 10, PropKind.RUG_CREAM_OVAL);
         m.addSavePoint(11, 13, "Keep Hall Ledger");
         m.addProp(17, 6, PropKind.WAR_MAP_TABLE);
         m.addProp(14, 3, PropKind.BOOKSHELF);
@@ -605,6 +626,8 @@ public final class MapFactory {
         m.addProp(23, 6, PropKind.SWORD_RACK);
         m.addProp(20, 7, PropKind.ARMCHAIR);
         m.addProp(14, 11, PropKind.WOODEN_BENCH);
+        m.addProp(22, 11, PropKind.DINING_TABLE);
+        m.addProp(23, 9, PropKind.WOODEN_CHEST);
         m.addProp(14, 1, PropKind.WALL_PAINTING);
         m.addProp(22, 1, PropKind.WALL_PAINTING);
         m.addProp(16, 1, PropKind.BANNER_BLUE);
@@ -619,11 +642,12 @@ public final class MapFactory {
         m.npcs.add(new NPC("hana_keep", "Hana", "LOWLAND DOCTOR", "tavern_a", 7, 9, TILE, true, false, null));
         m.npcs.add(new NPC("soren_warroom", "Soren", "COMMANDER", "soren", 18, 4, TILE, false, false, null));
 
-        m.clues.add(new GameMap.WorldClue("torn_spine", 15, 7, "The Abandoned Notebook",
+        // Clue anchored directly ON Soren's War Map Table where Bram's Kalt journal rests!
+        m.clues.add(new GameMap.WorldClue("torn_spine", 17, 6, "The Abandoned Notebook",
             "Your leather siege journal rests beside the wooden troop markers. Every margin is underlined in neat teen handwriting. The final page is torn out cleanly along the binding thread.",
             "The Missing Page — Soren studied Bram's dropped Kalt notebook like scripture—and believes the torn final page held a secret tactic."));
 
-        m.addWaypoint(new Waypoint(13, 18, "VEYR OLD BARRACKS", MapId.VEYR_BARRACKS, 24, 10, false));
+        m.addWaypoint(new Waypoint(13, 18, "VEYR OLD BARRACKS", MapId.VEYR_BARRACKS, 25, 10, false));
         m.addWaypoint(new Waypoint(18, 2, "THE SLUICE BRIDGE", MapId.SLUICE_BRIDGE, 12, 16, true));
         m.addWaypoint(new Waypoint(16, 17, "VALLEY WORLD MAP", null, 0, 0, false));
         return m;
@@ -632,7 +656,7 @@ public final class MapFactory {
     /**
      * 06 — THE SLUICE BRIDGE (Act IV Climax):
      * Continuous edge-to-edge glacier river gorge beneath a narrow ice-slick catwalk & Frost-Weir dam.
-     * Jagged snowy cliffs, alpine conifers, glacier ice rocks, rune pillars & frozen winch levers — ZERO rectangular pools!
+     * Stone viaduct piers support every rune pillar; enclosed stone weir machinery deck & keep gatehouse wall!
      */
     private static GameMap buildSluiceBridge() {
         GameMap m = new GameMap(MapId.SLUICE_BRIDGE, 26, 20, 12, 17,
@@ -640,17 +664,21 @@ public final class MapFactory {
             new Color(118, 152, 196, 40), 0.42f, new Color(18, 28, 44), new Color(76, 104, 134), false);
         fill(m, 2); // Continuous wide dark glacier gorge river edge-to-edge!
 
-        // North Glacier Dam Bank (clean continuous snowy bluff + stone winch housing platform — zero boxy notches!)
+        // North Glacier Dam Bank + Architectural Stone Weir Machinery Housing!
         rect(m, 0, 0, 25, 2, 8);
         rect(m, 0, 3, 25, 4, 10);
         rect(m, 8, 2, 17, 4, 7);
+        rect(m, 8, 1, 17, 1, 14);   // North stone dam parapet wall
+        rect(m, 8, 2, 8, 4, 14);    // West winch housing wall
+        rect(m, 17, 2, 17, 4, 14);  // East winch housing wall
 
-        // South Glacier Approach Bank (continuous snowy cliff edge!)
+        // South Glacier Approach Bank + Keep Gatehouse Stone Parapet anchoring south exit archway!
         rect(m, 0, 17, 25, 19, 8);
         rect(m, 0, 15, 25, 17, 10);
+        rect(m, 10, 19, 15, 19, 14);
 
         // Narrow Ice-Slick Sluice Catwalk + Solid Stone Viaduct Buttress Piers underneath every Rune Pillar!
-        rect(m, 10, 3, 15, 17, 3);
+        rect(m, 10, 3, 15, 18, 3);
         rect(m, 10, 5, 10, 13, 11);
         rect(m, 15, 5, 15, 13, 11);
         m.tiles[9][5] = 7;  m.tiles[16][5] = 7;
@@ -669,15 +697,13 @@ public final class MapFactory {
         m.addProp(10, 15, PropKind.LANTERN_POST);
         m.addProp(15, 15, PropKind.LANTERN_POST);
 
-        // Natural Alpine Cliff Framing (100% seated back from waterline — zero overlaps!)
-        m.addProp(2, 3, PropKind.ROCK_ICE);
-        m.addProp(4, 3, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(5, 2, PropKind.ROCK_SNOW);
-        m.addProp(7, 3, PropKind.ROCK_ICE);
-        m.addProp(18, 3, PropKind.ROCK_ICE);
-        m.addProp(20, 2, PropKind.ROCK_SNOW);
-        m.addProp(21, 3, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(23, 3, PropKind.ROCK_ICE);
+        // Natural Alpine Cliff Framing (100% separated — ZERO rock/tree overlaps!)
+        m.addProp(1, 3, PropKind.ROCK_ICE);
+        m.addProp(3, 3, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(6, 3, PropKind.ROCK_SNOW);
+        m.addProp(19, 3, PropKind.ROCK_SNOW);
+        m.addProp(22, 3, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(24, 3, PropKind.ROCK_ICE);
         m.addProp(2, 16, PropKind.ROCK_ICE);
         m.addProp(4, 16, PropKind.TREE_WINTER_CONIFER);
         m.addProp(6, 16, PropKind.ROCK_ICE);
