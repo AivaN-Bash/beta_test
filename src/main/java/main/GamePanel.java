@@ -55,9 +55,10 @@ public final class GamePanel extends JPanel implements Runnable {
     private final SpriteAtlas atlas = new SpriteAtlas();
     private final HD2DRenderer hd2d = new HD2DRenderer(atlas);
     private final ParticleSystem particles = new ParticleSystem(SCREEN_W, SCREEN_H);
-    // Dedicated native 1280x720 pixel buffer for crisp integer / clean HiDPI scaling with zero uneven mixels!
+    // Dedicated native 1280x720 pixel buffer + lazy 2x integer stage for crisp 1080p/1440p HiDPI scaling (zero mixels!)
     private final java.awt.image.BufferedImage frameBuffer =
         new java.awt.image.BufferedImage(SCREEN_W, SCREEN_H, java.awt.image.BufferedImage.TYPE_INT_RGB);
+    private java.awt.image.BufferedImage integerStageBuffer = null;
 
     private final TitleUI titleUI = new TitleUI();
     private final WorldMapUI worldMapUI = new WorldMapUI();
@@ -74,6 +75,7 @@ public final class GamePanel extends JPanel implements Runnable {
     private Difficulty difficulty = Difficulty.NORMAL;
     private volatile GameState state = GameState.TITLE;
     private int activeSaveSlot = 1;
+    private float playtimeAccum = 0f;
     private boolean historyOverlayOpen = false;
     private int historyScroll = 0;
     private String lastLoggedBark = "";
@@ -125,7 +127,9 @@ public final class GamePanel extends JPanel implements Runnable {
         player = new Player();
         story = new StoryState();
         dialogueLog.clear();
-        activeSaveSlot = SaveManager.hasAnySave() ? SaveManager.mostRecentSlot() : 1;
+        int loadedSlot = SaveManager.hasAnySave() ? SaveManager.mostRecentSlot() : 1;
+        activeSaveSlot = (loadedSlot == SaveManager.AUTOSAVE_SLOT) ? 1 : loadedSlot;
+        playtimeAccum = 0f;
         historyOverlayOpen = false;
         historyScroll = 0;
         currentMapId = MapId.LOWLAND_PIER;
@@ -156,7 +160,7 @@ public final class GamePanel extends JPanel implements Runnable {
         dialogueLog.clear();
         SaveManager.SaveSnapshot snap = SaveManager.load(slot, player, story, dialogueLog);
         if (snap == null) return false;
-        activeSaveSlot = snap.slot;
+        activeSaveSlot = (snap.slot == SaveManager.AUTOSAVE_SLOT) ? 1 : snap.slot;
         difficulty = snap.difficulty;
         currentMapId = snap.mapId;
         player.worldX = snap.worldX;
@@ -166,7 +170,7 @@ public final class GamePanel extends JPanel implements Runnable {
         wildStepPixels = 0;
         wildGraceTimer = 2.0f;
         sound.playSfx("save_chime");
-        String slotTag = String.format("%02d", snap.slot);
+        String slotTag = (snap.slot == SaveManager.AUTOSAVE_SLOT) ? "AUTO" : String.format("%02d", snap.slot);
         transition.start(Loc.mapTitle(currentMapId), () -> {
             state = GameState.PLAY;
             showToast(Loc.t("Ledger Slot " + slotTag + " Restored — ", "โหลดสมุดช่อง " + slotTag + " แล้ว — ") + Loc.mapTitle(currentMapId));
@@ -233,6 +237,14 @@ public final class GamePanel extends JPanel implements Runnable {
 
     private void update(float dt) {
         timeSec += dt;
+        if (state != GameState.TITLE && state != GameState.CLASS_SELECT && state != GameState.ENDING && story != null) {
+            playtimeAccum += dt;
+            if (playtimeAccum >= 1.0f) {
+                long secs = (long) playtimeAccum;
+                story.playtimeSec += secs;
+                playtimeAccum -= secs;
+            }
+        }
         if (arrivalTimer > 0f) arrivalTimer = Math.max(0f, arrivalTimer - dt);
         if (toastTimer > 0f) toastTimer = Math.max(0f, toastTimer - dt);
         if (wildGraceTimer > 0f) wildGraceTimer = Math.max(0f, wildGraceTimer - dt);
@@ -305,10 +317,10 @@ public final class GamePanel extends JPanel implements Runnable {
             titleUI.titleCursor = (titleUI.titleCursor + 1) % count;
             sound.playSfx("click");
         } else if (hasSave && titleUI.titleCursor == 0 && keyH.consumeLeft()) {
-            titleUI.continueSlot = titleUI.continueSlot <= 1 ? SaveManager.SLOT_COUNT : (titleUI.continueSlot - 1);
+            titleUI.continueSlot = titleUI.continueSlot <= SaveManager.AUTOSAVE_SLOT ? SaveManager.SLOT_COUNT : (titleUI.continueSlot - 1);
             sound.playSfx("click");
         } else if (hasSave && titleUI.titleCursor == 0 && keyH.consumeRight()) {
-            titleUI.continueSlot = titleUI.continueSlot >= SaveManager.SLOT_COUNT ? 1 : (titleUI.continueSlot + 1);
+            titleUI.continueSlot = titleUI.continueSlot >= SaveManager.SLOT_COUNT ? SaveManager.AUTOSAVE_SLOT : (titleUI.continueSlot + 1);
             sound.playSfx("click");
         }
         if (keyH.consumeConfirm()) {
@@ -381,6 +393,10 @@ public final class GamePanel extends JPanel implements Runnable {
         afterCutsceneAction = onDone;
         state = GameState.CUTSCENE;
         sound.playMusic(data.bgmTrack);
+        if (data != null && !data.captions.isEmpty()) {
+            dialogueLog.record(Loc.cutsceneTitle(data.id, data.title),
+                Loc.cutsceneCaption(data.id, 0, data.captions.get(0)), currentMapId);
+        }
     }
 
     private void updateCutscene(float dt) {
@@ -390,6 +406,11 @@ public final class GamePanel extends JPanel implements Runnable {
         } else if (keyH.consumeConfirm()) {
             sound.playSfx("click");
             if (!cutsceneUI.advance()) finishCutscene();
+            else if (cutsceneUI.data != null && cutsceneUI.captionIndex < cutsceneUI.data.captions.size()) {
+                dialogueLog.record(Loc.cutsceneTitle(cutsceneUI.data.id, cutsceneUI.data.title),
+                    Loc.cutsceneCaption(cutsceneUI.data.id, cutsceneUI.captionIndex, cutsceneUI.data.captions.get(cutsceneUI.captionIndex)),
+                    currentMapId);
+            }
         }
     }
 
@@ -484,7 +505,7 @@ public final class GamePanel extends JPanel implements Runnable {
                     clueNodes.add(new DialogueNode(Loc.t("Bram", "บราม"), clsNote, null));
                 }
                 dialogueUI.start(clueNodes);
-                dialogueLog.record(clueNode.speaker, clueNode.text, Loc.mapTitle(currentMapId));
+                dialogueLog.record(clueNode.speaker, clueNode.text, currentMapId);
                 state = GameState.DIALOGUE;
                 sound.playSfx("confirm");
                 return;
@@ -521,6 +542,7 @@ public final class GamePanel extends JPanel implements Runnable {
         wildGraceTimer = 1.6f;
         transition.start(Loc.mapTitle(target), () -> {
             placePlayerAt(target, col, row);
+            SaveManager.saveAutosave(target, player, story, difficulty, dialogueLog);
             if (target == MapId.GORGE_BRIDGE && !story.seenCutscenes.contains("cutscene_02")) {
                 playCutscene(CutsceneData.act1GorgeBridge(), () -> {
                     state = GameState.PLAY;
@@ -564,7 +586,7 @@ public final class GamePanel extends JPanel implements Runnable {
         state = GameState.DIALOGUE;
         DialogueNode first = dialogueUI.current();
         if (first != null) {
-            dialogueLog.record(first.speaker, first.text, Loc.mapTitle(currentMapId));
+            dialogueLog.record(first.speaker, first.text, currentMapId);
             if (first.voiceKey != null) sound.playVoice(first.voiceKey);
         }
     }
@@ -615,7 +637,7 @@ public final class GamePanel extends JPanel implements Runnable {
 
             if (dialogueUI.advance()) {
                 DialogueNode next = dialogueUI.current();
-                if (next != null) dialogueLog.record(next.speaker, next.text, Loc.mapTitle(currentMapId));
+                if (next != null) dialogueLog.record(next.speaker, next.text, currentMapId);
                 if (next != null && next.voiceKey != null) sound.playVoice(next.voiceKey);
                 else {
                     sound.stopVoice();
@@ -701,7 +723,7 @@ public final class GamePanel extends JPanel implements Runnable {
         if (combat.enemy.humanBoss && combat.enemyBark != null && !combat.enemyBark.isBlank()
             && !combat.enemyBark.equals(lastLoggedBark)) {
             lastLoggedBark = combat.enemyBark;
-            dialogueLog.record(Loc.enemyName(combat.enemy.id, combat.enemy.name), combat.enemyBark, Loc.mapTitle(currentMapId));
+            dialogueLog.record(Loc.enemyName(combat.enemy.id, combat.enemy.name), combat.enemyBark, currentMapId);
         }
 
         if (combat.phase == CombatEngine.Phase.VICTORY_KILL || combat.phase == CombatEngine.Phase.VICTORY_MERCY) {
@@ -751,7 +773,7 @@ public final class GamePanel extends JPanel implements Runnable {
         if (combat.phase != CombatEngine.Phase.PLAYER_MENU) {
             // Allow manual Perfect Brace timing input during Guard when enemy closes in!
             if (combat.phase == CombatEngine.Phase.ENEMY_ANIM && combat.playerEnduring && keyH.consumeConfirm()) {
-                if (combat.attemptManualBrace()) sound.playSfx("chime");
+                if (combat.attemptManualBrace()) sound.playSfx("brace_deflect");
             } else {
                 keyH.clearEdgeTriggers();
             }
@@ -872,6 +894,7 @@ public final class GamePanel extends JPanel implements Runnable {
 
         final List<DialogueNode> postLines = StoryScript.buildPostBattleDialogue(
             e.id, mercy, e.xpReward, leveled, player, story);
+        SaveManager.saveAutosave(currentMapId, player, story, difficulty, dialogueLog);
         transition.start(Loc.mapTitle(currentMapId), () -> {
             sound.playMusic("soren".equals(e.id) ? "kalt" : currentMapId.bgmTrack);
             dialogueUI.start(postLines);
@@ -879,7 +902,7 @@ public final class GamePanel extends JPanel implements Runnable {
             state = GameState.DIALOGUE;
             DialogueNode first = dialogueUI.current();
             if (first != null) {
-                dialogueLog.record(first.speaker, first.text, Loc.mapTitle(currentMapId));
+                dialogueLog.record(first.speaker, first.text, currentMapId);
                 if (first.voiceKey != null) sound.playVoice(first.voiceKey);
             }
         });
@@ -986,17 +1009,27 @@ public final class GamePanel extends JPanel implements Runnable {
                         sound.playSfx("denied");
                     }
                 }
-                case 6 -> { // 4-Slot Save / Load Ledger
-                    int slot = statusUI.subCursor + 1;
-                    String slotTag = String.format("%02d", slot);
+                case 6 -> { // Autosave (0) + 5 Manual Save / Load Ledger Slots (1..5)
+                    int slot = statusUI.subCursor;
+                    String slotTag = (slot == SaveManager.AUTOSAVE_SLOT) ? "AUTO" : String.format("%02d", slot);
                     if (!statusUI.saveLoadModeIsLoad) {
-                        boolean ok = SaveManager.save(slot, currentMapId, player, story, difficulty, dialogueLog);
-                        if (ok) activeSaveSlot = slot;
-                        menuToast = ok ? Loc.t("Saved cleanly to Ledger Slot " + slotTag + "!", "บันทึกลงสมุดช่อง " + slotTag + " เรียบร้อย!")
-                                       : Loc.t("Save failed.", "บันทึกไม่สำเร็จ");
-                        sound.playSfx(ok ? "save_chime" : "denied");
+                        if (slot == SaveManager.AUTOSAVE_SLOT) {
+                            menuToast = Loc.t("Autosave updates automatically — choose Slot 01..05 to save.",
+                                              "ช่องออโต้เซฟบันทึกอัตโนมัติ — เลือกช่อง 01..05 เพื่อบันทึกเอง");
+                            sound.playSfx("denied");
+                        } else {
+                            boolean ok = SaveManager.save(slot, currentMapId, player, story, difficulty, dialogueLog);
+                            if (ok) activeSaveSlot = slot;
+                            menuToast = ok ? Loc.t("Saved cleanly to Ledger Slot " + slotTag + "!", "บันทึกลงสมุดช่อง " + slotTag + " เรียบร้อย!")
+                                           : Loc.t("Save failed.", "บันทึกไม่สำเร็จ");
+                            sound.playSfx(ok ? "save_chime" : "denied");
+                        }
                     } else {
-                        if (SaveManager.hasSave(slot)) {
+                        SaveManager.SlotMeta meta = SaveManager.peekSlot(slot);
+                        if (meta.corrupt) {
+                            menuToast = Loc.t("Ledger Slot " + slotTag + " is corrupted.", "สมุดช่อง " + slotTag + " ไฟล์เสียหาย");
+                            sound.playSfx("denied");
+                        } else if (meta.occupied) {
                             statusUI.inSubPanel = false;
                             loadSavedJourney(slot);
                         } else {
@@ -1085,7 +1118,9 @@ public final class GamePanel extends JPanel implements Runnable {
         transition.draw(g2, SCREEN_W, SCREEN_H);
         g2.dispose();
 
-        // 2. Integer-snapped HiDPI blit: exact 1x/2x nearest-neighbor on 720p/1440p/4K; smooth uniform fit on fractional sizes (zero mixels!)
+        // 2. Crisp HiDPI / 1080p / 1440p Scaling:
+        //    - Exact integer multiple (1x 720p, 2x 1440p, 3x 4K): pure NEAREST_NEIGHBOR integer blit
+        //    - Fractional fullscreen (e.g. 1.5x at 1920x1080): 2x integer-nearest offscreen stage -> smooth BILINEAR fit (zero uneven mixels!)
         double rawScale = Math.min(getWidth() / (double) SCREEN_W, getHeight() / (double) SCREEN_H);
         double nearestInt = Math.floor(rawScale);
         boolean exactInteger = (nearestInt >= 1.0 && Math.abs(rawScale - nearestInt) < 0.04);
@@ -1094,8 +1129,22 @@ public final class GamePanel extends JPanel implements Runnable {
         int dh = (int) Math.round(SCREEN_H * finalScale);
         int ox = (getWidth() - dw) / 2;
         int oy = (getHeight() - dh) / 2;
-        screen.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-            exactInteger ? RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR : RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        screen.drawImage(frameBuffer, ox, oy, dw, dh, null);
+        if (exactInteger) {
+            screen.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            screen.drawImage(frameBuffer, ox, oy, dw, dh, null);
+        } else if (rawScale > 1.05 && rawScale < 2.0) {
+            if (integerStageBuffer == null) {
+                integerStageBuffer = new java.awt.image.BufferedImage(SCREEN_W * 2, SCREEN_H * 2, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            }
+            Graphics2D up = integerStageBuffer.createGraphics();
+            up.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            up.drawImage(frameBuffer, 0, 0, SCREEN_W * 2, SCREEN_H * 2, null);
+            up.dispose();
+            screen.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            screen.drawImage(integerStageBuffer, ox, oy, dw, dh, null);
+        } else {
+            screen.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            screen.drawImage(frameBuffer, ox, oy, dw, dh, null);
+        }
     }
 }

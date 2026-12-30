@@ -9,4 +9,4 @@ fi
 
 mkdir -p out
 find src/main/java -name "*.java" -print0 | xargs -0 javac -encoding UTF-8 -d out
-exec java -Dsun.java2d.uiScale=1 -cp out main.Main
+exec java -Dsun.java2d.uiScale=1.0 -cp out main.Main

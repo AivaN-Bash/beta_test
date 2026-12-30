@@ -504,6 +504,9 @@ public final class MapFactory {
         m.clues.add(new GameMap.WorldClue("hana_fever_tin", 4, 2, "Dented Fever-Bark Tin",
             "Half-buried beside the northwest snowbank lies Hana's stamped brass salve tin—scraped clean, with a hurried note: 'Two doses left for the boy in the Keep.'",
             "Hana's Trail (Granary) — She spent her own supplies tending Veyr's sick on the way up, saving her last two doses for Soren."));
+        m.clues.add(new GameMap.WorldClue("hana_splinted_wrist", 18, 11, "Splinted Wrist Wrap",
+            "Resting on the snow-swept plaza bench: a spare birch splint and boiled linen wrap smelling of pine resin. The Granary laborer swore a quiet lowland healer set his frozen wrist before dawn and refused a single copper.",
+            "Hana Trace 1/3 (Granary) — Set a laborer's frostbitten wrist on the square bench before heading east toward the Barracks."));
 
         m.addWaypoint(new Waypoint(13, 18, "FROZEN GORGE BRIDGE", MapId.GORGE_BRIDGE, 12, 3, false));
         m.addWaypoint(new Waypoint(25, 7, "VEYR OLD BARRACKS", MapId.VEYR_BARRACKS, 3, 10, true));
@@ -589,6 +592,9 @@ public final class MapFactory {
         m.clues.add(new GameMap.WorldClue("ledger_page_two", 11, 16, "Torn Margin — Page II",
             "Tucked inside a frost-crusted 3rd Company belt pouch: 'II. NEVER LEAVE A WITNESS WHO KNOWS THE MATH.' Scrawled underneath: 'Then why did you leave me?'",
             "Torn Margin II — Soren isn't hunting random blood; he is demanding an answer for why Bram spared him at Kalt."));
+        m.clues.add(new GameMap.WorldClue("kalt_bunk_crest", 24, 15, "Defaced Iron Company Crest",
+            "Scratched deep into the timber bunk frame beside the Barracks quarters: the Iron Company's three-bar siege crest, gouged out furiously with a bayonet tip. Beneath it: 'WE LEFT HIM STANDING IN THE SNOW.'",
+            "Kalt Clue (Barracks Bunk) — Dain gouged out his own Iron Company crest over guilt for leaving 12-year-old Soren alive in Kalt's snow."));
 
         m.addWaypoint(new Waypoint(2, 10, "VEYR GRANARY YARD", MapId.VEYR_GRANARY, 24, 7, false));
         m.addWaypoint(new Waypoint(26, 10, "VEYR KEEP", MapId.VEYR_KEEP, 13, 17, true));
@@ -674,10 +680,13 @@ public final class MapFactory {
         m.npcs.add(new NPC("hana_keep", "Hana", "LOWLAND DOCTOR", "tavern_a", 7, 9, TILE, true, false, null));
         m.npcs.add(new NPC("soren_warroom", "Soren", "COMMANDER", "soren", 18, 4, TILE, false, false, null));
 
-        // Clue anchored directly ON Soren's War Map Table where Bram's Kalt journal rests!
+        // Clues anchored directly ON Soren's War Map Table & the Keep exterior gate lantern!
         m.clues.add(new GameMap.WorldClue("torn_spine", 17, 6, "The Abandoned Notebook",
             "Your leather siege journal rests beside the wooden troop markers. Every margin is underlined in neat teen handwriting. The final page is torn out cleanly along the binding thread.",
             "The Missing Page — Soren studied Bram's dropped Kalt notebook like scripture—and believes the torn final page held a secret tactic."));
+        m.clues.add(new GameMap.WorldClue("hana_keep_ribbon", 11, 16, "Torn Clinic Ribbon",
+            "Caught tight on the frost-rimed iron gate latch outside Veyr Keep: a narrow strip of dark-green wool ribbon from Hana's clinic cuff. No struggle—she stepped straight into the fortress on her own feet.",
+            "Hana Trace 3/3 (Keep Gate) — Snagged cuff ribbon on the Keep iron latch; she walked straight inside to reason with Soren."));
 
         m.addWaypoint(new Waypoint(13, 18, "VEYR OLD BARRACKS", MapId.VEYR_BARRACKS, 25, 10, false));
         m.addWaypoint(new Waypoint(18, 2, "THE SLUICE BRIDGE", MapId.SLUICE_BRIDGE, 12, 16, true));

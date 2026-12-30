@@ -72,6 +72,11 @@ public final class ResourceLoader {
         if (local.exists() || new File("build.bat").isFile() || new File("src").isDirectory()) {
             return local;
         }
+        return resolveSaveFile(filename);
+    }
+
+    /** Always resolves persistent multi-slot save files inside ~/.ledger_of_veyr/ (with CWD fallback). */
+    public static File resolveSaveFile(String filename) {
         String home = System.getProperty("user.home");
         if (home != null && !home.isBlank()) {
             File appDir = new File(home, ".ledger_of_veyr");
@@ -79,6 +84,6 @@ public final class ResourceLoader {
                 return new File(appDir, filename);
             }
         }
-        return local;
+        return new File(filename);
     }
 }

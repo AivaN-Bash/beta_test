@@ -313,11 +313,11 @@ public final class BattleUI {
             enemyFrame = eset.hitRight[idx];
             enemyFootPx = eset.idleFootY;
         } else if (e.canLayArms() || e.spared) {
-            // Physical posture shift: visibly slumped shoulders, bowed head & slow exhausted breathing!
-            enemyCenterX -= 5;
-            BufferedImage[] soft = (eset.softenedRight != null && eset.softenedRight.length > 0) ? eset.softenedRight : eset.idleRight;
-            int idx = ((int) (timeSec * 2.2f)) % soft.length;
-            enemyFrame = soft[idx];
+            // Ticket-04 IDLE_CALMED posture state: visibly lowered weapon / slumped shoulders locked to exact idleFootY!
+            BufferedImage[] calmed = (eset.idleCalmedRight != null && eset.idleCalmedRight.length > 0)
+                ? eset.idleCalmedRight : eset.idleRight;
+            int idx = ((int) (timeSec * 2.2f)) % calmed.length;
+            enemyFrame = calmed[idx];
             enemyFootPx = eset.idleFootY;
         } else {
             boolean halfway = e.trust > 0 && e.trust * 2 >= e.trustGoal;
@@ -351,26 +351,26 @@ public final class BattleUI {
         }
         g2.setComposite(oldComp);
 
-        // Non-Blocking Enemy Talk-Back Speech Bubble (dynamic Thai dwell-time + generous Thai vowel-stack padding!)
+        // Non-Blocking Enemy Talk-Back Speech Bubble (Ticket-04: +6px TH vertical padding so stacked vowels never clip!)
         if (eng.enemyBark != null && !eng.enemyBark.isEmpty() && eng.phase != CombatEngine.Phase.SPEAK_CHOICE) {
             g2.setFont(Theme.BODY_SM);
             FontMetrics bfm = g2.getFontMetrics();
             boolean thai = Loc.isThai();
-            int lineH = thai ? 27 : 21;
-            int padV = thai ? 14 : 10;
+            int lineH = thai ? 28 : 21;
+            int padV = thai ? 16 : 10; // exact +6px vertical box padding in TH mode!
             List<String> bLines = Theme.wrapLines(eng.enemyBark, bfm, 540);
             int maxW = 0;
             for (String bl : bLines) maxW = Math.max(maxW, bfm.stringWidth(bl));
             int bw = Math.min(596, maxW + 48);
             int bh = padV * 2 + bLines.size() * lineH;
             int bx = Math.max(36, Math.min(w - bw - 36, enemyAnchorX - bw / 2));
-            int by = 176 - Math.max(0, (bLines.size() - 1) * (thai ? 18 : 14));
+            int by = 172 - Math.max(0, (bLines.size() - 1) * (thai ? 18 : 14));
             boolean fresh = eng.barkPulseTimer > 0f;
             Theme.drawMedievalPanel(g2, bx, by, bw, bh, fresh);
             Theme.drawDiamond(g2, Math.max(bx + 28, Math.min(bx + bw - 28, enemyAnchorX)), by + bh + 2, 4, fresh ? Theme.GOLD : Theme.GOLD_DIM);
             g2.setColor(fresh ? Theme.IVORY : Theme.PARCHMENT);
             for (int i = 0; i < bLines.size(); i++) {
-                g2.drawString(bLines.get(i), bx + 24, by + padV + (thai ? 18 : 15) + i * lineH);
+                g2.drawString(bLines.get(i), bx + 24, by + padV + (thai ? 19 : 15) + i * lineH);
             }
         }
 
@@ -385,11 +385,13 @@ public final class BattleUI {
         g2.setColor(e.crackedTurns > 0 ? Theme.BREAK_GOLD
             : (e.counterStance || e.ironGuard ? Theme.WEAK_RED
             : (e.baitOpening ? Theme.GOLD : Theme.TAUPE)));
-        String statusTag = e.crackedTurns > 0
-            ? Loc.t("CRACKED (" + e.crackedTurns + "t)", "การ์ดแตก (" + e.crackedTurns + " เทิร์น)")
-            : (e.counterStance ? Loc.t("COUNTER READY", "พร้อมสวนกลับ!")
-            : (e.ironGuard ? Loc.t("IRON GUARD", "การ์ดเหล็ก")
-            : (e.baitOpening ? Loc.t("RIBS OPEN!", "เปิดช่อง!") : ("Lv." + e.level))));
+        String statusTag = e.offBalance
+            ? Loc.t("OFF BALANCE (TALK+)", "เสียจังหวะ (คุยแรงขึ้น!)")
+            : (e.crackedTurns > 0
+                ? Loc.t("CRACKED (" + e.crackedTurns + "t)", "การ์ดแตก (" + e.crackedTurns + " เทิร์น)")
+                : (e.counterStance ? Loc.t("COUNTER READY", "พร้อมสวนกลับ!")
+                : (e.ironGuard ? Loc.t("IRON GUARD", "การ์ดเหล็ก")
+                : (e.baitOpening ? Loc.t("RIBS OPEN!", "เปิดช่อง!") : ("Lv." + e.level)))));
         g2.drawString(statusTag, vx + nameW + 12, vy);
 
         Theme.drawSleekBar(g2, vx, vy + 8, 240, 6, e.hp, e.maxHp, Theme.WEAK_RED);
@@ -540,9 +542,23 @@ public final class BattleUI {
             int cw = g2.getFontMetrics().stringWidth(cue) + 32;
             int bx = bramBaseX + 96 - cw / 2;
             int by = floorY - 178;
-            Theme.drawMedievalPanel(g2, bx, by, cw, 34, true);
-            g2.setColor(Theme.BREAK_GOLD);
-            g2.drawString(cue, bx + 16, by + 23);
+            if (SpringValue.reducedMotion) {
+                // Reduced Motion [R]: crisp static gold border highlight (zero flashing!) + wider 0.42s window
+                g2.setColor(Theme.GOLD);
+                g2.drawRect(bramX + 32, bramY + 26, 128, 154);
+                g2.drawRect(bramX + 33, bramY + 27, 126, 152);
+                Theme.drawMedievalPanel(g2, bx, by, cw, 34, true);
+                g2.setColor(Theme.GOLD);
+                g2.drawString(cue, bx + 16, by + 23);
+            } else {
+                // Crisp 1-beat diegetic timing flash around Bram's braced stance
+                float flash = 0.55f + 0.45f * (float) Math.sin(timeSec * 28f);
+                g2.setColor(new Color(245, 212, 126, Math.round(110 + flash * 120)));
+                g2.drawOval(bramX + 36, floorY - 12, 120, 42);
+                Theme.drawMedievalPanel(g2, bx, by, cw, 34, true);
+                g2.setColor(Theme.BREAK_GOLD);
+                g2.drawString(cue, bx + 16, by + 23);
+            }
         }
 
         // Subtle thinking-dots emote above Bram while observing enemy posture in Talk mode

@@ -156,9 +156,9 @@ Bram's protagonist palette was intentionally engineered as a high-contrast *Vinl
 - **Bram (Protagonist):** Sun-bleached ash-wheat blonde hair (`#E6CA8E` / `#B89254`), calm steel-blue eyes (`#4A84A6`), Alpine Prussian-blue winter cowl & continuous draped cloak (`#3B5B7D` / `#253B54`), crisp ivory-linen tunic (`#EFE7D4`), chestnut saddle-leather cross-strap (`#9E6736`), and antique-gold buckle (`#F2CF76`).
 - **Soren (Antagonist Rival):** Ghostly pale winter skin, sharp raven-black brow bangs, cold steel eyes, and dark obsidian-navy Kalt officer greatcoat with silver trim—creating immediate Yin-Yang visual tension on the Sluice Bridge.
 
-![Bram & Cast Sprite Comparison Sheet (Down, Side, Up, Walk, Slice, Pierce, Cast, Guard vs. Soren, Aldric, Marta, Voss)](assets/hero_cast_sheet.png)
+![Bram & Cast Sprite Comparison Sheet (Down, Side, Up, Walk, Slice, Pierce, Cast, Guard vs. Soren, Aldric, Marta, Voss)](assets/v12_hero_cast_sheet.png)
 
-![Overworld Biome Contrast — Warm Golden-Hour Lowland Pier (Left) vs. Snowy Veyr Granary Square (Right)](assets/biome_contrast.png)
+![Overworld Biome Contrast — Warm Golden-Hour Lowland Pier (Left) vs. Snowy Veyr Granary Square (Right)](assets/v12_bram_biome_contrast.png)
 
 ### Bilingual Localization Craft (`EN` ↔ `TH`)
 - **Typography Pairing (`Theme.java`):**

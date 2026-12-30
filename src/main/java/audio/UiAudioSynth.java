@@ -43,9 +43,30 @@ public final class UiAudioSynth {
             case "buff" -> synthHealGlow();                         // warm gentle major-9th harp bloom
             case "talk_reply" -> synthTalkCadence(false);           // warm low cello/wood speech cadence when enemy talks back
             case "talk_sharp" -> synthTalkCadence(true);            // brisk sharp lute-knock cadence when enemy counters/bristles
+            case "brace_deflect" -> synthClothWoodDeflect();        // muted cloth/wood forearm deflect on Timed Brace!
             case "save_chime" -> synthSaveJournalChime();           // luminous warm medieval quill + harp chord on save
             default -> synthWoodTick(440, 0.035, 0.20f);
         };
+    }
+
+    private byte[] synthClothWoodDeflect() {
+        int n = (int) (SR * 0.14);
+        float[] l = new float[n], r = new float[n];
+        Random rng = new Random(4117);
+        float lp = 0f;
+        for (int i = 0; i < n; i++) {
+            double t = i / (double) SR;
+            // Muted heavy wool/leather thud + dry ash-wood tap (grounded medieval parry!)
+            double wood = Math.sin(2 * Math.PI * (245.0 * Math.exp(-t * 14.0)) * t) * Math.exp(-t * 42.0);
+            float white = rng.nextFloat() * 2f - 1f;
+            lp = lp * 0.84f + white * 0.16f;
+            double cloth = lp * Math.exp(-t * 28.0) * 0.65;
+            double env = Math.min(1.0, i / 24.0);
+            float v = (float) ((wood * 0.55 + cloth * 0.45) * env * 0.48);
+            l[i] = v * 0.92f;
+            r[i] = v * 1.04f;
+        }
+        return toStereo(l, r);
     }
 
     private byte[] synthWoodTick(double freq, double dur, float amp) {

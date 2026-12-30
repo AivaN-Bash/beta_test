@@ -29,10 +29,13 @@ public final class SpriteAtlas {
     public BufferedImage[] battleIdle, battleRun, battleSlice, battlePierce, battleCrush, battleCast, battleGuard, battleHit, battleDeath;
     public BufferedImage[] battleIdleL, battleRunL, battleSliceL, battlePierceL, battleCrushL, battleCastL, battleGuardL, battleHitL, battleDeathL;
 
+    public enum PostureState { HOSTILE, IDLE_CALMED }
+
     public static final class AnimSet {
         public final BufferedImage[] idleRight, idleLeft, runRight, runLeft;
         public final BufferedImage[] attackRight, attackLeft, hitRight, hitLeft, deathRight, deathLeft;
         public final BufferedImage[] softenedRight; // Physical lowered-guard / slumped-shoulders posture for Mercy breakthroughs!
+        public final BufferedImage[] idleCalmedRight; // Explicit Ticket-04 IDLE_CALMED state alias (locked to idleFootY!)
         public final boolean bodyA;
         public final boolean hasDedicatedDeath;
         // Cached exact pixel anchor per animation state so feet NEVER jump, stretch, or shrink across 32x32 / 48x32 / 64x64 / 96x80 sheets!
@@ -47,6 +50,7 @@ public final class SpriteAtlas {
             this.idleRight = idleR;
             this.idleLeft = flipAll(idleR);
             this.softenedRight = buildSoftenedPosture(idleR, bodyA);
+            this.idleCalmedRight = this.softenedRight;
             this.runRight = runR != null ? runR : idleR;
             this.runLeft = flipAll(this.runRight);
             this.attackRight = attackR != null ? attackR : this.runRight;

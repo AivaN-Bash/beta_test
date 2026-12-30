@@ -35,6 +35,7 @@ public final class EnemyUnit {
     public boolean intentDisrupted = false; // WEAK hit cancelled enemy's telegraphed special!
     public boolean baitOpening = false;     // Capt. Dain intentionally leaves ribs open!
     public boolean blindedPlayer = false;   // Marta's Flour Cloud dims next basic Attack!
+    public boolean offBalance = false;      // Set by Timed Brace; grants +1 bonus Trust on accurate next-turn Talk!
 
     // Hidden emotional trust score — NEVER displayed as numbers! Guided purely by words & mood!
     public int trust = 0;

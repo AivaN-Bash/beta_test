@@ -33,12 +33,30 @@ public final class CutsceneData {
         return imageFile;
     }
 
+    public static String resolveCgPath(String assetOrPath) {
+        if (assetOrPath == null || assetOrPath.isBlank()) return null;
+        String key = assetOrPath.trim();
+        if (key.startsWith("SHOW_CG ")) {
+            String[] parts = key.split("\\s+");
+            key = parts.length >= 2 ? parts[1] : "";
+        }
+        return switch (key) {
+            case "cg_clinic_sword"    -> "resources/cutscenes/cg_act1_sword.jpg";
+            case "cg_soren_table"     -> "resources/cutscenes/cg_act3_warroom.jpg";
+            case "cg_winch_town"      -> "resources/cutscenes/cg_act4_winch.jpg";
+            case "cg_end_spring_melt" -> "resources/cutscenes/cg_ending_mercy.jpg";
+            case "cg_end_rule_four"   -> "resources/cutscenes/cg_ending_relapse.jpg";
+            case "cg_end_the_debt"    -> "resources/cutscenes/cg_ending_limbo.jpg";
+            default                   -> key.startsWith("resources/") ? key : ("resources/cutscenes/" + key + ".jpg");
+        };
+    }
+
     public static String endingCgPath(EndingType ending) {
         if (ending == null) return null;
         return switch (ending) {
-            case SPRING_MELT -> "resources/cutscenes/cg_ending_mercy.jpg";
-            case RULE_FOUR   -> "resources/cutscenes/cg_ending_relapse.jpg";
-            case THE_DEBT    -> "resources/cutscenes/cg_ending_limbo.jpg";
+            case SPRING_MELT -> resolveCgPath("cg_end_spring_melt");
+            case RULE_FOUR   -> resolveCgPath("cg_end_rule_four");
+            case THE_DEBT    -> resolveCgPath("cg_end_the_debt");
             default          -> null;
         };
     }
@@ -47,7 +65,7 @@ public final class CutsceneData {
         return new CutsceneData(
             "cutscene_01", "01 /04", "Act I — The Tally Coin",
             null,
-            Arrays.asList(null, null, "resources/cutscenes/cg_act1_sword.jpg"),
+            Arrays.asList(null, null, "SHOW_CG cg_clinic_sword 450"),
             "pastoral",
             List.of(
                 "Five winters since the siege of Kalt. Five quiet years fixing ferry ropes, splitting pine, and letting Hana scold you over rope-burned knuckles.",
@@ -73,7 +91,7 @@ public final class CutsceneData {
         return new CutsceneData(
             "cutscene_03", "03 /04", "Act III — The Missing Page",
             null,
-            Arrays.asList(null, null, "resources/cutscenes/cg_act3_warroom.jpg"),
+            Arrays.asList(null, null, "SHOW_CG cg_soren_table 550"),
             "kalt",
             List.of(
                 "Heavy snow against the shutters. Creaking timber. Inside Veyr Keep there are no sentries left—only quiet corridors and cold iron.",
@@ -87,7 +105,7 @@ public final class CutsceneData {
         return new CutsceneData(
             "cutscene_04", "04 /04", "Act IV — The Sluice Bridge",
             null,
-            Arrays.asList(null, "resources/cutscenes/cg_act4_winch.jpg", null),
+            Arrays.asList(null, "SHOW_CG cg_winch_town 550", null),
             "waltz",
             List.of(
                 "Royal vanguard horns echo up the glacier valley. Below the ice-slick catwalk, runic Frost-Weir gears groan under ten feet of frozen mist.",

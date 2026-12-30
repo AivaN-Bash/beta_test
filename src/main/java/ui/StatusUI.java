@@ -48,7 +48,7 @@ public final class StatusUI {
             case 2 -> Math.max(1, log == null ? 1 : log.size());
             case 4 -> Math.max(1, Skill.forPlayer(p.playerClass, p.classTier, p.isForceRoute()).size());
             case 5 -> 1;
-            case 6 -> SaveManager.SLOT_COUNT; // 4 Save Slots!
+            case 6 -> SaveManager.SLOT_COUNT + 1; // Autosave + 5 Manual Save Slots!
             case 7 -> 4; // Display, Audio, Motion, Language (EN / TH)
             default -> 0;
         };
@@ -582,10 +582,11 @@ public final class StatusUI {
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.GOLD);
             g2.drawString(e.speaker, x + 32, ry + 18);
-            if (!e.location.isEmpty()) {
-                int lw = g2.getFontMetrics().stringWidth(e.location);
+            String dispLoc = e.displayLocation();
+            if (!dispLoc.isEmpty()) {
+                int lw = g2.getFontMetrics().stringWidth(dispLoc);
                 g2.setColor(Theme.TAUPE);
-                g2.drawString(e.location, x + w - lw - 4, ry + 18);
+                g2.drawString(dispLoc, x + w - lw - 4, ry + 18);
             }
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.IVORY);
@@ -598,77 +599,103 @@ public final class StatusUI {
         }
     }
 
+    private static Color coldnessBorder(float c) {
+        float t = Math.max(0f, Math.min(1f, c));
+        int r = Math.round(223 + (114 - 223) * t);
+        int g = Math.round(193 + (158 - 193) * t);
+        int b = Math.round(123 + (198 - 123) * t);
+        return new Color(r, g, b);
+    }
+
     private void drawSaveLoadTab(Graphics2D g2, int cx, int cw, int activeSlot, String menuToast) {
-        drawColumnHeader(g2, cx, cw, Loc.t("Save / Load Ledger (4 Slots)", "สมุดบันทึก / โหลด (4 ช่อง)"),
+        drawColumnHeader(g2, cx, cw, Loc.t("Save / Load Ledger (Auto + 5 Slots)", "สมุดบันทึก / โหลด (ออโต้ + 5 ช่อง)"),
             saveLoadModeIsLoad
                 ? Loc.t("Mode: [LOAD SLOT]   |   Press [A / D] to switch to SAVE", "โหมด: [โหลดช่องเซฟ]   |   กด [A / D] สลับเป็นโหมดบันทึก")
                 : Loc.t("Mode: [SAVE SLOT]   |   Press [A / D] to switch to LOAD", "โหมด: [บันทึกช่องเซฟ]   |   กด [A / D] สลับเป็นโหมดโหลด"));
 
         // Mode pill pair (SAVE vs LOAD)
-        int mx = cx + 22, my = 116, mw = (cw - 56) / 2;
-        drawModeSwitch(g2, mx, my, mw, 32, Loc.t("01  SAVE TO SLOT", "01  บันทึกลงช่อง"), !saveLoadModeIsLoad);
-        drawModeSwitch(g2, mx + mw + 12, my, mw, 32, Loc.t("02  LOAD FROM SLOT", "02  โหลดจากช่อง"), saveLoadModeIsLoad);
+        int mx = cx + 22, my = 112, mw = (cw - 56) / 2;
+        drawModeSwitch(g2, mx, my, mw, 30, Loc.t("01  SAVE TO SLOT", "01  บันทึกลงช่อง"), !saveLoadModeIsLoad);
+        drawModeSwitch(g2, mx + mw + 12, my, mw, 30, Loc.t("02  LOAD FROM SLOT", "02  โหลดจากช่อง"), saveLoadModeIsLoad);
 
-        // 4 Save Ledger Cards with 01 /04 tabular index & subtle coldness morality stripe
-        for (int s = 1; s <= SaveManager.SLOT_COUNT; s++) {
+        // Autosave (0) + 5 Manual Save Ledger Cards (1..5) with continuous coldness border tint!
+        for (int s = SaveManager.AUTOSAVE_SLOT; s <= SaveManager.SLOT_COUNT; s++) {
             SaveManager.SlotMeta meta = SaveManager.peekSlot(s);
-            int sy = 162 + (s - 1) * 98;
-            boolean sel = inSubPanel && subCursor == (s - 1);
-            boolean dis = saveLoadModeIsLoad && !meta.occupied;
+            int sy = 152 + s * 71;
+            boolean sel = inSubPanel && subCursor == s;
+            boolean dis = (saveLoadModeIsLoad && (!meta.occupied || meta.corrupt))
+                || (!saveLoadModeIsLoad && meta.autosave);
 
-            Color cardBg = meta.occupied
-                ? (meta.coldness >= 0.45f ? new Color(22, 32, 46, 224) : new Color(28, 24, 19, 224))
-                : new Color(18, 16, 15, 195);
+            Color borderTint = meta.corrupt ? Theme.WEAK_RED
+                : (meta.occupied ? coldnessBorder(meta.coldness) : new Color(156, 146, 132, 110));
+            Color cardBg = meta.corrupt ? new Color(40, 18, 18, 224)
+                : (meta.occupied
+                    ? new Color(
+                        Math.round(28 + (20 - 28) * meta.coldness),
+                        Math.round(24 + (30 - 24) * meta.coldness),
+                        Math.round(19 + (44 - 19) * meta.coldness), 226)
+                    : new Color(18, 16, 15, 196));
             g2.setColor(cardBg);
-            g2.fillRect(cx + 22, sy, cw - 44, 86);
-            g2.setColor(sel ? Theme.GOLD : new Color(218, 208, 188, 65));
-            g2.drawRect(cx + 22, sy, cw - 44, 86);
-            if (sel) Theme.drawHandCursor(g2, cx + 4, sy + 42);
+            g2.fillRect(cx + 22, sy, cw - 44, 64);
+            g2.setColor(sel ? Theme.IVORY : borderTint);
+            g2.drawRect(cx + 22, sy, cw - 44, 64);
+            if (sel) Theme.drawHandCursor(g2, cx + 4, sy + 32);
 
-            // Left coldness/warmth tone stripe
-            Color stripe = !meta.occupied ? new Color(96, 90, 82, 130)
-                : (meta.coldness >= 0.45f ? new Color(108, 152, 196) : Theme.GOLD);
-            g2.setColor(stripe);
-            g2.fillRect(cx + 24, sy + 2, 5, 82);
+            // Continuous coldness/warmth tone stripe (warm brass 0.0 -> cold glacier slate 1.0)
+            g2.setColor(borderTint);
+            g2.fillRect(cx + 24, sy + 2, 5, 60);
 
-            g2.setFont(Theme.NUM);
-            g2.setColor(sel ? Theme.GOLD : Theme.TAUPE);
-            g2.drawString(meta.indexLabel, cx + 40, sy + 26);
+            g2.setFont(Theme.NUM_SM);
+            g2.setColor(meta.corrupt ? Theme.WEAK_RED : (sel ? Theme.GOLD : Theme.TAUPE));
+            g2.drawString(meta.indexLabel, cx + 38, sy + 24);
 
-            String activeBadge = (s == activeSlot) ? Loc.t("  [ACTIVE]", "  [ช่องหลัก]") : "";
-            g2.setFont(Theme.BODY);
-            g2.setColor(dis ? Theme.TAUPE : Theme.IVORY);
-            g2.drawString(meta.mapTitle + activeBadge, cx + 112, sy + 26);
+            String activeBadge = (!meta.autosave && s == activeSlot) ? Loc.t("  [ACTIVE]", "  [ช่องหลัก]") : "";
+            String stateTag = meta.corrupt ? Loc.t("  [CORRUPT]", "  [เสียหาย]")
+                : (!meta.occupied ? Loc.t("  [EMPTY]", "  [ว่าง]") : activeBadge);
+            g2.setFont(Theme.BODY_SM);
+            g2.setColor(meta.corrupt ? Theme.WEAK_RED : (dis ? Theme.TAUPE : Theme.IVORY));
+            g2.drawString(meta.mapTitle + stateTag, cx + 108, sy + 24);
 
-            if (meta.occupied) {
+            if (meta.occupied && !meta.corrupt) {
                 g2.setFont(Theme.BODY_SM);
-                g2.setColor(Theme.GOLD);
+                g2.setColor(borderTint);
+                String playStr = SaveManager.formatPlaytime(meta.playtimeSec);
                 g2.drawString(Loc.t("Act " + meta.act + "  -  Lv." + meta.level + " " + meta.classTitle
-                    + "  -  Keys " + meta.wardKeys + "/3",
+                    + "  -  " + playStr,
                     "องก์ " + meta.act + "  ·  Lv." + meta.level + " " + meta.classTitle
-                    + "  ·  กุญแจ " + meta.wardKeys + "/3"), cx + 40, sy + 52);
+                    + "  ·  " + playStr), cx + 38, sy + 49);
                 g2.setFont(Theme.NUM_SM);
+                int tw = g2.getFontMetrics().stringWidth(meta.timestamp);
                 g2.setColor(Theme.PARCHMENT);
-                g2.drawString(meta.timestamp, cx + 40, sy + 74);
+                g2.drawString(meta.timestamp, cx + cw - 34 - tw, sy + 49);
+            } else if (meta.corrupt) {
+                g2.setFont(Theme.BODY_SM);
+                g2.setColor(Theme.WEAK_RED);
+                g2.drawString(saveLoadModeIsLoad
+                    ? Loc.t("Slot file is corrupted — cannot load.", "ไฟล์บันทึกช่องนี้เสียหาย โหลดไม่ได้")
+                    : Loc.t("Corrupt file — press [Z / ENTER] to overwrite cleanly.", "ไฟล์เสียหาย — กด [Z / ENTER] เพื่อบันทึกทับใหม่ได้"),
+                    cx + 38, sy + 49);
             } else {
                 g2.setFont(Theme.BODY_SM);
                 g2.setColor(Theme.TAUPE);
-                g2.drawString(saveLoadModeIsLoad
-                    ? Loc.t("No journal recorded in this slot.", "ยังไม่มีข้อมูลบันทึกในช่องนี้")
-                    : Loc.t("Press [Z / ENTER] to record a branching save here.", "กด [Z / ENTER] เพื่อบันทึกจุดแยกเส้นทางไว้ในช่องนี้"),
-                    cx + 40, sy + 56);
+                g2.drawString(meta.autosave
+                    ? Loc.t("Autosave updates automatically on map travel & battles.", "ออโต้เซฟบันทึกอัตโนมัติเมื่อเปลี่ยนแมพหรือจบการต่อสู้")
+                    : (saveLoadModeIsLoad
+                        ? Loc.t("No journal recorded in this slot.", "ยังไม่มีข้อมูลบันทึกในช่องนี้")
+                        : Loc.t("Press [Z / ENTER] to record a branching save here.", "กด [Z / ENTER] เพื่อบันทึกจุดแยกเส้นทางไว้ในช่องนี้")),
+                    cx + 38, sy + 49);
             }
         }
 
         if (menuToast != null && !menuToast.isEmpty()) {
-            g2.setFont(Theme.SUBHEADER);
+            g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.HP_BAR);
-            g2.drawString(menuToast, cx + 24, 586);
+            g2.drawString(menuToast, cx + 24, 608);
         } else {
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.TAUPE);
-            g2.drawString(Loc.t("Tip: Keep an Act III slot to explore all 3 endings cleanly.",
-                                "เคล็ดลับ: เก็บเซฟช่องแยกไว้ช่วงองก์ 3 เพื่อย้อนดูฉากจบทั้ง 3 แบบได้ง่าย"), cx + 24, 584);
+            g2.drawString(Loc.t("Tip: Keep an Act III manual slot to explore all 3 endings cleanly.",
+                                "เคล็ดลับ: เก็บเซฟช่องแยกไว้ช่วงองก์ 3 เพื่อย้อนดูฉากจบทั้ง 3 แบบได้ง่าย"), cx + 24, 608);
         }
     }
 

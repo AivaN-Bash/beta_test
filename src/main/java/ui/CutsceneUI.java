@@ -6,6 +6,7 @@ import java.awt.image.BufferedImage;
 import render.SpriteAtlas;
 import story.CutsceneData;
 import story.Loc;
+import util.SpringValue;
 
 /**
  * Multi-Layered Octopath HD-2D Storybook Cutscene Stage for THE LEDGER OF VEYR:
@@ -17,20 +18,52 @@ public final class CutsceneUI {
     public CutsceneData data;
     public int captionIndex = 0;
     private float elapsed = 0f;
+    private float beatElapsed = 0f;
+
+    public static final class ShowCgCommand {
+        public final String assetName;
+        public final String resolvedPath;
+        public final int fadeMs;
+
+        public ShowCgCommand(String assetName, String resolvedPath, int fadeMs) {
+            this.assetName = assetName;
+            this.resolvedPath = resolvedPath;
+            this.fadeMs = Math.max(0, fadeMs);
+        }
+    }
+
+    /** Parses lightweight cutscene command `SHOW_CG <asset_name> <fade_ms>` (or raw resource path). */
+    public static ShowCgCommand parseShowCg(String raw) {
+        if (raw == null || raw.isBlank()) return null;
+        String s = raw.trim();
+        if (s.startsWith("SHOW_CG ")) {
+            String[] parts = s.split("\\s+");
+            String asset = parts.length >= 2 ? parts[1] : "";
+            int fade = 450;
+            if (parts.length >= 3) {
+                try { fade = Integer.parseInt(parts[2]); } catch (Exception ignored) {}
+            }
+            return new ShowCgCommand(asset, CutsceneData.resolveCgPath(asset), fade);
+        }
+        return new ShowCgCommand(s, CutsceneData.resolveCgPath(s), 400);
+    }
 
     public void start(CutsceneData data) {
         this.data = data;
         this.captionIndex = 0;
         this.elapsed = 0f;
+        this.beatElapsed = 0f;
     }
 
     public boolean advance() {
         captionIndex++;
+        beatElapsed = 0f;
         return data != null && captionIndex < data.captions.size();
     }
 
     public void update(float dt) {
         elapsed += dt;
+        beatElapsed += dt;
     }
 
     public void draw(Graphics2D g2, int w, int h, SpriteAtlas atlas) {
@@ -39,18 +72,28 @@ public final class CutsceneUI {
         g2.fillRect(0, 0, w, h);
 
         int fx = 84, fy = 70, fw = w - 168, fh = 442;
-        String cgPath = data.imageForBeat(captionIndex);
-        BufferedImage img = atlas.getCutsceneImage(cgPath);
+        ShowCgCommand cgCmd = parseShowCg(data.imageForBeat(captionIndex));
+        BufferedImage img = cgCmd != null ? atlas.getCutsceneImage(cgCmd.resolvedPath) : null;
         if (img != null) {
+            // Letterboxed 16:9 (960x540 aspect) Story CG plate with smooth fade_ms + subtle pan (disabled on Reduced Motion!)
+            float fadeSec = Math.max(0.05f, cgCmd.fadeMs / 1000f);
+            float alpha = SpringValue.reducedMotion ? 1.0f : Math.min(1.0f, beatElapsed / fadeSec);
+            float panX = SpringValue.reducedMotion ? 0f : (float) (Math.sin(beatElapsed * 0.28) * 14.0);
             Object oldInterp = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+            Composite oldComp = g2.getComposite();
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            drawCoverImage(g2, img, fx + 2, fy + 2, fw - 4, fh - 4, 0.36f);
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.max(0f, Math.min(1f, alpha))));
+            drawCoverImagePanned(g2, img, fx + 2, fy + 2, fw - 4, fh - 4, 0.36f, panX);
+            g2.setComposite(oldComp);
             if (oldInterp != null) g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldInterp);
-            // Subtle storybook cinema vignette over painted CG
-            g2.setPaint(new GradientPaint(fx, fy, new Color(10, 9, 8, 95), fx, fy + 48, new Color(10, 9, 8, 0)));
-            g2.fillRect(fx + 2, fy + 2, fw - 4, 48);
-            g2.setPaint(new GradientPaint(fx, fy + fh - 56, new Color(10, 9, 8, 0), fx, fy + fh, new Color(10, 9, 8, 138)));
-            g2.fillRect(fx + 2, fy + fh - 56, fw - 4, 54);
+            // Letterbox top/bottom matte & subtle storybook cinema vignette
+            g2.setColor(new Color(10, 9, 8, 224));
+            g2.fillRect(fx + 2, fy + 2, fw - 4, 14);
+            g2.fillRect(fx + 2, fy + fh - 16, fw - 4, 14);
+            g2.setPaint(new GradientPaint(fx, fy + 14, new Color(10, 9, 8, 86), fx, fy + 58, new Color(10, 9, 8, 0)));
+            g2.fillRect(fx + 2, fy + 14, fw - 4, 44);
+            g2.setPaint(new GradientPaint(fx, fy + fh - 64, new Color(10, 9, 8, 0), fx, fy + fh - 16, new Color(10, 9, 8, 128)));
+            g2.fillRect(fx + 2, fy + fh - 64, fw - 4, 48);
         } else {
             drawLayeredDiorama(g2, fx + 2, fy + 2, fw - 4, fh - 4, atlas, data.id, captionIndex);
         }
@@ -483,13 +526,19 @@ public final class CutsceneUI {
     }
 
     public static void drawCoverImage(Graphics2D g2, BufferedImage img, int x, int y, int w, int h, float anchorY) {
+        drawCoverImagePanned(g2, img, x, y, w, h, anchorY, 0f);
+    }
+
+    public static void drawCoverImagePanned(Graphics2D g2, BufferedImage img, int x, int y, int w, int h, float anchorY, float panX) {
         if (img == null) return;
         Shape oldClip = g2.getClip();
         g2.setClip(x, y, w, h);
-        double scale = Math.max(w / (double) img.getWidth(), h / (double) img.getHeight());
+        // Overscan by 4% when panning so edges never expose empty border pixels
+        double overscan = (Math.abs(panX) > 0.1f) ? 1.04 : 1.0;
+        double scale = Math.max(w / (double) img.getWidth(), h / (double) img.getHeight()) * overscan;
         int dw = (int) Math.round(img.getWidth() * scale);
         int dh = (int) Math.round(img.getHeight() * scale);
-        int dx = x + (w - dw) / 2;
+        int dx = x + (w - dw) / 2 + Math.round(panX);
         int dy = y + (int) Math.round((h - dh) * anchorY);
         g2.drawImage(img, dx, dy, dw, dh, null);
         g2.setClip(oldClip);

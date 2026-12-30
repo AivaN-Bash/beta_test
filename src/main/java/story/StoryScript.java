@@ -8,6 +8,7 @@ import entity.Player;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
+import util.TsvDialogueLoader;
 
 /**
  * Complete bilingual (EN / Natural Spoken TH) narrative script for THE LEDGER OF VEYR:
@@ -20,6 +21,7 @@ public final class StoryScript {
     private StoryScript() {}
 
     private static String t(String en, String th) { return Loc.t(en, th); }
+    private static String d(String nodeId, String en, String th) { return TsvDialogueLoader.text(nodeId, en, th); }
 
     public static List<DialogueNode> buildNpcDialogue(String npcId, Player p, StoryState st) {
         List<DialogueNode> lines = new ArrayList<>();
@@ -28,16 +30,20 @@ public final class StoryScript {
         switch (npcId) {
             case "courier_npc" -> {
                 lines.add(new DialogueNode(t("Frostbitten Courier", "คนส่งสารตัวแข็ง"),
-                    t("Don't bother taking my boots off... fingers are already stiff. Here—catch this before I drop it in the river.",
+                    d("ACT1_COURIER_01",
+                      "Don't bother taking my boots off... fingers are already stiff. Here—catch this before I drop it in the river.",
                       "ไม่ต้องมาถอดบู๊ตให้ข้าหรอก... นิ้วมันชาจนขยับไม่ได้แล้ว เอ้านี่—รับไว้ที เดี๋ยวข้าทำหลุดมือตกน้ำซะก่อน"), "m_grunt"));
                 lines.add(new DialogueNode(t("Bram", "บราม"),
-                    t("(A black iron coin stamped with three tiny ink dots. Rule One: Close the road. Nobody south of the glacier should know that mark.)",
+                    d("ACT1_COURIER_02",
+                      "(A black iron coin stamped with three tiny ink dots. Rule One: Close the road. Nobody south of the glacier should know that mark.)",
                       "(เหรียญเหล็กดำตอกจุดหมึกสามจุด... กฎข้อหนึ่ง: ปิดเส้นทาง ไม่ควรมีใครทางใต้ธารน้ำแข็งรู้จักสัญลักษณ์นี้)"), null));
                 lines.add(new DialogueNode(t("Frostbitten Courier", "คนส่งสารตัวแข็ง"),
-                    t("Veyr's frozen solid. Some pale kid up in the Keep locked the Frost-Weir with three iron ward keys. Your doctor woman—Hana—saw the coin at dawn and marched straight up the pass alone.",
+                    d("ACT1_COURIER_03",
+                      "Veyr's frozen solid. Some pale kid up in the Keep locked the Frost-Weir with three iron ward keys. Your doctor woman—Hana—saw the coin at dawn and marched straight up the pass alone.",
                       "เวียร์โดนแช่แข็งตายทั้งเมืองแล้ว มีไอ้เด็กหน้าซีดอยู่บนป้อมล็อกเขื่อนผนึกเหมันต์ด้วยกุญแจสามดอก หมอผู้หญิงของเอ็ง—ฮานะน่ะ—พอเห็นเหรียญนี้ตอนเช้ามืดก็เดินดุ่มๆ ขึ้นเขาไปคนเดียวเลย"), "m_confirm"));
                 lines.add(new DialogueNode(t("Frostbitten Courier", "คนส่งสารตัวแข็ง"),
-                    t("Told me to keep my coat dry and stay off the ice. If you're going after her, take the extra fever-bark tonic she dropped by the pier.",
+                    d("ACT1_COURIER_04",
+                      "Told me to keep my coat dry and stay off the ice. If you're going after her, take the extra fever-bark tonic she dropped by the pier.",
                       "แกกำชับให้ข้าทำตัวให้อุ่นแล้วห้ามเฉียดน้ำแข็ง ถ้าเอ็งจะตามขึ้นไป ก็เอาขวดยาต้มเปลือกหลิวสำรองที่แกวางทิ้งไว้ตรงท่าเรือติดตัวไปด้วยเหอะ"), "m_farewell",
                     null, null, false, true, false, false, false));
             }
@@ -230,45 +236,65 @@ public final class StoryScript {
             case "hana_keep" -> {
                 st.spokeToHanaInKeep = true;
                 lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
-                    t("Honestly, Bram. I leave for twelve hours and you climb a glacier with your old sword tucked under your coat. Let me see your hands.",
+                    d("ACT3_HANA_01",
+                      "Honestly, Bram. I leave for twelve hours and you climb a glacier with your old sword tucked under your coat. Let me see your hands.",
                       "ให้ตายสิบราม ฉันไม่อยู่แค่ครึ่งวัน นายก็แบกดาบเก่าซ่อนใต้เสื้อปีนธารน้ำแข็งตามขึ้นมาเลยเนี่ยนะ... ยื่นมือมาดูหน่อยสิ"), "f_greet"));
                 lines.add(new DialogueNode(t("Bram", "บราม"),
-                    t("Are you hurt? He locked you behind iron bars in the cold.",
+                    d("ACT3_HANA_02", "Are you hurt? He locked you behind iron bars in the cold.",
                       "เจ็บตรงไหนหรือเปล่า เขาขังเธอไว้หลังลูกกรงเหล็กกลางอากาศหนาวขนาดนี้"), "m_confirm"));
                 lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
-                    t("He wouldn't touch a healer—even brought me two wool blankets before turning the bolt. He's seventeen, half-starved for sleep, and reciting your old siege rules like scripture.",
+                    d("ACT3_HANA_03",
+                      "He wouldn't touch a healer—even brought me two wool blankets before turning the bolt. He's seventeen, half-starved for sleep, and reciting your old siege rules like scripture.",
                       "เขาไม่กล้าแตะตัวหมอหรอก—ก่อนลงกลอนยังหอบผ้าห่มขนสัตว์มาให้ตั้งสองผืนแน่ะ เด็กอายุแค่สิบเจ็ด อดนอนจนขอบตาดำ แล้วก็เอาแต่ท่องกฎล้อมเมืองเก่าของนายเหมือนคัมภีร์ศักดิ์สิทธิ์"), "f_confirm"));
-                lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
-                    t("Stop hiding behind that ferryman guilt, Bram. Leaving a twelve-year-old alive beside his dead father with a siege manual on the floor wasn't mercy—it was running away.",
-                      "พอเถอะบราม เลิกเอาคราบคนแจวเรือมาหลบหลังความรู้สึกผิดได้แล้ว ทิ้งเด็กสิบสองขวบไว้ข้างศพพ่อพร้อมสมุดแผนศึกตกอยู่บนพื้น มันไม่เรียกว่าเมตตาหรอก—นั่นมันวิ่งหนีชัดๆ"), "f_refusal"));
-                // Act III Mirror Beat: Hana diagnoses Bram's exact ending trajectory (RELAPSE vs DEBT vs MERCY) before the Sluice Bridge!
-                String mirrorKey = (p.killCount >= 2 || (p.forceCount >= 8 && p.calm < 45)) ? "RELAPSE"
-                    : ((p.killCount == 0 && st.sparedWardens() >= 2 && p.forceCount < 8 && p.calm >= 58) ? "MERCY" : "DEBT");
-                String mirrorLine = StoryDataLoader.text("hanaMirror", mirrorKey, "");
-                if (!mirrorLine.isEmpty()) {
+                if (st.hanaTracesFound() >= 3) {
                     lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
-                        mirrorLine, "RELAPSE".equals(mirrorKey) ? "f_refusal" : "f_confirm"));
+                        d("ACT3_HANA_TRACES_ACK",
+                          "You followed every trace I left—the laborer's splint in the square, my sedative vial by the brazier, even the wool ribbon on the Keep latch. You really didn't rush blind up the pass this time, Bram.",
+                          "นายเก็บทุกร่องรอยที่ฉันทิ้งไว้เลยนะ—ผ้าดามข้อมือคนงานกลางลาน ขวดยาข้างเตาถ่าน ยันริบบิ้นเสื้อตรงกลอนป้อม... คราวนี้นายไม่ได้วิ่งตาบอดขึ้นมาแบบเมื่อก่อนแล้วจริงๆ บราม"), "f_greet"));
                 }
                 lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
-                    t("Soren isn't hunting blind revenge. He's trying to pass your test. Walk across the hall and sit at his table—and don't lie to him.",
+                    d("ACT3_HANA_04",
+                      "Stop hiding behind that ferryman guilt, Bram. Leaving a twelve-year-old alive beside his dead father with a siege manual on the floor wasn't mercy—it was running away.",
+                      "พอเถอะบราม เลิกเอาคราบคนแจวเรือมาหลบหลังความรู้สึกผิดได้แล้ว ทิ้งเด็กสิบสองขวบไว้ข้างศพพ่อพร้อมสมุดแผนศึกตกอยู่บนพื้น มันไม่เรียกว่าเมตตาหรอก—นั่นมันวิ่งหนีชัดๆ"), "f_refusal"));
+                // Mandatory Act III 3-Branch Mirror Beat (SPRING_MELT vs THE_DEBT vs RULE_FOUR) from act3.tsv!
+                String mirrorId = (p.killCount >= 2 || (p.forceCount >= 8 && p.calm < 45)) ? "ACT3_HANA_MIRROR_RELAPSE"
+                    : ((p.killCount == 0 && st.sparedWardens() >= 2 && p.forceCount < 8 && p.calm >= 58) ? "ACT3_HANA_MIRROR_MERCY" : "ACT3_HANA_MIRROR_DEBT");
+                String mirrorLine = TsvDialogueLoader.textOrEmpty(mirrorId);
+                if (!mirrorLine.isEmpty()) {
+                    lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
+                        mirrorLine, "ACT3_HANA_MIRROR_RELAPSE".equals(mirrorId) ? "f_refusal" : "f_confirm"));
+                }
+                lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
+                    d("ACT3_HANA_OUTRO",
+                      "Soren isn't hunting blind revenge. He's trying to pass your test. Walk across the hall and sit at his table—and don't lie to him.",
                       "โซเรนไม่ได้แค้นแบบคนเสียสติหรอก เขากำลังพยายามสอบให้ผ่านบททดสอบของนายอยู่ เดินข้ามโถงไปนั่งคุยกับเขาที่โต๊ะซะ—แล้วห้ามโกหกเขาเด็ดขาดนะ"), "f_farewell",
                     null, null, true, true, false, false, false));
             }
 
             case "soren_warroom" -> {
+                if (!st.spokeToHanaInKeep) {
+                    lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
+                        d("ACT3_SOREN_GATE_HANA",
+                          "Before we talk across this table, Ledger—walk across the hall to the west infirmary. Your healer's been waiting to tell you what kind of man climbed up my stairs.",
+                          "ก่อนเราจะมานั่งคุยกันบนโต๊ะนี้ เดอะเล็ดเจอร์—เดินข้ามโถงไปห้องพยาบาลฝั่งตะวันตกก่อนสิ หมอของคุณรอจะบอกอยู่ว่าคนแบบไหนที่เพิ่งเดินขึ้นบันไดของผมมา"), "m_greet"));
+                    return lines;
+                }
                 st.spokeToSorenInKeep = true;
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
-                    t("Three iron ward keys. You came up faster than the ledger estimated—though you always were neat about timing, Ledger.",
+                    d("ACT3_SOREN_01",
+                      "Three iron ward keys. You came up faster than the ledger estimated—though you always were neat about timing, Ledger.",
                       "กุญแจผนึกครบสามดอก... ขึ้นมาถึงเร็วกว่าที่ผมคำนวณไว้เยอะเลยนะ สมกับเป็น 'เดอะเล็ดเจอร์' ที่ไม่เคยพลาดเรื่องเวลา"), "m_greet"));
                 String sorenVoice = StoryDataLoader.sceneClassVoice("soren_warroom", p.playerClass);
                 if (!sorenVoice.isEmpty()) {
                     lines.add(new DialogueNode(t("Bram", "บราม"), sorenVoice, null));
                 }
                 lines.add(new DialogueNode(t("Bram", "บราม"),
-                    t("You moved the wooden vanguard markers two inches north. Royal scouts are already past the lowland bend.",
+                    d("ACT3_SOREN_02",
+                      "You moved the wooden vanguard markers two inches north. Royal scouts are already past the lowland bend.",
                       "นายขยับหมากทัพหน้าขึ้นเหนือไปสองนิ้ว หน่วยลาดตระเวนทัพหลวงพ้นโค้งน้ำเมืองล่างมาแล้วสินะ"), "m_confirm"));
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
-                    t("Good. You haven't lost your eyes. Eight hundred royal spears marching up the pass before dusk—and a valley town sealed solid under ten feet of frost.",
+                    d("ACT3_SOREN_03",
+                      "Good. You haven't lost your eyes. Eight hundred royal spears marching up the pass before dusk—and a valley town sealed solid under ten feet of frost.",
                       "ดี ตาคุณยังไม่ทื่อลง หอกทัพหลวงแปดร้อยเล่มกำลังเดินทัพขึ้นมาถึงช่องเขาก่อนพลบค่ำ—ส่วนเมืองในหุบเขาก็ถูกผนึกตายใต้น้ำแข็งหนาสิบฟุต"), "m_confirm"));
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
                     cold ? t("Word reached the Keep about the blood you left behind on the stairs. My father died believing men like you had limits. You just proved your own notebook right.",
@@ -277,7 +303,8 @@ public final class StoryScript {
                              "คุณแบมือเปล่าเดินขึ้นมาตลอดทางเลยนะ... หมากตานี้น่าสนใจดี มาดูกันว่าความอดทนจะยืนระยะได้แค่ไหน ตอนที่เขื่อนผนึกเหมันต์ถล่มลงมา"),
                     "m_refusal"));
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
-                    t("When those horns sound, I drop the sluice—burying the vanguard, Veyr, and myself under glacier ice. Because in your notebook, there is no exit except mutual ruin. Meet me on the Sluice Bridge.",
+                    d("ACT3_SOREN_ENDGAME",
+                      "When those horns sound, I drop the sluice—burying the vanguard, Veyr, and myself under glacier ice. Because in your notebook, there is no exit except mutual ruin. Meet me on the Sluice Bridge.",
                       "ทันทีที่เสียงแตรดังขึ้น ผมจะปล่อยเขื่อนเหมันต์—ฝังทั้งทัพหลวง เมืองเวียร์ และตัวผมเองไว้ใต้ธารน้ำแข็ง เพราะในสมุดของคุณ มันไม่มีทางออกอื่นนอกจากพินาศไปด้วยกัน เจอกันที่สะพานเขื่อนเหมันต์"),
                     "m_farewell", null, null, false, false, false, true, false));
             }

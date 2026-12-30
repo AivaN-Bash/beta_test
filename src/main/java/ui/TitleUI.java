@@ -116,7 +116,8 @@ public final class TitleUI {
         }
         if (hasSave && titleCursor == 0) {
             story.SaveManager.SlotMeta meta = story.SaveManager.peekSlot(continueSlot);
-            String slotTag = meta.indexLabel + "  |  " + meta.summary;
+            String playPart = meta.occupied ? ("  |  " + story.SaveManager.formatPlaytime(meta.playtimeSec)) : "";
+            String slotTag = meta.indexLabel + "  |  " + meta.summary + playPart;
             String switchHint = Loc.t("[A / D] Slot", "[A / D] เปลี่ยนช่อง");
             g2.setFont(Theme.BODY_SM);
             int siw = g2.getFontMetrics().stringWidth(slotTag);
@@ -125,13 +126,20 @@ public final class TitleUI {
             int px = cx - pw / 2;
             int py = h - 88;
             Theme.drawMedievalPanel(g2, px, py, pw, 38, meta.occupied);
-            // Subtle coldness vs warmth morality strip on left edge of slot card
-            if (meta.occupied) {
-                Color tint = meta.coldness >= 0.45f ? new Color(118, 158, 198, 220) : new Color(223, 193, 123, 220);
+            // Continuous coldness vs warmth morality strip (warm brass -> cold glacier slate)
+            if (meta.corrupt) {
+                g2.setColor(Theme.WEAK_RED);
+                g2.fillRect(px + 4, py + 4, 4, 30);
+            } else if (meta.occupied) {
+                float t = meta.coldness;
+                Color tint = new Color(
+                    Math.round(223 + (114 - 223) * t),
+                    Math.round(193 + (158 - 193) * t),
+                    Math.round(123 + (198 - 123) * t), 228);
                 g2.setColor(tint);
                 g2.fillRect(px + 4, py + 4, 4, 30);
             }
-            g2.setColor(meta.occupied ? Theme.GOLD : Theme.TAUPE);
+            g2.setColor(meta.corrupt ? Theme.WEAK_RED : (meta.occupied ? Theme.GOLD : Theme.TAUPE));
             g2.drawString(slotTag, px + 20, py + 24);
             g2.setColor(Theme.PARCHMENT);
             g2.drawString(switchHint, px + pw - shw - 18, py + 24);

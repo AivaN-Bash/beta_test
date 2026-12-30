@@ -13,6 +13,8 @@ public final class StoryState {
     public final Set<String> spokenMemories = new HashSet<>(); // Butterfly-effect cross-story memories
     public final Set<String> seenCutscenes = new HashSet<>();
     public final Set<String> defeatedRoaming = new HashSet<>();
+    public final Set<String> resolvedEncounters = defeatedRoaming; // Alias for Ticket-03 finite encounter contract
+    public long playtimeSec = 0L;
     public boolean spokeToHanaInKeep = false;
     public boolean spokeToSorenInKeep = false;
     public boolean confessedBlankPage = false;
@@ -27,6 +29,15 @@ public final class StoryState {
 
     public void discoverClue(String id, String summary) {
         journalClues.putIfAbsent(id, summary);
+    }
+
+    /** Counts the 3 Act II Hana traces (Granary splint, Barracks vial/tin, Keep gate ribbon). */
+    public int hanaTracesFound() {
+        int c = 0;
+        if (journalClues.containsKey("hana_splinted_wrist")) c++;
+        if (journalClues.containsKey("hana_empty_vial") || journalClues.containsKey("hana_fever_tin")) c++;
+        if (journalClues.containsKey("hana_keep_ribbon")) c++;
+        return c;
     }
 
     public int wardKeysHeld() {

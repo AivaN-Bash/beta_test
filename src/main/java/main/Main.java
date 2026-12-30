@@ -11,8 +11,8 @@ public final class Main {
     private static boolean fullscreen = false;
 
     public static void main(String[] args) {
-        // Lock 1:1 HiDPI scale BEFORE Swing/AWT initializes so 125%/150% Windows DPI never introduces uneven pixel shimmer!
-        System.setProperty("sun.java2d.uiScale", "1");
+        // Lock 1:1 HiDPI scale BEFORE Swing/AWT initializes so 125%/150% Windows DPI never smears pixel art!
+        System.setProperty("sun.java2d.uiScale", "1.0");
         SwingUtilities.invokeLater(() -> {
             JFrame window = new JFrame("The Ledger of Veyr — HD-2D Java RPG");
             window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

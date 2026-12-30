@@ -6,6 +6,7 @@ import entity.PlayerClass;
 import java.util.*;
 import util.MiniJson;
 import util.ResourceLoader;
+import util.TsvDialogueLoader;
 
 /**
  * Classpath-first externalized JSON narrative & combat-tell loader:
@@ -75,6 +76,19 @@ public final class StoryDataLoader {
 
     public static String clueField(String clueId, String field, String fallback) {
         ensureLoaded();
+        String tsvPrefix = tsvPrefixForClue(clueId);
+        if (tsvPrefix != null) {
+            String suffix = switch (field) {
+                case "title"   -> "_TITLE";
+                case "inspect" -> "_INSPECT";
+                case "journal" -> "_JOURNAL";
+                default        -> "";
+            };
+            if (!suffix.isEmpty()) {
+                String tsvVal = TsvDialogueLoader.textOrEmpty(tsvPrefix + suffix);
+                if (!tsvVal.isEmpty()) return tsvVal;
+            }
+        }
         Map<String, Object> c = obj(obj(dialoguesRoot, "clues"), clueId);
         if (c.isEmpty()) return fallback;
         String val = pick(c, field, Loc.isThai());
@@ -84,10 +98,29 @@ public final class StoryDataLoader {
     public static String clueClassVoice(String clueId, PlayerClass cls) {
         ensureLoaded();
         if (cls == null) return "";
+        String tsvPrefix = tsvPrefixForClue(clueId);
+        if (tsvPrefix != null) {
+            String tsvVal = TsvDialogueLoader.textOrEmpty(tsvPrefix + "_" + cls.name());
+            if (!tsvVal.isEmpty()) return tsvVal;
+        }
         Map<String, Object> c = obj(obj(dialoguesRoot, "clues"), clueId);
         Map<String, Object> cv = obj(c, "classVoice");
         if (cv.isEmpty()) return "";
         return pick(cv, cls.name(), Loc.isThai());
+    }
+
+    private static String tsvPrefixForClue(String clueId) {
+        if (clueId == null) return null;
+        return switch (clueId) {
+            case "hana_satchel"         -> "ACT1_CLUE_SATCHEL";
+            case "supply_order"         -> "ACT1_CLUE_SUPPLY";
+            case "hana_splinted_wrist"  -> "CLUE_HANA_WRIST";
+            case "kalt_bunk_crest"      -> "CLUE_KALT_BUNK";
+            case "hana_keep_ribbon"     -> "CLUE_HANA_RIBBON";
+            case "kalt_supply_manifest" -> "CLUE_KALT_MANIFEST";
+            case "kalt_manual_page"     -> "CLUE_LEDGER_P3";
+            default                     -> null;
+        };
     }
 
     public static String sceneClassVoice(String sceneKey, PlayerClass cls) {
