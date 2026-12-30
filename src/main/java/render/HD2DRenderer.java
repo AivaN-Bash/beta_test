@@ -191,24 +191,37 @@ public final class HD2DRenderer {
                         g2.drawImage(tuft, sx + 6 + sway, sy + 14, 36, 26, null);
                     }
                 }
-                // Shaded natural riverbanks (soft organic shore bank + subtle glacier frost lip + gentle ripples!)
+                // Rich layered medieval riverbank & glacier shoreline (soft earth/frost lip + depth shade + rounded inner corners!)
                 if (tid == 2) {
-                    Color bankCol = map.id.alpine ? new Color(172, 198, 222, 165) : new Color(56, 68, 42, 165);
-                    Color deepShade = new Color(14, 22, 32, 128);
-                    if (r > 0 && map.tiles[c][r - 1] != 2 && map.tiles[c][r - 1] != 5) {
-                        g2.setColor(bankCol);   g2.fillRect(sx, sy, tile, 5);
-                        g2.setColor(deepShade); g2.fillRect(sx, sy + 5, tile, 6);
-                        g2.setColor(new Color(224, 238, 248, 52)); g2.fillRect(sx + 6, sy + 12, tile - 12, 2);
+                    Color rimTop = map.id.alpine ? new Color(196, 218, 236, 195) : new Color(96, 86, 62, 190);
+                    Color bankMid = map.id.alpine ? new Color(138, 168, 196, 185) : new Color(54, 68, 42, 185);
+                    Color deepShade = new Color(14, 24, 38, 138);
+                    boolean landN = r > 0 && map.tiles[c][r - 1] != 2 && map.tiles[c][r - 1] != 5;
+                    boolean landS = r < map.rows - 1 && map.tiles[c][r + 1] != 2 && map.tiles[c][r + 1] != 5;
+                    boolean landW = c > 0 && map.tiles[c - 1][r] != 2 && map.tiles[c - 1][r] != 5;
+                    boolean landE = c < map.cols - 1 && map.tiles[c + 1][r] != 2 && map.tiles[c + 1][r] != 5;
+                    if (landN) {
+                        g2.setColor(rimTop);    g2.fillRect(sx, sy, tile, 3);
+                        g2.setColor(bankMid);   g2.fillRect(sx, sy + 3, tile, 4);
+                        g2.setColor(deepShade); g2.fillRect(sx, sy + 7, tile, 6);
+                        g2.setColor(new Color(224, 238, 248, 56)); g2.fillRect(sx + 6, sy + 14, tile - 12, 2);
                     }
-                    if (r < map.rows - 1 && map.tiles[c][r + 1] != 2 && map.tiles[c][r + 1] != 5) {
-                        g2.setColor(bankCol); g2.fillRect(sx, sy + tile - 4, tile, 4);
+                    if (landS) {
+                        g2.setColor(bankMid); g2.fillRect(sx, sy + tile - 5, tile, 5);
+                        g2.setColor(rimTop);  g2.fillRect(sx, sy + tile - 2, tile, 2);
                     }
-                    if (c > 0 && map.tiles[c - 1][r] != 2 && map.tiles[c - 1][r] != 5) {
-                        g2.setColor(bankCol); g2.fillRect(sx, sy, 4, tile);
+                    if (landW) {
+                        g2.setColor(rimTop);    g2.fillRect(sx, sy, 3, tile);
+                        g2.setColor(bankMid);   g2.fillRect(sx + 3, sy, 3, tile);
+                        g2.setColor(deepShade); g2.fillRect(sx + 6, sy, 4, tile);
                     }
-                    if (c < map.cols - 1 && map.tiles[c + 1][r] != 2 && map.tiles[c + 1][r] != 5) {
-                        g2.setColor(bankCol); g2.fillRect(sx + tile - 4, sy, 4, tile);
+                    if (landE) {
+                        g2.setColor(bankMid); g2.fillRect(sx + tile - 5, sy, 5, tile);
+                        g2.setColor(rimTop);  g2.fillRect(sx + tile - 2, sy, 2, tile);
                     }
+                    // Soften 90-degree inner shoreline corners organically!
+                    if (landN && landW) { g2.setColor(bankMid); g2.fillOval(sx - 4, sy - 4, 16, 16); }
+                    if (landN && landE) { g2.setColor(bankMid); g2.fillOval(sx + tile - 12, sy - 4, 16, 16); }
                     int wave = ((int) (timeSec * 2.1) + c + r) % 4;
                     if (wave == 0) {
                         g2.setColor(map.id.alpine ? new Color(215, 235, 248, 46) : new Color(210, 224, 232, 34));
@@ -240,12 +253,12 @@ public final class HD2DRenderer {
                     if (c > 0 && (map.tiles[c - 1][r] == 8 || map.tiles[c - 1][r] == 2)) g2.fillRect(sx, sy, 5, tile);
                     if (c < map.cols - 1 && (map.tiles[c + 1][r] == 8 || map.tiles[c + 1][r] == 2)) g2.fillRect(sx + tile - 5, sy, 5, tile);
                 }
-                // Organic Lowland ground decals: natural pebbles, clover & flowers (ZERO 3-dots-in-a-line!) + waterfront reeds ONLY at bank!
-                if (tid == 0 && !map.id.alpine) {
+                // Organic Lowland ground decals — NEVER drawn on tiles occupied by props, bollards, rocks, or trees!
+                if (tid == 0 && !map.id.alpine && !map.isDecalBlocked(c, r)) {
                     int h12 = (c * 19 + r * 37) % 12;
                     boolean nearWater = (r < map.rows - 1 && map.tiles[c][r + 1] == 2);
                     if (nearWater && (c % 2 == 0) && atlas.reedsGold != null) {
-                        g2.drawImage(atlas.reedsGold, sx + 12, sy + 14, 24, 36, null);
+                        g2.drawImage(atlas.reedsGold, sx + 12, sy + 14, 24, 34, null);
                     } else if (!nearWater && h12 == 0 && atlas.leafScatter != null) {
                         g2.drawImage(atlas.leafScatter, sx + 6, sy + 10, 32, 24, null);
                     } else if (!nearWater && h12 == 4 && atlas.wildFlower != null && map.id == MapId.LOWLAND_PIER) {
@@ -255,8 +268,8 @@ public final class HD2DRenderer {
                         g2.drawImage(atlas.pebbleScatter, sx + 10, sy + 14, 24, 22, null);
                     }
                 }
-                // Subtle natural stone pebbles along dirt pass road
-                if (tid == 1 && ((c * 13 + r * 29) % 11 == 0) && atlas.pebbleScatter != null) {
+                // Subtle natural stone pebbles along dirt pass road (skip prop tiles!)
+                if (tid == 1 && !map.isDecalBlocked(c, r) && ((c * 13 + r * 29) % 11 == 0) && atlas.pebbleScatter != null) {
                     g2.drawImage(atlas.pebbleScatter, sx + 10, sy + 12, 22, 20, null);
                 }
             }
@@ -615,10 +628,10 @@ public final class HD2DRenderer {
             case TAVERN_BAR -> {
                 if (atlas.tavernBarCounter != null) {
                     g2.setColor(new Color(10, 8, 6, 108));
-                    g2.fillRect(px + 4, py + 44, 144, 16);
-                    g2.drawImage(atlas.tavernBarCounter, px, py - 8, 156, 72, null);
-                    // Tiny flickering PVFX candle flame burning atop bar counter!
-                    atlas.vfx.drawLooping(g2, "candle_flame", px + 92, py + 14, 0.72f, timeSec);
+                    g2.fillRect(px + 4, py + 48, 144, 14);
+                    g2.drawImage(atlas.tavernBarCounter, px, py + 2, 156, 64, null);
+                    // Tiny flickering PVFX candle flame burning atop brass candlestick on bar counter!
+                    atlas.vfx.drawLooping(g2, "candle_flame", px + 108, py + 11, 0.65f, timeSec);
                 }
             }
             case BOTTLE_SHELF -> {
@@ -703,8 +716,8 @@ public final class HD2DRenderer {
             case ARMCHAIR -> {
                 if (atlas.armchair != null) {
                     g2.setColor(new Color(10, 8, 6, 92));
-                    g2.fillOval(px + 6, py + 34, 36, 12);
-                    g2.drawImage(atlas.armchair, px + 4, py + 2, 40, 40, null);
+                    g2.fillOval(px + 10, py + 34, 28, 10);
+                    g2.drawImage(atlas.armchair, px + 12, py + 2, 24, 40, null);
                 }
             }
             case WOOD_RAILING -> {
@@ -947,9 +960,10 @@ public final class HD2DRenderer {
             }
             case BALUSTRADE -> {
                 if (atlas.stoneBalustrade != null) {
-                    g2.setColor(new Color(10, 10, 12, 72));
-                    g2.fillRect(px + 2, py + 34, 44, 8);
-                    g2.drawImage(atlas.stoneBalustrade, px, py + 8, 48, 34, null);
+                    // Flush directly along the upper stone retaining wall lip (ZERO awkward green grass gap!)
+                    g2.setColor(new Color(10, 10, 12, 76));
+                    g2.fillRect(px, py + 42, 48, 6);
+                    g2.drawImage(atlas.stoneBalustrade, px, py + 20, 48, 28, null);
                 }
             }
             default -> {}

@@ -164,6 +164,7 @@ public final class GameMap {
     public final List<WorldClue> clues = new ArrayList<>();
     public final List<WorldProp> props = new ArrayList<>();
     public final List<Rectangle> solidBoxes = new ArrayList<>();
+    private final boolean[][] decalBlocked;
 
     public final Color ambientTint;
     public final float fogDensity;
@@ -177,6 +178,7 @@ public final class GameMap {
         this.cols = cols;
         this.rows = rows;
         this.tiles = new int[cols][rows];
+        this.decalBlocked = new boolean[cols][rows];
         this.spawnCol = spawnCol;
         this.spawnRow = spawnRow;
         this.atmosphericLine = atmosphericLine;
@@ -410,7 +412,28 @@ public final class GameMap {
         }
 
         props.add(new WorldProp(col, row, kind, box, sortY));
-        if (box != null) solidBoxes.add(box);
+        if (box != null) {
+            solidBoxes.add(box);
+            markDecalBlockedBox(box);
+        }
+    }
+
+    private void markDecalBlockedBox(Rectangle box) {
+        int t = MapFactory.TILE;
+        int c0 = Math.max(0, Math.floorDiv(box.x - 4, t));
+        int c1 = Math.min(cols - 1, Math.floorDiv(box.x + box.width + 4, t));
+        int r0 = Math.max(0, Math.floorDiv(box.y - 4, t));
+        int r1 = Math.min(rows - 1, Math.floorDiv(box.y + box.height + 4, t));
+        for (int c = c0; c <= c1; c++) {
+            for (int r = r0; r <= r1; r++) {
+                decalBlocked[c][r] = true;
+            }
+        }
+    }
+
+    public boolean isDecalBlocked(int col, int row) {
+        if (col < 0 || row < 0 || col >= cols || row >= rows) return true;
+        return decalBlocked[col][row];
     }
 
     public boolean hasWarmFire() {

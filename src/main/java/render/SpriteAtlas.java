@@ -550,18 +550,19 @@ public final class SpriteAtlas {
         leafScatter   = safeCrop(groundDet, 58, 138, 34, 26);
         frostPatch    = safeCrop(farm, 352, 128, 48, 16);
 
-        // Rocks & Structures
+        // Rocks & Structures (tight zero-stray-pixel bounds!)
         rockTall      = safeCrop(rocks, 96, 16, 32, 48);
-        rockWide      = safeCrop(rocks, 128, 16, 32, 36);
-        rockBrown     = safeCrop(rocks, 32, 16, 32, 36);
+        rockWide      = safeCrop(rocks, 131, 19, 26, 27);
+        rockBrown     = safeCrop(rocks, 35, 19, 26, 27);
         stoneArchGate = safeCrop(dungeon, 0, 112, 32, 48);
         ironCellBars  = safeCrop(dungeon, 32, 112, 32, 48);
         woodenBench   = safeCrop(bProps, 80, 160, 64, 32);
         fenceRail     = safeCrop(bProps, 20, 176, 40, 16);
 
         // Verified clean village, granary, coal, barracks & keep props
-        // FIXED ropeBollard: strictly the connected 3-post rope rail (176,418,64,28) — ZERO stray spec-sheet posts!
-        lanternPost   = safeCrop(furn, 144, 444, 44, 32);
+        // FIXED lanternPost (147,448,41,28): shaved off 3 stray orange top-edge pixels from sheet row above!
+        // FIXED ropeBollard (176,418,64,28): strictly the connected 3-post rope rail!
+        lanternPost   = safeCrop(furn, 147, 448, 41, 28);
         ropeBollard   = safeCrop(furn, 176, 418, 64, 28);
         barrelCluster = safeCrop(furn, 718, 68, 80, 28);
         cratePair     = safeCrop(furn, 720, 73, 32, 23);
@@ -578,7 +579,7 @@ public final class SpriteAtlas {
         roundDiningTable  = safeCrop(homeInt, 9, 146, 63, 55);
         hangingHerbs      = safeCrop(homeInt, 83, 202, 22, 31);
         cozyBed           = safeCrop(homeInt, 51, 0, 23, 39);
-        armchair          = safeCrop(pixInt, 238, 132, 30, 30);
+        armchair          = safeCrop(pixInt, 528, 70, 15, 26); // Real warm oak medieval high-backed chair!
         crimsonFringeRug  = safeCrop(homeInt, 126, 297, 52, 62);
         ovalPlumRug       = maskOvalRug(safeCrop(homeInt, 12, 280, 90, 79));
 
@@ -611,6 +612,12 @@ public final class SpriteAtlas {
         BufferedImage piNightstand   = safeCrop(pixInt, 240, 181, 26, 27);
         BufferedImage piLamp         = safeCrop(pixInt, 207, 179, 18, 27);
         BufferedImage piFlowerBox    = safeCrop(pixInt, 336, 424, 38, 24);
+        BufferedImage piShortRail    = safeCrop(pixInt, 432, 214, 40, 26);
+        BufferedImage piJug          = safeCrop(pixInt, 48, 464, 14, 16);
+        BufferedImage piCandle       = safeCrop(pixInt, 80, 468, 11, 12);
+        BufferedImage piTeacup       = safeCrop(pixInt, 112, 469, 22, 11);
+        BufferedImage vialGreen      = safeCrop(homeInt, 180, 241, 9, 17);
+        BufferedImage vialRed        = safeCrop(homeInt, 178, 258, 11, 22);
         checkeredTable               = safeCrop(pixInt, 16, 262, 108, 58);
         diningTableSet               = safeCrop(pixInt, 96, 336, 84, 34);
 
@@ -646,11 +653,11 @@ public final class SpriteAtlas {
         savePedestal     = assembleRealSavePedestal(interiorWallLower, openBookInk);
         marketStall      = assembleRealMarketStall(safeCrop(roofs, 0, 0, 128, 40), farmCrates, barrelCluster, herbBasket1);
         flowerBed        = assembleRealFlowerPlanter(piFlowerBox);
-        stoneBalustrade  = composeBalustrade();
-        warMapTable      = assembleRealWarTable(piCounterLg, openBookInk);
-        tavernBarCounter = assembleRealBarCounter(piCounterLg, piCounterSm, piStool, piKeg);
-        bottleShelf      = assembleRealBottleShelf(piPantry, lowShelf, piKeg);
-        apothecaryDesk   = assembleRealApothecaryDesk(piCounterSm, openBookInk, potionTable);
+        stoneBalustrade  = harmonizeSprite(piShortRail, 0.72f, 0.88f, new Color(48, 42, 34, 42));
+        warMapTable      = assembleRealWarTable(piCounterLg, openBookInk, piCandle);
+        tavernBarCounter = assembleRealBarCounter(piCounterSm, piStool, piKeg, piJug, piCandle, piTeacup);
+        bottleShelf      = assembleRealBottleShelf(piPantry, piKeg, piJug);
+        apothecaryDesk   = assembleRealApothecaryDesk(piCounterSm, openBookInk, vialGreen, vialRed, piCandle);
         herbRack         = herbCabinet != null ? herbCabinet : lowShelf;
         boardGameTable   = assembleRealBoardTable(piRoundTable, piStool, openBookInk);
         nightstandLamp   = assembleRealNightstand(piNightstand, piLamp);
@@ -781,27 +788,40 @@ public final class SpriteAtlas {
      * 100% Real Pixel-Art Assembly Methods (ZERO procedural fillRect furniture — strictly Pixel_Interiors,
      * Craftpix Home, and Pixel Crawler pixel sprites!)
      */
-    private BufferedImage assembleRealBarCounter(BufferedImage counterLg, BufferedImage counterSm, BufferedImage stool, BufferedImage keg) {
-        BufferedImage out = new BufferedImage(156, 72, BufferedImage.TYPE_INT_ARGB);
+    private BufferedImage assembleRealBarCounter(BufferedImage counterSm, BufferedImage stool,
+                                                 BufferedImage keg, BufferedImage jug,
+                                                 BufferedImage candle, BufferedImage teacup) {
+        BufferedImage out = new BufferedImage(156, 64, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = out.createGraphics();
-        if (counterLg != null) g2.drawImage(counterLg, 4, 2, 74, 56, null);
-        if (counterSm != null) g2.drawImage(counterSm, 76, 16, 54, 42, null);
-        if (keg != null) g2.drawImage(keg, 130, 28, 22, 28, null);
+        // Two flush identical-height oak bar counters joined cleanly side-by-side!
+        if (counterSm != null) {
+            g2.drawImage(counterSm, 4, 8, 66, 44, null);
+            g2.drawImage(counterSm, 66, 8, 66, 44, null);
+        }
+        // Tabletop props resting squarely inside bar surface (pitcher, mugs, candlestick!)
+        if (jug != null)    g2.drawImage(jug, 16, 10, 16, 18, null);
+        if (teacup != null) g2.drawImage(teacup, 46, 16, 22, 11, null);
+        if (candle != null) g2.drawImage(candle, 102, 11, 13, 14, null);
+        if (keg != null)    g2.drawImage(keg, 132, 22, 22, 28, null);
         if (stool != null) {
-            g2.drawImage(stool, 16, 50, 18, 22, null);
-            g2.drawImage(stool, 52, 50, 18, 22, null);
-            g2.drawImage(stool, 94, 50, 18, 22, null);
+            g2.drawImage(stool, 16, 42, 18, 21, null);
+            g2.drawImage(stool, 56, 42, 18, 21, null);
+            g2.drawImage(stool, 96, 42, 18, 21, null);
         }
         g2.dispose();
         return out;
     }
 
-    private BufferedImage assembleRealBottleShelf(BufferedImage pantry, BufferedImage lowShelf, BufferedImage keg) {
+    private BufferedImage assembleRealBottleShelf(BufferedImage pantry, BufferedImage keg, BufferedImage jug) {
         BufferedImage out = new BufferedImage(112, 64, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = out.createGraphics();
-        if (pantry != null) g2.drawImage(pantry, 2, 4, 34, 58, null);
-        if (lowShelf != null) g2.drawImage(lowShelf, 38, 14, 54, 46, null);
-        if (keg != null) g2.drawImage(keg, 92, 34, 18, 24, null);
+        // Twin tavern plate/bottle cabinets + side ale keg & jug (zero mismatched bookshelves!)
+        if (pantry != null) {
+            g2.drawImage(pantry, 2, 4, 38, 58, null);
+            g2.drawImage(pantry, 42, 4, 38, 58, null);
+        }
+        if (keg != null) g2.drawImage(keg, 84, 32, 22, 28, null);
+        if (jug != null) g2.drawImage(jug, 86, 18, 14, 16, null);
         g2.dispose();
         return out;
     }
@@ -815,12 +835,17 @@ public final class SpriteAtlas {
         return out;
     }
 
-    private BufferedImage assembleRealApothecaryDesk(BufferedImage desk, BufferedImage openBookInk, BufferedImage vials) {
+    private BufferedImage assembleRealApothecaryDesk(BufferedImage desk, BufferedImage openBookInk,
+                                                     BufferedImage vialGreen, BufferedImage vialRed,
+                                                     BufferedImage candle) {
         BufferedImage out = new BufferedImage(96, 64, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = out.createGraphics();
         if (desk != null) g2.drawImage(desk, 4, 10, 88, 52, null);
-        if (openBookInk != null) g2.drawImage(openBookInk, 14, 16, 48, 22, null);
-        if (vials != null) g2.drawImage(vials, 62, 10, 24, 34, null);
+        // Open ledger + inkwell on left; pure standalone glass vials & brass candlestick on right (ZERO table legs!)
+        if (openBookInk != null) g2.drawImage(openBookInk, 12, 16, 44, 20, null);
+        if (vialGreen != null)   g2.drawImage(vialGreen, 58, 15, 10, 18, null);
+        if (vialRed != null)     g2.drawImage(vialRed, 69, 13, 12, 21, null);
+        if (candle != null)      g2.drawImage(candle, 78, 19, 11, 13, null);
         g2.dispose();
         return out;
     }
@@ -860,7 +885,8 @@ public final class SpriteAtlas {
         g2.fillRect(4, 18, 40, 6);
         g2.setColor(new Color(44, 40, 36));
         g2.drawRect(4, 18, 40, 6);
-        if (openBookInk != null) g2.drawImage(openBookInk, 6, 5, 36, 17, null);
+        // Flush on stone plinth (zero floating gap!)
+        if (openBookInk != null) g2.drawImage(openBookInk, 6, 7, 36, 16, null);
         g2.dispose();
         return out;
     }
@@ -890,20 +916,22 @@ public final class SpriteAtlas {
         return out;
     }
 
-    private BufferedImage assembleRealWarTable(BufferedImage oakTable, BufferedImage openBookInk) {
+    private BufferedImage assembleRealWarTable(BufferedImage oakTable, BufferedImage openBookInk, BufferedImage candle) {
         BufferedImage out = new BufferedImage(92, 60, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = out.createGraphics();
         if (oakTable != null) g2.drawImage(oakTable, 4, 4, 84, 52, null);
-        if (openBookInk != null) {
-            g2.drawImage(openBookInk, 12, 12, 36, 17, null);
-            g2.drawImage(openBookInk, 46, 20, 32, 15, null);
-        }
-        // Subtle wooden troop markers on Soren's alpine strategy map
+        // Bram's abandoned Kalt war journal on the left + alpine map sheet, wooden troop pieces & brass candle on right!
+        if (openBookInk != null) g2.drawImage(openBookInk, 10, 14, 34, 16, null);
+        g2.setColor(new Color(224, 212, 182));
+        g2.fillRect(48, 12, 26, 22);
+        g2.setColor(new Color(108, 92, 68));
+        g2.drawRect(48, 12, 26, 22);
         g2.setColor(new Color(164, 46, 40));
-        g2.fillRect(28, 34, 5, 5);
-        g2.fillRect(38, 32, 5, 5);
+        g2.fillRect(52, 24, 4, 4);
+        g2.fillRect(60, 22, 4, 4);
         g2.setColor(new Color(56, 94, 146));
-        g2.fillRect(52, 14, 5, 5);
+        g2.fillRect(64, 15, 4, 4);
+        if (candle != null) g2.drawImage(candle, 72, 16, 12, 14, null);
         g2.dispose();
         return out;
     }
@@ -1008,27 +1036,6 @@ public final class SpriteAtlas {
         }
         g2.setColor(new Color(14, 12, 10, 160));
         g2.fillRect(0, 43, 48, 5);
-        g2.dispose();
-        return out;
-    }
-
-    private BufferedImage composeBalustrade() {
-        BufferedImage out = new BufferedImage(48, 32, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g2 = out.createGraphics();
-        g2.setColor(new Color(34, 32, 28));
-        g2.fillRect(0, 2, 48, 8);
-        g2.setColor(new Color(184, 178, 166));
-        g2.fillRect(0, 3, 48, 5);
-        for (int x = 4; x <= 38; x += 11) {
-            g2.setColor(new Color(34, 32, 28));
-            g2.fillRect(x, 10, 7, 16);
-            g2.setColor(new Color(152, 146, 134));
-            g2.fillRect(x + 1, 10, 5, 15);
-        }
-        g2.setColor(new Color(34, 32, 28));
-        g2.fillRect(0, 24, 48, 7);
-        g2.setColor(new Color(142, 136, 124));
-        g2.fillRect(0, 25, 48, 4);
         g2.dispose();
         return out;
     }
