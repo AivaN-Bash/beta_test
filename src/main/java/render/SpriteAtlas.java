@@ -87,7 +87,7 @@ public final class SpriteAtlas {
     public BufferedImage coalCrate, coalPile, firewoodLogs, hayPile, grainSacks, farmCrates;
     public BufferedImage warMapTable, bookshelfProp, clinicBed, bannerRed, bannerBlue;
     public BufferedImage runePillarBlue, winchLever;
-    public BufferedImage savePedestal, stoneWell, stoneWellSnow, marketStall, flowerBed, stoneBalustrade;
+    public BufferedImage savePedestal, stoneWell, stoneWellSnow, stoneWellCobble, marketStall, flowerBed, stoneBalustrade;
     // 100% Real Pixel-Art Interior Furnishings & Floor Rugs (Craftpix Home + Pixel_Interiors + Pixel Crawler)
     public BufferedImage interiorWallUpper, interiorWallLower, archDoor;
     public BufferedImage tavernBarCounter, bottleShelf, diningTableSet, checkeredTable, stoneFireplace, hearthChimney;
@@ -651,6 +651,7 @@ public final class SpriteAtlas {
         // 100% Real-Asset Assembled Village & Interior Props (ZERO flat procedural drawings!)
         stoneWell        = harmonizeSprite(safeCrop(homeExt, 48, 498, 38, 38), 0.85f, 0.94f, new Color(46, 44, 34, 28));
         stoneWellSnow    = winterizeWell(stoneWell);
+        stoneWellCobble  = stripWellGroundRing(stoneWell);
         savePedestal     = assembleRealSavePedestal(interiorWallLower, openBookInk);
         marketStall      = assembleRealMarketStall(safeCrop(roofs, 0, 0, 128, 40), farmCrates, barrelCluster, herbBasket1);
         flowerBed        = assembleRealFlowerPlanter(piFlowerBox);
@@ -975,6 +976,27 @@ public final class SpriteAtlas {
                     int nb = Math.min(255, Math.round(b * 1.02f + 24));
                     out.setRGB(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
                 }
+            }
+        }
+        return out;
+    }
+
+    /** Removes the grass/snow ground ring from the stone well so it sits cleanly as pure carved masonry on cobble plazas! */
+    private BufferedImage stripWellGroundRing(BufferedImage src) {
+        if (src == null) return null;
+        int w = src.getWidth(), h = src.getHeight();
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int argb = src.getRGB(x, y);
+                int a = (argb >>> 24) & 0xFF;
+                if (a < 100) continue;
+                int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                if (g > r + 9 && g > b + 4) continue; // Strip green grass skirt completely!
+                int nr = Math.min(255, Math.round(r * 0.94f + 8));
+                int ng = Math.min(255, Math.round(g * 0.95f + 10));
+                int nb = Math.min(255, Math.round(b * 0.99f + 14));
+                out.setRGB(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
             }
         }
         return out;

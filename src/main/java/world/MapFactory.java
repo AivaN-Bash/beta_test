@@ -81,6 +81,7 @@ public final class MapFactory {
         // Lower village cobble plaza & lanes
         rect(m, 13, 8, 15, 15, 9);
         rect(m, 2, 8, 22, 13, 9);   // Main town square cobbles (Tavern on west, Market on east!)
+        m.tiles[1][13] = 0; m.tiles[2][13] = 0; // Keep west lakeside grass clear around weeping birch!
         rect(m, 19, 13, 22, 14, 5); // Timber sawmill deck
 
         // Organic lush Tall-Grass XP Meadow on east riverbank outskirts (rocks & logs sit on cleared earth, NEVER under swaying tall grass!)
@@ -127,15 +128,15 @@ public final class MapFactory {
         m.addProp(4, 15, PropKind.BUSH_LUSH);
         m.addProp(12, 9, PropKind.LANTERN_POST);    // Plaza lantern clear below retaining wall!
         m.addProp(16, 9, PropKind.LANTERN_POST);
-        m.addProp(12, 14, PropKind.LANTERN_POST);   // Pier head lantern
+        m.addProp(13, 14, PropKind.LANTERN_POST);   // Pier head lantern squarely ON pier cobbles!
 
         // Illuminated Open Save Ledger Pedestal (solid stone base!)
         m.addSavePoint(11, 10, "Lowland Pier Ledger");
 
-        // Natural northern evergreens & autumn oaks framing the mountain road north
-        m.addProp(11, 2, PropKind.TREE_FIR);
-        m.addProp(17, 2, PropKind.TREE_FIR);
-        m.addProp(27, 2, PropKind.TREE_OAK_GOLD);
+        // Natural northern evergreens & autumn oaks clear below north border forest!
+        m.addProp(11, 3, PropKind.TREE_FIR);
+        m.addProp(17, 3, PropKind.TREE_FIR);
+        m.addProp(27, 3, PropKind.TREE_OAK_GOLD);
 
         // Calm, lived-in village cast (more NPCs wait INSIDE the Tavern & Clinic!)
         m.npcs.add(new NPC("courier_npc", "Courier", "FROSTBITTEN", "tavern_b", 14, 17, TILE, false, false, null));
@@ -339,15 +340,15 @@ public final class MapFactory {
         rect(m, 11, 14, 14, 18, 3);
         m.tiles[12][1] = 3; m.tiles[13][1] = 3;
 
-        // Organic Alpine Frost-Brush XP Hollow on southeast snowbank (zero prop overlap!)
+        // Organic Alpine Frost-Brush XP Hollow on southeast snowbank (zero seam/prop overlap!)
         rect(m, 19, 15, 22, 17, 16);
         m.tiles[18][16] = 16; m.tiles[20][14] = 16; m.tiles[21][14] = 16;
-        m.tiles[23][15] = 16; m.tiles[23][16] = 16;
-        m.tiles[19][17] = 10;
+        m.tiles[23][16] = 16;
+        m.tiles[19][17] = 10; m.tiles[18][17] = 10;
         m.addProp(18, 14, PropKind.BUSH_FROST);
-        m.addProp(23, 14, PropKind.ROCK_SNOW);
+        m.addProp(23, 15, PropKind.ROCK_SNOW);
         m.addProp(23, 17, PropKind.BUSH_FROST);
-        m.addProp(18, 17, PropKind.ROCK_SNOW);
+        m.addProp(17, 17, PropKind.ROCK_SNOW);
 
         // Voss's sheltered north bridgehead checkpoint: coal brazier + dry coal crate + coal pile + east watch barrels!
         m.addProp(9, 4, PropKind.IRON_BRAZIER);
@@ -357,29 +358,29 @@ public final class MapFactory {
         m.addProp(16, 4, PropKind.LANTERN_POST);
         m.addProp(18, 4, PropKind.BARRELS);
 
-        // South bridgehead camp: matched twin bridgehead lanterns + solid Save Ledger Pedestal (zero smashed fence/rock pile!)
-        m.addProp(10, 14, PropKind.LANTERN_POST);
-        m.addProp(15, 14, PropKind.LANTERN_POST);
-        m.addSavePoint(8, 15, "Gorge Bridge Ledger");
+        // South bridgehead camp: matched twin bridgehead lanterns squarely on snow + Save Ledger (ZERO seam cross!)
+        m.addProp(9, 15, PropKind.LANTERN_POST);
+        m.addProp(15, 15, PropKind.LANTERN_POST);
+        m.addSavePoint(7, 15, "Gorge Bridge Ledger");
 
-        // Rich Alpine Snow Conifers, Snowy Gorge Crags, Dead Pines & Glacier Ice Outcrops framing BOTH banks cleanly!
-        m.addProp(2, 15, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(6, 14, PropKind.ROCK_ICE);
-        m.addProp(2, 17, PropKind.ROCK_SNOW);
+        // Rich Alpine Snow Conifers, Snowy Gorge Crags, Dead Pines & Glacier Ice Outcrops (100% clear of cliff/chasm edges!)
+        m.addProp(2, 16, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(5, 14, PropKind.ROCK_ICE);
+        m.addProp(2, 18, PropKind.ROCK_SNOW);
         m.addProp(4, 17, PropKind.BUSH_FROST);
-        m.addProp(2, 2, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(2, 3, PropKind.TREE_WINTER_CONIFER);
         m.addProp(5, 3, PropKind.ROCK_SNOW);
         m.addProp(4, 4, PropKind.BUSH_FROST);
-        m.addProp(19, 2, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(23, 2, PropKind.TREE_PINE_DEAD);
+        m.addProp(19, 3, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(23, 3, PropKind.TREE_PINE_DEAD);
         m.addProp(22, 4, PropKind.ROCK_SNOW);
-        m.addProp(19, 5, PropKind.ROCK_ICE);
-        m.addProp(16, 16, PropKind.FROST_PATCH);
+        m.addProp(20, 5, PropKind.ROCK_ICE);
+        m.addProp(16, 17, PropKind.FROST_PATCH);
 
         m.npcs.add(new NPC("voss_npc", "Voss", "BRIDGE GUARD", "rogue", 12, 9, TILE, false, true, "voss"));
 
-        // Clue anchored directly on the south-east bridgehead lantern post (zero floating snow spark!)
-        m.clues.add(new GameMap.WorldClue("rule_one_post", 15, 14, "Three-Dot Iron Spike",
+        // Clue anchored directly on the south-east bridgehead lantern post!
+        m.clues.add(new GameMap.WorldClue("rule_one_post", 15, 15, "Three-Dot Iron Spike",
             "A blackened iron toll pin hammered into the bridge lantern post—stamped with three ink dots. Scratched below: 'I. HOLD NARROW STONE.'",
             "Gorge Toll Pin — Rule One from Bram's Kalt journal hammered straight into Veyr's bridge."));
 
@@ -410,24 +411,26 @@ public final class MapFactory {
         // Upper cut-slate granary forecourt & road east to Barracks
         rect(m, 8, 6, 19, 8, 3);
         rect(m, 19, 6, 26, 8, 9);
-        // Lower snow-cobble town square + shoveled east side lane connecting to east stairs!
-        rect(m, 12, 10, 15, 18, 9);
-        rect(m, 7, 11, 20, 15, 9);
-        rect(m, 25, 10, 26, 15, 9);
+        // Lower snow-cobble town square + wide south gate avenue + shoveled front porches for BOTH cottages + east alley!
+        rect(m, 11, 10, 16, 18, 9);
+        rect(m, 7, 11, 19, 15, 9);
+        rect(m, 2, 15, 6, 15, 9);   // Shoveled front walk for West Town House
+        rect(m, 20, 15, 25, 15, 9); // Shoveled front walk for East Ration Store
+        rect(m, 25, 10, 26, 15, 9); // East alley descending from east terrace stairs!
 
         // Organic Alpine Frost-Brush XP Hollow on northwest snow slope (clear snow under rocks & shrubs!)
         rect(m, 2, 4, 5, 7, 16);
         m.tiles[4][3] = 16; m.tiles[5][3] = 16;
         m.tiles[6][5] = 16; m.tiles[6][6] = 16;
-        m.tiles[2][7] = 10; m.tiles[3][3] = 10;
-        m.addProp(3, 3, PropKind.ROCK_SNOW);
-        m.addProp(6, 3, PropKind.BUSH_FROST);
+        m.tiles[2][7] = 10; m.tiles[4][2] = 10;
+        m.addProp(4, 2, PropKind.ROCK_SNOW);
+        m.addProp(6, 4, PropKind.BUSH_FROST);
         m.addProp(2, 7, PropKind.BUSH_FROST);
 
-        // Snow-Capped Alpine Buildings (clear below terrace wall!)
+        // Snow-Capped Alpine Buildings (each on uniform snow footprint w/ shoveled cobble front walk!)
         m.addProp(10, 2, PropKind.HOUSE_SNOW_TIMBER); // Veyr Granary Storehouse
-        m.addProp(2, 11, PropKind.HOUSE_SNOW_SLATE);  // Barred Town House (clear of row-9 retaining wall!)
-        m.addProp(20, 11, PropKind.HOUSE_SNOW_TIMBER);// Cold Ration Store (clear of row-9 retaining wall!)
+        m.addProp(2, 11, PropKind.HOUSE_SNOW_SLATE);  // Barred Town House
+        m.addProp(20, 11, PropKind.HOUSE_SNOW_TIMBER);// Cold Ration Store
 
         // Upper Granary Terrace: grain sacks, hayloft, ONE ration watch-brazier, real carved balustrades
         m.addProp(16, 5, PropKind.GRAIN_SACKS);
@@ -442,38 +445,38 @@ public final class MapFactory {
         m.addProp(17, 8, PropKind.BALUSTRADE);
         m.addProp(18, 8, PropKind.BALUSTRADE);
 
-        // Lower Alpine City Square: Save Ledger, Covered Stall, Winterized Stone Well, Firewood & Alpine Outskirts
+        // Lower Alpine City Square: Save Ledger, Market Stall, Pure-Stone Plaza Well, Plaza Lanterns (ALL 100% seated on uniform ground!)
         m.addSavePoint(10, 11, "Veyr Square Ledger");
-        m.addProp(17, 11, PropKind.STONE_WELL);
-        m.addProp(8, 15, PropKind.MARKET_STALL);
+        m.addProp(16, 12, PropKind.STONE_WELL);       // 100% inside brown cobble plaza & clear of Ration Lookout tag!
+        m.addProp(8, 14, PropKind.MARKET_STALL);      // 100% inside brown cobble plaza!
         m.addProp(11, 13, PropKind.LANTERN_POST);
-        m.addProp(16, 12, PropKind.WOODEN_BENCH);
-        m.addProp(11, 16, PropKind.LANTERN_POST);
-        m.addProp(16, 16, PropKind.LANTERN_POST);
+        m.addProp(18, 11, PropKind.WOODEN_BENCH);
+        m.addProp(12, 16, PropKind.LANTERN_POST);     // Gate avenue lanterns squarely ON cobble road!
+        m.addProp(15, 16, PropKind.LANTERN_POST);
         m.addProp(20, 7, PropKind.LANTERN_POST);
         m.addProp(7, 13, PropKind.FIREWOOD_LOGS);     // Stacked winter kindling by barred cottage door
-        m.addProp(19, 14, PropKind.FIREWOOD_LOGS);    // Cold ration store woodpile (clear of east stair lane!)
+        m.addProp(19, 14, PropKind.FIREWOOD_LOGS);    // Cold ration store woodpile
         m.addProp(19, 13, PropKind.GRAIN_SACKS);
-        // Lively snow-covered conifers, alpine boulders & frost shrubs (zero overlaps!)
-        m.addProp(2, 2, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(7, 2, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(20, 2, PropKind.TREE_WINTER_CONIFER);
+        // Lively snow-covered conifers, alpine boulders & frost shrubs (clear of cliff borders & cobble seams!)
+        m.addProp(2, 3, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(7, 3, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(20, 3, PropKind.TREE_WINTER_CONIFER);
         m.addProp(24, 3, PropKind.TREE_WINTER_CONIFER);
         m.addProp(22, 4, PropKind.ROCK_SNOW);
-        m.addProp(26, 5, PropKind.ROCK_ICE);
-        m.addProp(1, 17, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(5, 16, PropKind.ROCK_SNOW);
-        m.addProp(6, 17, PropKind.BUSH_FROST);
-        m.addProp(9, 17, PropKind.ROCK_SNOW);
+        m.addProp(25, 5, PropKind.ROCK_ICE);
+        m.addProp(2, 18, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(6, 17, PropKind.ROCK_SNOW);
+        m.addProp(8, 17, PropKind.BUSH_FROST);
+        m.addProp(9, 18, PropKind.ROCK_SNOW);
         m.addProp(17, 17, PropKind.BUSH_FROST);
-        m.addProp(19, 17, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(24, 17, PropKind.TREE_PINE_DEAD);
-        m.addProp(26, 17, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(23, 17, PropKind.BUSH_FROST);
+        m.addProp(19, 18, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(23, 18, PropKind.TREE_PINE_DEAD);
+        m.addProp(25, 18, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(21, 17, PropKind.BUSH_FROST);
         m.addProp(13, 14, PropKind.FROST_PATCH);
 
-        // Reactive Veyr townsfolk + Patrol + Boss #2 Marta
-        m.npcs.add(new NPC("veyr_villager", "Edith", "VEYR RESIDENT", "peasant", 9, 13, TILE, true, false, null));
+        // Reactive Veyr townsfolk + Patrol + Boss #2 Marta (ZERO NPC-stall overlap!)
+        m.npcs.add(new NPC("veyr_villager", "Edith", "VEYR RESIDENT", "peasant", 9, 12, TILE, true, false, null));
         m.npcs.add(new NPC("veyr_shoveler", "Tomasz", "TOWNSPERSON", "peasant", 16, 14, TILE, false, false, null));
         m.npcs.add(new NPC("ration_lookout", "Ration Lookout", "MILITIA", "orc_rogue", 18, 13, TILE, false, true, "ration_lookout"));
         m.npcs.add(new NPC("marta_npc", "Marta", "GRANARY WARDEN", "tavern_a", 13, 7, TILE, true, true, "marta"));
@@ -485,7 +488,7 @@ public final class MapFactory {
 
         m.addWaypoint(new Waypoint(13, 18, "FROZEN GORGE BRIDGE", MapId.GORGE_BRIDGE, 12, 3, false));
         m.addWaypoint(new Waypoint(25, 7, "VEYR OLD BARRACKS", MapId.VEYR_BARRACKS, 3, 10, true));
-        m.addWaypoint(new Waypoint(3, 16, "VALLEY WORLD MAP", null, 0, 0, false));
+        m.addWaypoint(new Waypoint(4, 17, "VALLEY WORLD MAP", null, 0, 0, false));
         return m;
     }
 
@@ -501,28 +504,29 @@ public final class MapFactory {
         fill(m, 10); // Cohesive snowy mountain garrison grounds (zero jarring dark-teal seams!)
         border(m, 14);
 
-        // Unified cut-slate garrison parade yard + wide stone avenue & warm cobble armory terrace (flush right into east fortress wall!)
-        rect(m, 1, 0, 26, 1, 14); // Solid north stone garrison battlement wall (banners hang ON stone masonry — NEVER floating on snow!)
-        rect(m, 2, 5, 26, 14, 3);
-        rect(m, 16, 6, 26, 11, 9);
+        // Unified cut-slate garrison parade yard + wide stone avenue & warm cobble armory (ZERO houses/benches straddling seams!)
+        rect(m, 1, 0, 26, 1, 14); // Solid north stone garrison battlement wall (banners hang ON stone masonry!)
+        rect(m, 2, 6, 26, 14, 3);
+        rect(m, 17, 6, 26, 11, 9);
+        rect(m, 18, 12, 25, 16, 3); // Uniform stone foundation beneath Southeast Garrison Quarters!
         rect(m, 12, 14, 15, 17, 3);
-        // Organic Snow-Scrub XP Drift before Captain Dain (irregular edges + snow crags & frost bushes)
+        // Organic Snow-Scrub XP Drift before Captain Dain (clear of slate/wall borders!)
         rect(m, 5, 16, 9, 18, 16);
         m.tiles[4][17] = 16; m.tiles[10][17] = 16;
-        m.addProp(4, 15, PropKind.ROCK_SNOW);
+        m.addProp(3, 17, PropKind.ROCK_SNOW);
         m.addProp(11, 16, PropKind.BUSH_FROST);
-        m.addProp(1, 15, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(16, 17, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(12, 3, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(19, 3, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(15, 3, PropKind.ROCK_SNOW);
-        m.addProp(25, 3, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(1, 18, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(16, 18, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(12, 4, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(19, 4, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(15, 4, PropKind.ROCK_SNOW);
+        m.addProp(25, 4, PropKind.TREE_WINTER_CONIFER);
         m.addProp(23, 4, PropKind.ROCK_SNOW);
         m.addProp(22, 17, PropKind.BUSH_FROST);
 
-        // Twin Snow-Roofed Garrison Watchhouses framing the yard!
-        m.addProp(2, 2, PropKind.HOUSE_SNOW_TIMBER);  // West Watchhouse (walls 2..6, 3..5)
-        m.addProp(19, 12, PropKind.HOUSE_SNOW_SLATE); // Southeast Garrison Quarters (walls 19..23, 13..15)
+        // Twin Snow-Roofed Garrison Watchhouses (each on uniform single terrain!)
+        m.addProp(2, 2, PropKind.HOUSE_SNOW_TIMBER);  // West Watchhouse (100% on snow, front porch meets row-6 slate!)
+        m.addProp(19, 12, PropKind.HOUSE_SNOW_SLATE); // Southeast Garrison Quarters (100% on slate!)
         m.addSavePoint(4, 12, "Barracks Gate Ledger");
 
         // Sheltered Courtyard Watch-Fire + Stump & Split Logs + Benches + Armory Weapon Racks
@@ -532,19 +536,19 @@ public final class MapFactory {
         m.addProp(14, 12, PropKind.WOOD_STUMP);
         m.addProp(15, 12, PropKind.FIREWOOD_LOGS);
         m.addProp(12, 12, PropKind.BARRELS);
-        m.addProp(17, 6, PropKind.SWORD_RACK);
-        m.addProp(19, 6, PropKind.SWORD_RACK);
-        m.addProp(23, 6, PropKind.SWORD_RACK);
+        m.addProp(18, 6, PropKind.SWORD_RACK);
+        m.addProp(20, 6, PropKind.SWORD_RACK);
+        m.addProp(24, 6, PropKind.SWORD_RACK);
 
         // Supply Depot & Wall Banners (hanging flush on north stone battlement row 1!)
         m.addProp(8, 4, PropKind.FARM_CRATES);
         m.addProp(9, 4, PropKind.COAL_CRATE);
         m.addProp(17, 13, PropKind.BARRELS);
         m.addProp(24, 15, PropKind.FARM_CRATES);
-        m.addProp(21, 5, PropKind.WORKBENCH);
+        m.addProp(22, 7, PropKind.WORKBENCH);         // 100% on cobble armory!
         m.addProp(11, 8, PropKind.LANTERN_POST);
-        m.addProp(16, 8, PropKind.LANTERN_POST);
-        m.addProp(23, 8, PropKind.LANTERN_POST);
+        m.addProp(17, 8, PropKind.LANTERN_POST);      // 100% inside cobble armory!
+        m.addProp(24, 8, PropKind.LANTERN_POST);      // Clear of armory workbench!
         m.addProp(9, 1, PropKind.BANNER_RED);
         m.addProp(15, 1, PropKind.BANNER_RED);
         m.addProp(21, 1, PropKind.BANNER_RED);
@@ -694,25 +698,25 @@ public final class MapFactory {
         m.addProp(16, 13, PropKind.RUNE_PILLAR);
         m.addProp(9, 3, PropKind.WINCH_LEVER);
         m.addProp(16, 3, PropKind.WINCH_LEVER);
-        m.addProp(10, 15, PropKind.LANTERN_POST);
-        m.addProp(15, 15, PropKind.LANTERN_POST);
+        m.addProp(11, 15, PropKind.LANTERN_POST);     // 100% on stone catwalk flanking entrance!
+        m.addProp(14, 15, PropKind.LANTERN_POST);
 
-        // Natural Alpine Cliff Framing (100% separated — ZERO rock/tree overlaps!)
-        m.addProp(1, 3, PropKind.ROCK_ICE);
-        m.addProp(3, 3, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(6, 3, PropKind.ROCK_SNOW);
-        m.addProp(19, 3, PropKind.ROCK_SNOW);
-        m.addProp(22, 3, PropKind.TREE_WINTER_CONIFER);
-        m.addProp(24, 3, PropKind.ROCK_ICE);
+        // Natural Alpine Cliff Framing (100% seated cleanly on snow — ZERO chasm/waterline canopy overhang!)
+        m.addProp(1, 4, PropKind.ROCK_ICE);
+        m.addProp(3, 4, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(6, 4, PropKind.ROCK_SNOW);
+        m.addProp(19, 4, PropKind.ROCK_SNOW);
+        m.addProp(22, 4, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(24, 4, PropKind.ROCK_ICE);
         m.addProp(2, 16, PropKind.ROCK_ICE);
-        m.addProp(4, 16, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(4, 17, PropKind.TREE_WINTER_CONIFER);
         m.addProp(6, 16, PropKind.ROCK_ICE);
         m.addProp(7, 17, PropKind.BUSH_FROST);
         m.addProp(8, 17, PropKind.ROCK_SNOW);
         m.addProp(17, 17, PropKind.ROCK_SNOW);
         m.addProp(18, 17, PropKind.BUSH_FROST);
         m.addProp(19, 16, PropKind.ROCK_ICE);
-        m.addProp(21, 16, PropKind.TREE_WINTER_CONIFER);
+        m.addProp(21, 17, PropKind.TREE_WINTER_CONIFER);
         m.addProp(23, 16, PropKind.ROCK_ICE);
         m.addProp(12, 11, PropKind.FROST_PATCH);
         m.addProp(13, 13, PropKind.FROST_PATCH);

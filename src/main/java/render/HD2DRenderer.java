@@ -168,13 +168,27 @@ public final class HD2DRenderer {
                     }
                 }
 
-                // Subtle architectural rim shadow where walls/stone/dirt border grass or snow
+                // Soft feathered organic snowdrift / grass-curb blend where stone/cobble/dirt meets snow or grass!
                 if (tid == 1 || tid == 9 || tid == 3) {
-                    Color rim = map.id.alpine ? new Color(180, 198, 218, 56) : new Color(34, 30, 22, 60);
-                    if (r > 0 && (map.tiles[c][r - 1] == 0 || map.tiles[c][r - 1] == 10)) { g2.setColor(rim); g2.fillRect(sx, sy, tile, 5); }
-                    if (r < map.rows - 1 && (map.tiles[c][r + 1] == 0 || map.tiles[c][r + 1] == 10)) { g2.setColor(rim); g2.fillRect(sx, sy + tile - 5, tile, 5); }
-                    if (c > 0 && (map.tiles[c - 1][r] == 0 || map.tiles[c - 1][r] == 10)) { g2.setColor(rim); g2.fillRect(sx, sy, 5, tile); }
-                    if (c < map.cols - 1 && (map.tiles[c + 1][r] == 0 || map.tiles[c + 1][r] == 10)) { g2.setColor(rim); g2.fillRect(sx + tile - 5, sy, 5, tile); }
+                    boolean alpineEdge = map.id.alpine;
+                    Color outerCol = alpineEdge ? new Color(210, 222, 236, 148) : new Color(62, 86, 40, 118);
+                    Color innerCol = alpineEdge ? new Color(190, 206, 224, 52)  : new Color(34, 30, 22, 54);
+                    if (r > 0 && (map.tiles[c][r - 1] == 0 || map.tiles[c][r - 1] == 10)) {
+                        g2.setColor(outerCol); g2.fillRect(sx, sy, tile, 3);
+                        g2.setColor(innerCol); g2.fillRect(sx, sy + 3, tile, 5);
+                    }
+                    if (r < map.rows - 1 && (map.tiles[c][r + 1] == 0 || map.tiles[c][r + 1] == 10)) {
+                        g2.setColor(outerCol); g2.fillRect(sx, sy + tile - 3, tile, 3);
+                        g2.setColor(innerCol); g2.fillRect(sx, sy + tile - 8, tile, 5);
+                    }
+                    if (c > 0 && (map.tiles[c - 1][r] == 0 || map.tiles[c - 1][r] == 10)) {
+                        g2.setColor(outerCol); g2.fillRect(sx, sy, 3, tile);
+                        g2.setColor(innerCol); g2.fillRect(sx + 3, sy, 5, tile);
+                    }
+                    if (c < map.cols - 1 && (map.tiles[c + 1][r] == 0 || map.tiles[c + 1][r] == 10)) {
+                        g2.setColor(outerCol); g2.fillRect(sx + tile - 3, sy, 3, tile);
+                        g2.setColor(innerCol); g2.fillRect(sx + tile - 8, sy, 5, tile);
+                    }
                 }
                 // Cast subtle drop-shadow below vertical stone/plaster walls & terraced retaining cliffs (tiles 4, 14, 18, 20)!
                 if ((tid != 4 && tid != 14 && tid != 18 && tid != 20) && r > 0
@@ -378,7 +392,8 @@ public final class HD2DRenderer {
                 || pr.kind.name().startsWith("RUG_")) continue;
             final boolean isAlpine = map.id.alpine;
             final boolean emptyRack = (map.id == MapId.BRAM_HOME);
-            renderQueue.add(new DrawableItem(pr.sortY, () -> drawProp(g2, pr, fCamX, fCamY, tile, timeSec, isAlpine, emptyRack)));
+            final boolean onPaved = (map.tiles[pr.col][pr.row] == 9 || map.tiles[pr.col][pr.row] == 3);
+            renderQueue.add(new DrawableItem(pr.sortY, () -> drawProp(g2, pr, fCamX, fCamY, tile, timeSec, isAlpine, emptyRack, onPaved)));
         }
 
         // NPCs
@@ -500,7 +515,7 @@ public final class HD2DRenderer {
         g2.fillRect(0, screenH - 128, screenW, 128);
     }
 
-    private void drawProp(Graphics2D g2, WorldProp pr, int camX, int camY, int tile, float timeSec, boolean alpine, boolean emptyRack) {
+    private void drawProp(Graphics2D g2, WorldProp pr, int camX, int camY, int tile, float timeSec, boolean alpine, boolean emptyRack, boolean onPaved) {
         int px = pr.col * tile - camX;
         int py = pr.row * tile - camY;
         switch (pr.kind) {
@@ -797,8 +812,8 @@ public final class HD2DRenderer {
             case SAWMILL -> {
                 if (atlas.sawmillProp != null) {
                     g2.setColor(new Color(10, 8, 7, 86));
-                    g2.fillRect(px + 8, py + 48, 108, 18);
-                    g2.drawImage(atlas.sawmillProp, px + 6, py - 4, 112, 80, null);
+                    g2.fillRect(px + 8, py + 52, 108, 16);
+                    g2.drawImage(atlas.sawmillProp, px + 6, py + 2, 112, 76, null);
                 }
             }
             case WORKBENCH -> {
@@ -953,10 +968,12 @@ public final class HD2DRenderer {
                 }
             }
             case STONE_WELL -> {
-                BufferedImage well = (alpine && atlas.stoneWellSnow != null) ? atlas.stoneWellSnow : atlas.stoneWell;
+                BufferedImage well = onPaved && atlas.stoneWellCobble != null
+                    ? atlas.stoneWellCobble
+                    : ((alpine && atlas.stoneWellSnow != null) ? atlas.stoneWellSnow : atlas.stoneWell);
                 if (well != null) {
-                    g2.setColor(new Color(10, 10, 12, 102));
-                    g2.fillOval(px + 4, py + 34, 52, 16);
+                    g2.setColor(new Color(10, 10, 12, onPaved ? 114 : 102));
+                    g2.fillOval(px + 8, py + 32, onPaved ? 42 : 52, 14);
                     g2.drawImage(well, px - 2, py - 10, 62, 62, null);
                 }
             }
