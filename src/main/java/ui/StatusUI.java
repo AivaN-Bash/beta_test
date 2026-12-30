@@ -400,9 +400,10 @@ public final class StatusUI {
                                             "ลองสำรวจจุดประกายแสงสีทองในเมือง เพื่อเก็บเบาะแสเกี่ยวกับฮานะ เวียร์ และคาลท์"),
                 cx + 28, clY, cw - 56, 22);
         } else {
-            int n = 0;
-            for (Map.Entry<String, String> e : st.journalClues.entrySet()) {
-                if (n++ >= 4) break;
+            List<Map.Entry<String, String>> list = new java.util.ArrayList<>(st.journalClues.entrySet());
+            int start = Math.max(0, list.size() - 4);
+            for (int i = list.size() - 1; i >= start; i--) {
+                Map.Entry<String, String> e = list.get(i);
                 g2.setFont(Theme.BODY_SM);
                 g2.setColor(Theme.PARCHMENT);
                 Theme.drawWrappedText(g2, "- " + Loc.clueJournal(e.getKey(), e.getValue()), cx + 28, clY, cw - 56, 20);
@@ -441,7 +442,7 @@ public final class StatusUI {
         g2.fillRect(cx + 4, 362, cw - 8, 26);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString(Loc.t("How To Play & Farm XP", "วิธีเล่นและฟาร์มเลเวล"), cx + 28, 380);
+        g2.drawString(Loc.t("Exploration, Clues & Open Hands", "การสำรวจ เบาะแส และเส้นทางเมตตา"), cx + 28, 380);
 
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.GOLD);
@@ -450,8 +451,8 @@ public final class StatusUI {
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.PARCHMENT);
         Theme.drawWrappedText(g2,
-            Loc.t("Walk into wild Tall Grass or Frost-Brush outside town to fight wild raiders and farm XP safely before bosses. Touch any glowing open Ledger stone to heal & save.",
-                  "เดินเข้าพงหญ้าสูงหรือพุ่มหิมะนอกเมืองเพื่อสู้กับโจรป่าเก็บ EXP ก่อนเจอบอสได้ แตะแท่นสมุดบันทึกที่ส่องแสงเพื่อฮีลเต็มและเซฟเกม"),
+            Loc.t("Stranded foes guard side clues across the valley—calm them with Open Hands or face them directly without grinding. Inspect glowing glints and press [H] anytime to review dialogue clues.",
+                  "ศัตรูที่เฝ้าเส้นทางลัดและเบาะแสตามหุบเขาสามารถเกลี้ยกล่อมด้วย 'คุย' ได้โดยไม่ต้องนองเลือด สำรวจจุดประกายแสงทองและกด [H] เพื่อย้อนดูประวัติบทสนทนาได้ทุกเมื่อ"),
             cx + 28, 448, cw - 56, 22);
         g2.setColor(Theme.TAUPE);
         g2.drawString(Loc.t("Fever-Bark Tonics: ", "ยาแก้ไข้: ") + p.salves

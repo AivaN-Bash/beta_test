@@ -144,6 +144,11 @@ public final class MapFactory {
         m.npcs.add(new NPC("aldric", "Aldric", "OLD FERRYMAN", "villager_m", 15, 11, TILE, false, false, null));
         m.npcs.add(new NPC("pier_peddler", "Nora", "MARKET STALL", "tavern_a", 21, 10, TILE, true, false, null));
         m.npcs.add(new NPC("pier_angler", "Garrick", "RIVER ANGLER", "villager_m", 6, 15, TILE, false, false, null));
+        // Finite visible encounter #1 guarding the notched ferry tally on the east riverbank!
+        m.npcs.add(new NPC("mire_scavenger", "Marsh Scavenger", "RIVERBANK RAIDER", "orc_rogue", 24, 11, TILE, false, true, "mire_scavenger"));
+        m.clues.add(new GameMap.WorldClue("old_ferry_tally", 25, 13, "Notched River Tally",
+            "Wedged beside the mossy riverbank log lies a waterlogged oak ferry tally—notched three times on the rim and tied with the courier's frayed bootlace.",
+            "River Tally — The courier fled a patrol on the pass; starving scavengers moved in behind the sealed bridge."));
 
         // Enterable Building Doorways + Solid Road Travel Signposts (spawns clear of exit trigger mats!)
         m.addWaypoint(new Waypoint(5, 6, "HANA'S CLINIC (ENTER)", MapId.HANA_CLINIC, 7, 8, false));
@@ -379,11 +384,16 @@ public final class MapFactory {
         m.addProp(13, 16, PropKind.FROST_PATCH);
 
         m.npcs.add(new NPC("voss_npc", "Voss", "BRIDGE GUARD", "rogue", 12, 9, TILE, false, true, "voss"));
+        // Finite visible encounter #2 lurking in the southeast frost-hollow beside Hana's linen trail!
+        m.npcs.add(new NPC("gorge_prowler", "Gorge Prowler", "STRANDED SCOUT", "skel_rogue", 20, 15, TILE, false, true, "gorge_prowler"));
 
-        // Clue anchored directly on the south-east bridgehead lantern post!
+        // Clues anchored directly on the bridgehead lantern post & southeast snowy boulder!
         m.clues.add(new GameMap.WorldClue("rule_one_post", 15, 15, "Three-Dot Iron Spike",
             "A blackened iron toll pin hammered into the bridge lantern post—stamped with three ink dots. Scratched below: 'I. HOLD NARROW STONE.'",
             "Gorge Toll Pin — Rule One from Bram's Kalt journal hammered straight into Veyr's bridge."));
+        m.clues.add(new GameMap.WorldClue("hana_bandage_trace", 16, 16, "Lowland Linen Strip",
+            "Snagged on a frosted boulder beside the gorge hollow: a clean strip of boiled lowland linen smelling faintly of crushed willow bark.",
+            "Hana's Trail (Gorge) — Boiled clinic linen with willow bark; she crossed the bridge unharmed at first light."));
 
         m.addWaypoint(new Waypoint(12, 18, "LOWLAND PIER", MapId.LOWLAND_PIER, 14, 3, false));
         m.addWaypoint(new Waypoint(12, 2, "VEYR GRANARY YARD", MapId.VEYR_GRANARY, 13, 17, true));
@@ -480,12 +490,20 @@ public final class MapFactory {
         m.npcs.add(new NPC("veyr_villager", "Edith", "VEYR RESIDENT", "peasant", 9, 12, TILE, true, false, null));
         m.npcs.add(new NPC("veyr_shoveler", "Tomasz", "TOWNSPERSON", "villager_m", 16, 14, TILE, false, false, null));
         m.npcs.add(new NPC("ration_lookout", "Ration Lookout", "MILITIA", "orc_rogue", 18, 13, TILE, false, true, "ration_lookout"));
+        // Finite visible encounter #4 cornered on the northwest snowbank beside Hana's empty fever-bark tin!
+        m.npcs.add(new NPC("snow_marauder", "Snow Marauder", "STARVED DRIFTER", "orc_warrior", 4, 5, TILE, false, true, "snow_marauder"));
         m.npcs.add(new NPC("marta_npc", "Marta", "GRANARY WARDEN", "marta", 13, 7, TILE, true, true, "marta"));
 
-        // Clue anchored directly ON the hayloft straw pile behind the grain sacks!
+        // Clues anchored directly ON the hayloft straw pile, granary porch crate & northwest snow boulder!
         m.clues.add(new GameMap.WorldClue("hayloft_cough", 18, 5, "Hayloft Slats",
             "Through a cracked board behind the grain sacks comes a small, dry fever cough. A child's wool mitten is tucked into the straw beside an empty herbal tin.",
             "Marta's Secret — Her feverish daughter is hidden in the granary hayloft; Soren promised medicine if Marta obeys Rule Two."));
+        m.clues.add(new GameMap.WorldClue("kalt_supply_manifest", 8, 7, "Kalt Winter Manifest",
+            "Pinned inside the granary porch crate sits a yellowed Kalt siege manifest—Veyr households written right over Kalt family names down to the half-ounce.",
+            "Kalt Manifest — Soren isn't improvising; he is re-enacting Bram's 19-day Kalt starvation math on Veyr."));
+        m.clues.add(new GameMap.WorldClue("hana_fever_tin", 4, 2, "Dented Fever-Bark Tin",
+            "Half-buried beside the northwest snowbank lies Hana's stamped brass salve tin—scraped clean, with a hurried note: 'Two doses left for the boy in the Keep.'",
+            "Hana's Trail (Granary) — She spent her own supplies tending Veyr's sick on the way up, saving her last two doses for Soren."));
 
         m.addWaypoint(new Waypoint(13, 18, "FROZEN GORGE BRIDGE", MapId.GORGE_BRIDGE, 12, 3, false));
         m.addWaypoint(new Waypoint(25, 7, "VEYR OLD BARRACKS", MapId.VEYR_BARRACKS, 3, 10, true));
@@ -557,12 +575,20 @@ public final class MapFactory {
         m.addProp(19, 9, PropKind.FROST_PATCH);
 
         m.npcs.add(new NPC("kalt_deserter", "Kalt Deserter", "OLD 3RD COMPANY", "skel_warrior", 10, 7, TILE, false, true, "kalt_deserter"));
+        // Finite visible encounter #6 guarding a torn Kalt journal margin in the south snow hollow!
+        m.npcs.add(new NPC("siege_remnant", "Glacier Wraith", "FROST-WEIR ECHO", "skel_mage", 7, 17, TILE, false, true, "siege_remnant"));
         m.npcs.add(new NPC("dain_npc", "Capt. Dain", "BARRACKS WARDEN", "knight", 21, 10, TILE, false, true, "dain"));
 
-        // Clue anchored directly ON the supply crate!
+        // Clues anchored directly ON the supply crate, courtyard bench & frosted snow-hollow brush!
         m.clues.add(new GameMap.WorldClue("kalt_manual_page", 8, 4, "Torn Ledger Sheet",
             "Pinned under a rusted knife on the supply crate: 'III. MAKE COWARDS GUARD THE DOOR—THEY FIGHT HARDER THAN HEROES.' The margin ink is your own handwriting from Kalt.",
             "Ledger Page III — Dain is enforcing orders copied straight out of Bram's dropped siege notebook."));
+        m.clues.add(new GameMap.WorldClue("hana_empty_vial", 15, 10, "Cracked Sedative Vial",
+            "Resting on the barracks courtyard bench beside a melted ring of frost: one of Hana's dark glass sleep-tincture vials stoppered neatly with twine.",
+            "Hana's Trail (Barracks) — She walked calmly past the armed barracks and knocked on the Keep doors herself."));
+        m.clues.add(new GameMap.WorldClue("ledger_page_two", 11, 16, "Torn Margin — Page II",
+            "Tucked inside a frost-crusted 3rd Company belt pouch: 'II. NEVER LEAVE A WITNESS WHO KNOWS THE MATH.' Scrawled underneath: 'Then why did you leave me?'",
+            "Torn Margin II — Soren isn't hunting random blood; he is demanding an answer for why Bram spared him at Kalt."));
 
         m.addWaypoint(new Waypoint(2, 10, "VEYR GRANARY YARD", MapId.VEYR_GRANARY, 24, 7, false));
         m.addWaypoint(new Waypoint(26, 10, "VEYR KEEP", MapId.VEYR_KEEP, 13, 17, true));

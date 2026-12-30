@@ -27,6 +27,7 @@ import story.DialogueNode;
 import story.EndingType;
 import story.Loc;
 import story.SaveManager;
+import story.StoryDataLoader;
 import story.StoryScript;
 import story.StoryState;
 import ui.*;
@@ -424,23 +425,6 @@ public final class GamePanel extends JPanel implements Runnable {
                     sound.playSfx("step");
                     stepSfxTimer = 0.34f;
                 }
-
-                // Pokemon-style Wild Tall Grass / Frost-Brush XP Encounter Check!
-                int pCol = player.tileCol(MapFactory.TILE);
-                int pRow = player.tileRow(MapFactory.TILE);
-                if (wildGraceTimer <= 0f && map.isWildBrush(pCol, pRow)) {
-                    wildStepPixels += player.speed;
-                    if (wildStepPixels >= 120) {
-                        wildStepPixels = 0;
-                        if (rng.nextInt(100) < 38) {
-                            String wildId = StoryScript.pickWildEnemyId(currentMapId);
-                            startBattle(wildId, true);
-                            return;
-                        }
-                    }
-                } else {
-                    wildStepPixels = Math.max(0, wildStepPixels - 1);
-                }
             }
         }
 
@@ -472,10 +456,16 @@ public final class GamePanel extends JPanel implements Runnable {
             if (nearClue != null) {
                 story.discoverClue(nearClue.id, nearClue.journalSummary);
                 activeNpcId = null;
+                List<DialogueNode> clueNodes = new java.util.ArrayList<>();
                 DialogueNode clueNode = new DialogueNode(
                     Loc.clueTitle(nearClue.id, nearClue.title),
                     Loc.clueInspect(nearClue.id, nearClue.inspectText), null);
-                dialogueUI.start(List.of(clueNode));
+                clueNodes.add(clueNode);
+                String clsNote = StoryDataLoader.clueClassVoice(nearClue.id, player.playerClass);
+                if (clsNote != null && !clsNote.isBlank()) {
+                    clueNodes.add(new DialogueNode(Loc.t("Bram", "บราม"), clsNote, null));
+                }
+                dialogueUI.start(clueNodes);
                 dialogueLog.record(clueNode.speaker, clueNode.text, Loc.mapTitle(currentMapId));
                 state = GameState.DIALOGUE;
                 sound.playSfx("confirm");
@@ -847,6 +837,9 @@ public final class GamePanel extends JPanel implements Runnable {
         } else {
             story.defeatedRoaming.add(e.id);
             removeNpcByEnemyId(e.id);
+            if (mercy && ("gorge_prowler".equals(e.id) || "snow_marauder".equals(e.id))) {
+                player.salves++;
+            }
         }
 
         final List<DialogueNode> postLines = StoryScript.buildPostBattleDialogue(
@@ -1042,7 +1035,7 @@ public final class GamePanel extends JPanel implements Runnable {
                     NPC nearNpc = cChecker.findFacingOrNearbyNpc(player, map);
                     GameMap.WorldClue nearClue = map.findNearbyClue(pCol, pRow);
                     statusUI.drawOverworldHud(g2, SCREEN_W, SCREEN_H, map, player, difficulty, story,
-                        nearWp, nearSave, nearNpc, nearClue, map.isWildBrush(pCol, pRow),
+                        nearWp, nearSave, nearNpc, nearClue, false,
                         toastText, toastTimer, atlas, timeSec, arrivalTimer, sound.isMuted());
                 } else {
                     statusUI.drawOverworldHud(g2, SCREEN_W, SCREEN_H, map, player, difficulty, story,

@@ -1,0 +1,392 @@
+{
+  "clues": {
+    "hana_satchel": {
+      "title": { "en": "Hana's Open Satchel", "th": "ย่ามยาที่เปิดค้างของฮานะ" },
+      "inspect": {
+        "en": "Hana's canvas clinic bag sits unbuckled on her desk. Fever-bark and sedatives are gone—not a single roll of bandages touched. She didn't expect a battle; she went up the pass to talk down a sick kid.",
+        "th": "ย่ามผ้าใบของฮานะเปิดค้างอยู่บนโต๊ะ เปลือกหลิวลดไข้กับยาระงับประสาทหายเกลี้ยง แต่ผ้าพันแผลไม่พร่องเลยสักม้วน... เธอไม่ได้ขึ้นเขาไปเตรียมรบ เธอขึ้นไปกล่อมเด็กป่วยคนหนึ่งต่างหาก"
+      },
+      "journal": {
+        "en": "Hana's Satchel — Took fever-bark and sedatives, no bandages. She believes the commander in Veyr is a sick kid.",
+        "th": "ย่ามฮานะ — หยิบไปแค่เปลือกหลิวลดไข้กับยาระงับประสาท ไม่แตะผ้าพันแผล เธอมั่นใจว่าผู้บัญชาการบนเวียร์เป็นแค่เด็กป่วย"
+      },
+      "classVoice": {
+        "LOCKWRIGHT": {
+          "en": "(The shoulder strap is cinched tight for a steep uphill march—she packed to travel fast before the ice sealed the bridge.)",
+          "th": "(สายสะพายถูกดึงรัดแน่นสำหรับปีนทางชัน—เธอจัดของเตรียมเดินทำเวลาให้ทันก่อนน้ำแข็งปิดสะพาน)"
+        },
+        "DRIFTBLADE": {
+          "en": "(No tourniquet, no linen strips. She walked straight into a Kalt lockdown expecting a conversation, not an ambush.)",
+          "th": "(ไม่มีสายรัดห้ามเลือด ไม่มีผ้าพันแผล... เธอเดินดุ่มเข้าไปกลางแผนปิดล้อมแบบคาลท์โดยหวังว่าจะคุยรู้เรื่อง ไม่ใช่ไปรบ)"
+        },
+        "LANTERN_KEEPER": {
+          "en": "(Dried highland willow-bark and chamomile oil—a three-day pediatric fever course, plus mild sleep tincture for an insomniac.)",
+          "th": "(เปลือกหลิวตากแห้งกับน้ำมันคาโมมายล์—สูตรลดไข้เด็กสามวันเต็ม กับยานอนหลับอ่อนๆ สำหรับคนที่อดนอนสะสมหนัก)"
+        }
+      }
+    },
+    "supply_order": {
+      "title": { "en": "Torn Supply Order", "th": "ใบเบิกเสบียงที่ถูกฉีก" },
+      "inspect": {
+        "en": "A half-torn alpine grain requisition pinned under her pestle. Stamped in the bottom corner: three tiny black ink dots—your own Kalt shorthand for 'Rule One: Close the road.'",
+        "th": "ใบเบิกข้าวจากบนเขาถูกทับไว้ใต้สากบดยา มุมกระดาษมีจุดหมึกดำเล็กๆ สามจุด—เครื่องหมายย่อเก่าของตัวเองจากศึกคาลท์: 'กฎข้อหนึ่ง: ปิดเส้นทาง'"
+      },
+      "journal": {
+        "en": "Three-Dot Mark — Someone above Veyr is enforcing Bram's old Kalt siege rules word for word.",
+        "th": "ตราสามจุด — มีคนข้างบนเวียร์กำลังใช้กฎล้อมเมืองคาลท์เก่าของบรามแบบเป๊ะทุกตัวอักษร"
+      },
+      "classVoice": {
+        "LOCKWRIGHT": {
+          "en": "(Heavy grain weights listed by ferry-barge load—choking river traffic first stops coal and salt within forty-eight hours.)",
+          "th": "(ลงน้ำหนักข้าวเป็นหน่วยลำเรือข้ามฟาก—ตัดเส้นทางน้ำก่อนแบบนี้ ไม่เกินสองวันทั้งถ่านหินและเกลือบนเขาก็ขาดมือ)"
+        },
+        "DRIFTBLADE": {
+          "en": "(Same ink angle, same three-dot spacing I drilled into my quartermasters at Kalt. Whoever wrote this studied my book line by line.)",
+          "th": "(องศาหมึกกับระยะห่างสามจุดเหมือนที่เคยเคี่ยวเข็ญให้พลาธิการคาลท์เขียนเป๊ะ... คนเขียนไม่ได้เดามั่ว แต่มันนั่งท่องสมุดเก่าของฉันทุกบรรทัด)"
+        },
+        "LANTERN_KEEPER": {
+          "en": "(Notice the crossed-out apothecary line at the bottom—whoever stamped this deliberately stopped willow-bark from reaching the valley.)",
+          "th": "(บรรทัดล่างที่ขีดฆ่าทิ้งคือรายการสมุนไพร... คนออกคำสั่งจงใจตัดเปลือกหลิวลดไข้ไม่ให้ส่งขึ้นหุบเขา)"
+        }
+      }
+    },
+    "old_ferry_tally": {
+      "title": { "en": "Notched River Tally", "th": "แผ่นไม้ตอกรหัสข้ามฟาก" },
+      "inspect": {
+        "en": "Wedged beside the mossy riverbank log lies a waterlogged oak ferry tally—notched three times on the rim and tied with the courier's frayed bootlace. Someone chased him halfway down the slope before he reached the pier.",
+        "th": "ข้างขอนไม้ตะไคร่มีแผ่นไม้ตอกรหัสข้ามฟากเปียกชุ่มตกอยู่ ขอบบากไว้สามรอยผูกกับเชือกรองเท้าขาดๆ ของคนส่งสาร... แปลว่ามีคนไล่กวดเขาลงมาจากช่องเขาเกือบถึงท่าเรือ"
+      },
+      "journal": {
+        "en": "River Tally — The courier fled a patrol on the pass; starving scavengers moved in behind the sealed bridge.",
+        "th": "แผ่นรหัสข้ามฟาก — คนส่งสารหนีหน่วยลาดตระเวนลงมาจากช่องเขา ส่วนพวกโจรลุ่มน้ำก็เริ่มออกมาปล้นหลังสะพานถูกปิด"
+      },
+      "classVoice": {
+        "LOCKWRIGHT": {
+          "en": "(White-oak heartwood—cut from the upper gorge timber sluice. The weir water hasn't moved in three days.)",
+          "th": "(ไม้โอ๊คแก่นขาวจากรางน้ำด้านบน... แสดงว่าประตูน้ำเขื่อนเหมันต์ถูกปิดตายมาไม่ต่ำกว่าสามวันแล้ว)"
+        },
+        "DRIFTBLADE": {
+          "en": "(Clean knife nick along the twine—the courier cut his own pack loose to outrun a pursuit detail.)",
+          "th": "(รอยมีดตัดเชือกขาดเฉียบ—คนส่งสารจงใจตัดย่ามทิ้งเองเพื่อสลัดหน่วยไล่ล่าให้หลุด)"
+        },
+        "LANTERN_KEEPER": {
+          "en": "(Frostbite bloodstains on the twine. He gripped this wooden tag until his fingertips split open.)",
+          "th": "(คราบเลือดจากหิมะกัดเปื้อนเชือก... เขากำแผ่นไม้นี้แน่นจนปลายนิ้วแตกกว่าจะลากสังขารมาถึงท่าเรือ)"
+        }
+      }
+    },
+    "unfinished_game": {
+      "title": { "en": "Unfinished Board Game", "th": "กระดานหมากค้างตา" },
+      "inspect": {
+        "en": "Two wooden stools pulled up to an inlaid strategy board. Last night Hana beat your flank while scolding you for hiding a rope-burned knuckle—'Still thinking three moves ahead, ferryman.'",
+        "th": "เก้าอี้ไม้สองตัววางเคียงกระดานหมาก เมื่อคืนฮานะเพิ่งกินหมากปีกขวาไปพร้อมดุเรื่องแผลเชือกบาดมือ—'ยังจะคิดล่วงหน้าสามตาอยู่อีกนะ พ่อคนแจวเรือ'"
+      },
+      "journal": {
+        "en": "Evening Board Game — Hana's quiet warmth is the anchor of Bram's lowland life.",
+        "th": "กระดานหมากยามเย็น — ความอบอุ่นเงียบๆ ของฮานะคือที่ยึดเหนี่ยวเดียวในชีวิตใหม่ของบราม"
+      }
+    },
+    "wrapped_blade": {
+      "title": { "en": "Empty Hook by the Door", "th": "ตะขอว่างข้างประตู" },
+      "inspect": {
+        "en": "A strip of oiled linen hangs empty beside the front door frame. After five winters untouched, the short sword sits strapped under your wool coat again.",
+        "th": "ผ้าลินินชุบน้ำมันแขวนว่างอยู่ข้างกรอบประตู หลังปล่อยนิ่งมาห้าหน้าหนาว ดาบสั้นเล่มเดิมกลับมาคาดอยู่ใต้เสื้อขนสัตว์อีกครั้ง"
+      },
+      "journal": {
+        "en": "The Wrapped Sword — Fast, familiar muscle memory strapped beneath a ferryman's coat.",
+        "th": "ดาบพันผ้า — สัญชาตญาณเลือดเย็นที่ซ่อนกลับใต้เสื้อคนแจวเรือ"
+      }
+    },
+    "rule_one_post": {
+      "title": { "en": "Three-Dot Iron Spike", "th": "หมุดเหล็กตราสามจุด" },
+      "inspect": {
+        "en": "A blackened iron toll pin hammered into the bridge lantern post—stamped with three ink dots. Scratched below: 'I. HOLD NARROW STONE.'",
+        "th": "หมุดเหล็กดำตอกฝังแน่นบนเสาโคมสะพาน มีจุดหมึกสามจุดประทับไว้ ข้างใต้ขูดข้อความว่า 'I. ยึดทางหินแคบ'"
+      },
+      "journal": {
+        "en": "Gorge Toll Pin — Rule One from Bram's Kalt journal hammered straight into Veyr's bridge.",
+        "th": "หมุดผ่านทาง — กฎข้อหนึ่งจากสมุดคาลท์ถูกตอกไว้กลางสะพานเวียร์"
+      }
+    },
+    "hana_bandage_trace": {
+      "title": { "en": "Lowland Linen Strip", "th": "ผ้าพันแผลจากเมืองล่าง" },
+      "inspect": {
+        "en": "Snagged on a frosted boulder beside the gorge hollow: a clean strip of boiled lowland linen smelling faintly of crushed willow bark. Hana paused here at dawn to bind someone's frostbitten hand before crossing the bridge.",
+        "th": "ผ้าลินินต้มสะอาดจากเมืองล่างเกี่ยวอยู่ข้างโขดหินน้ำแข็ง มีกลิ่นเปลือกหลิวบดจางๆ ฮานะแวะหยุดตรงนี้ตอนเช้ามืดเพื่อพันแผลหิมะกัดให้ใครบางคนก่อนเดินข้ามสะพานขึ้นไป"
+      },
+      "journal": {
+        "en": "Hana's Trail (Gorge) — Boiled clinic linen with willow bark; she crossed the bridge unharmed at first light.",
+        "th": "ร่องรอยฮานะ (โกรกธาร) — ผ้าลินินคลินิกกลิ่นเปลือกหลิว เธอข้ามสะพานขึ้นไปอย่างปลอดภัยตั้งแต่ฟ้าสาง"
+      },
+      "classVoice": {
+        "LOCKWRIGHT": {
+          "en": "(Double half-hitch knot on the linen edge—the exact hitch I taught her to tie on wet ferry lines.)",
+          "th": "(เงื่อนผูกสองชั้นที่ปลายผ้า—เงื่อนแบบเดียวกับที่ฉันเคยสอนเธอผูกเชือกเรือตอนฝนตกเป๊ะ)"
+        },
+        "DRIFTBLADE": {
+          "en": "(No scuff marks or dragged heels in the snow. Voss didn't fight her—he let her walk straight across.)",
+          "th": "(ไม่มีรอยรองเท้าลากหรือรอยต่อสู้บนหิมะ วอสส์ไม่ได้ขวางเธอ—เขายอมปล่อยเธอเดินข้ามสะพานไปตรงๆ)"
+        },
+        "LANTERN_KEEPER": {
+          "en": "(Steeped warm and wrung twice—she dressed fresh second-degree frostbite right here in the wind.)",
+          "th": "(ผ้ายังชุบน้ำอุ่นบิดหมาดสองรอบ—เธอนั่งทำแผลหิมะกัดระดับสองให้คนตรงนี้ทั้งที่ลมกรรโชกแรงขนาดนี้)"
+        }
+      }
+    },
+    "hayloft_cough": {
+      "title": { "en": "Hayloft Slats", "th": "ช่องไม้โรงฟาง" },
+      "inspect": {
+        "en": "Through a cracked board behind the grain sacks comes a small, dry fever cough. A child's wool mitten is tucked into the straw beside an empty herbal tin.",
+        "th": "เสียงไอแห้งๆ แผ่วเบาลอดจากรอยแตกไม้หลังกระสอบข้าว ถุงมือไหมพรมเด็กตกอยู่บนกองฟางข้างกระปุกยาเปล่า"
+      },
+      "journal": {
+        "en": "Marta's Secret — Her feverish daughter is hidden in the granary hayloft; Soren promised medicine if Marta obeys Rule Two.",
+        "th": "ความลับของมาร์ตา — ลูกสาวไข้ขึ้นซ่อนอยู่บนโรงฟาง โซเรนสัญญาจะส่งยาให้ถ้าเธอยอมทำตามกฎข้อสอง"
+      }
+    },
+    "kalt_supply_manifest": {
+      "title": { "en": "Kalt Winter Manifest", "th": "บัญชีเสบียงหน้าหนาวคาลท์" },
+      "inspect": {
+        "en": "Pinned inside the granary porch crate sits a yellowed ledger sheet titled 'KALT EAST GATE — DAY 19 RATIONS.' Beside every crossed-out Kalt family name, fresh charcoal ink substitutes a Veyr household—matching grain weight down to the half-ounce.",
+        "th": "ด้านในลังหน้ายุ้งฉางมีกระดาษบัญชีเก่าเหลืองเขียนหัวเรื่องว่า 'ประตูตะวันออกคาลท์ — ปันส่วนวันที่ 19' ข้างชื่อครอบครัวชาวคาลท์ที่ถูกขีดฆ่า มีรอยถ่านเขียนชื่อชาวเมืองเวียร์ทับลงไป—คำนวณน้ำหนักข้าวเป๊ะจนถึงครึ่งออนซ์"
+      },
+      "journal": {
+        "en": "Kalt Manifest — Soren isn't improvising; he is re-enacting Bram's 19-day Kalt starvation math on Veyr.",
+        "th": "บัญชีคาลท์ — โซเรนไม่ได้ด้นสด แต่กำลังจำลองตารางอดอาหาร 19 วันของบรามจากศึกคาลท์มาใช้ซ้ำกับชาวเวียร์"
+      },
+      "classVoice": {
+        "LOCKWRIGHT": {
+          "en": "(Twelve sacks of barley for ninety people... I know what four weeks on half-rations does to a harbor town.)",
+          "th": "(ข้าวบาร์เลย์สิบสองกระสอบต่อเก้าสิบชีวิต... ฉันรู้ดีว่าถ้าต้องทนกินครึ่งส่วนครบสี่สัปดาห์ เมืองทั้งเมืองจะพังยังไง)"
+        },
+        "DRIFTBLADE": {
+          "en": "(Day 19 was the exact morning Kalt's wall guards broke rank. He memorized my timetable down to the hour.)",
+          "th": "(วันที่ 19 คือเช้าวันที่ทหารบนกำแพงคาลท์ยอมแตกแถวเป๊ะ... ไอ้เด็กนั่นจำตารางเวลาของฉันได้แม่นยำถึงชั่วโมง)"
+        },
+        "LANTERN_KEEPER": {
+          "en": "(At this ration weight, children break fever first—then the elderly lose heat by week two. That's why Marta is desperate.)",
+          "th": "(ปันส่วนน้อยขนาดนี้ เด็กเล็กจะล้มป่วยเป็นกลุ่มแรก ส่วนคนแก่จะทนหนาวไม่ไหวในสัปดาห์ที่สอง... ถึงว่ามาร์ตาถึงจนตรอกขนาดนั้น)"
+        }
+      }
+    },
+    "hana_fever_tin": {
+      "title": { "en": "Dented Fever-Bark Tin", "th": "ตลับเปลือกหลิวลดไข้บุบๆ" },
+      "inspect": {
+        "en": "Half-buried beside the northwest snowbank lies Hana's stamped brass salve tin—empty, scraped clean with a thumbnail. A scrap of paper stuck under the lid reads in her hurried script: 'Two doses left for the boy in the Keep.'",
+        "th": "ตลับทองเหลืองตอกตราคลินิกของฮานะตกจมอยู่ข้างกองหิมะ—ข้างในถูกเล็บควักเกลี้ยง ใต้ฝามีเศษกระดาษลายมือรีบๆ ของเธอติดอยู่: 'เหลืออีกสองโดสไว้ให้เด็กบนป้อม'"
+      },
+      "journal": {
+        "en": "Hana's Trail (Granary) — She spent her own supplies tending Veyr's sick on the way up, saving her last two doses for Soren.",
+        "th": "ร่องรอยฮานะ (ยุ้งฉาง) — เธอแจกยาช่วยคนป่วยในเวียร์ไปเกือบหมดระหว่างทาง เหลือสองโดสสุดท้ายไว้ให้โซเรน"
+      }
+    },
+    "kalt_manual_page": {
+      "title": { "en": "Torn Ledger Sheet", "th": "หน้ากระดาษสมุดแผนศึก" },
+      "inspect": {
+        "en": "Pinned under a rusted knife on the supply crate: 'III. MAKE COWARDS GUARD THE DOOR—THEY FIGHT HARDER THAN HEROES.' The margin ink is your own handwriting from Kalt.",
+        "th": "กระดาษถูกมีดขึ้นสนิมปักไว้บนลังเสบียง: 'III. เอาคนขี้ขลาดเฝ้าประตู เพราะมันสู้ยิบตากว่าพวกวีรบุรุษ' โน้ตข้างขอบกระดาษคือลายมือเก่าจากคาลท์เป๊ะ"
+      },
+      "journal": {
+        "en": "Ledger Page III — Dain is enforcing orders copied straight out of Bram's dropped siege notebook.",
+        "th": "สมุดหน้า III — กัปตันเดนกำลังทำตามคำสั่งที่ลอกมาจากสมุดแผนศึกเก่าของบราม"
+      }
+    },
+    "hana_empty_vial": {
+      "title": { "en": "Cracked Sedative Vial", "th": "ขวดยาระงับประสาทแตกร้าว" },
+      "inspect": {
+        "en": "Resting on the barracks courtyard bench beside a melted ring of frost: one of Hana's dark glass sleep-tincture vials, stoppered neatly with twine. She sat right here catching her breath before knocking on the Keep gates.",
+        "th": "บนม้านั่งกลางลานค่ายทหารข้างรอยน้ำแข็งละลาย มีขวดแก้วสีเข้มใส่ยานอนหลับของฮานะวางอุดจุกเชือกเรียบร้อย เธอนั่งพักหายใจตรงนี้เองก่อนจะเดินไปเคาะประตูป้อมปราการ"
+      },
+      "journal": {
+        "en": "Hana's Trail (Barracks) — She walked calmly past the armed barracks and knocked on the Keep doors herself.",
+        "th": "ร่องรอยฮานะ (ค่ายทหาร) — เธอเดินผ่านลานค่ายทหารติดอาวุธเข้าไปเคาะประตูป้อมปราการด้วยตัวเองอย่างใจเย็น"
+      }
+    },
+    "ledger_page_two": {
+      "title": { "en": "Torn Margin — Page II", "th": "เศษกระดาษขอบสมุด — หน้าที่สอง" },
+      "inspect": {
+        "en": "Tucked inside a frost-crusted 3rd Company belt pouch lies a torn strip from your old journal: 'II. NEVER LEAVE A WITNESS WHO KNOWS THE MATH.' Scrawled underneath in sharp, shaking teen ink: 'Then why did you leave me?'",
+        "th": "ซ่อนอยู่ในกระเป๋าคาดเอวเก่าของกองร้อยที่สาม มีเศษกระดาษฉีกจากสมุดบันทึกของคุณ: 'II. อย่าเหลือพยานที่อ่านตัวเลขออกแม้แต่คนเดียว' ข้างใต้มีลายมือเด็กหนุ่มตวัดสั่นๆ เขียนไว้ว่า: 'แล้วทำไมคุณถึงทิ้งผมไว้?'"
+      },
+      "journal": {
+        "en": "Torn Margin II — Soren isn't hunting random blood; he is demanding an answer for why Bram spared him at Kalt.",
+        "th": "เศษขอบสมุดหน้า II — โซเรนไม่ได้แค้นแบบไร้เหตุผล แต่กำลังทวงคำตอบว่าคืนศึกคาลท์บรามไว้ชีวิตเขาไว้ทำไม"
+      }
+    },
+    "torn_spine": {
+      "title": { "en": "The Abandoned Notebook", "th": "สมุดแผนศึกที่เคยทิ้งไว้" },
+      "inspect": {
+        "en": "Your leather siege journal rests beside the wooden troop markers. Every margin is underlined in neat teen handwriting. The final page is torn out cleanly along the binding thread.",
+        "th": "สมุดแผนศึกปกหนังวางอยู่ข้างหมากไม้กองทัพ ทุกบรรทัดถูกขีดเส้นใต้ด้วยลายมือเด็กหนุ่มอย่างประณีต... เหลือเพียงหน้าสุดท้ายที่ถูกฉีกขาดหายไปตามรอยด้ายเย็บ"
+      },
+      "journal": {
+        "en": "The Missing Page — Soren studied Bram's dropped Kalt notebook like scripture—and believes the torn final page held a secret tactic.",
+        "th": "หน้ากระดาษที่หายไป — โซเรนท่องสมุดเก่าของบรามเหมือนคัมภีร์ และเชื่อว่าหน้าสุดท้ายที่ถูกฉีกไปซ่อนสุดยอดแผนลับไว้"
+      }
+    }
+  },
+  "classVoices": {
+    "voss_npc": {
+      "LOCKWRIGHT": {
+        "en": "(His boots are angled too wide for iced bridge planks—one shove on the timber rail and he goes over. He doesn't know bridgework; he's freezing and scared.)",
+        "th": "(เขากางขาเหยียบแผ่นไม้สะพานที่มีน้ำแข็งกว้างเกินไป—ผลักทีเดียวก็ร่วงแล้ว หมอนี่ไม่ใช่ทหารเฝ้าสะพานหรอก แค่คนหนาวจนลนลาน)"
+      },
+      "DRIFTBLADE": {
+        "en": "(Halberd grip too high by two palms, left shoulder telegraphing. Five years ago I'd have broken his wrist in three seconds.)",
+        "th": "(จับด้ามง้าวสูงไปสองฝ่ามือ ไหล่ซ้ายเผยจังหวะหมด... ถ้าเป็นเมื่อห้าปีก่อน ฉันหักข้อมือเขาจบได้ในสามวินาที)"
+      },
+      "LANTERN_KEEPER": {
+        "en": "(Blue lip edge, dry shivering—early hypothermia. He's burning through his own coal just to keep his fingers from locking up.)",
+        "th": "(ขอบปากเริ่มคล้ำ มือสั่นแห้ง—อาการตัวเย็นจัดระยะต้น เขากำลังหวงลังถ่านข้างหลังสุดชีวิตเพื่อไม่ให้ที่บ้านแข็งตาย)"
+      }
+    },
+    "marta_npc": {
+      "LOCKWRIGHT": {
+        "en": "(The loft bolts are freshly greased from the inside—she's not locking grain in, she's keeping drafts out for someone upstairs.)",
+        "th": "(กลอนโรงฟางเพิ่งถูกหยอดน้ำมันจากด้านใน—เธอไม่ได้ล็อกกันคนขโมยข้าว แต่กำลังกันลมหนาวให้ใครบางคนข้างบน)"
+      },
+      "DRIFTBLADE": {
+        "en": "(An iron crowbar held like a shovel. Zero combat stance—just a cornered civilian reciting Rule Two to stay alive.)",
+        "th": "(ถือชะแลงเหล็กเหมือนจับพลั่ว ไม่มีท่าตั้งรับเลยสักนิด—แค่ชาวบ้านจนตรอกที่ท่องกฎข้อสองเพื่อเอาตัวรอด)"
+      },
+      "LANTERN_KEEPER": {
+        "en": "(Dried fever-bark dust on her apron hem and a child's wet cough upstairs—that fever's been burning forty-eight hours.)",
+        "th": "(ชายผ้ากันเปื้อนมีคราบผงเปลือกหลิวเก่า กับเสียงเด็กไอแห้งๆ ข้างบน—ไข้นี้ขึ้นค้างมาไม่ต่ำกว่าสองคืนแล้ว)"
+      }
+    },
+    "dain_npc": {
+      "LOCKWRIGHT": {
+        "en": "(He's leaning half his weight against the stone gate jamb—too exhausted and liquor-soaked to brace a real clash.)",
+        "th": "(เขาทิ้งน้ำหนักครึ่งตัวพิงกรอบประตูหิน—หมดแรงทั้งเหล้าทั้งหนาวจนแทบจะตั้งหลักรับแรงปะทะจริงไม่ไหวแล้ว)"
+      },
+      "DRIFTBLADE": {
+        "en": "(Right heel dragged back half a boot—the old Kalt suicide stance. He's leaving his ribs wide on purpose hoping I'll swing.)",
+        "th": "(ส้นเท้าขวาถอยครึ่งฝ่าเท้า—ท่ายืนเปิดซี่โครงแบบเก่าของคาลท์... เขาจงใจทิ้งช่องว่างไว้ให้ฉันฟันให้จบๆ)"
+      },
+      "LANTERN_KEEPER": {
+        "en": "(Tremors in both hands, cheap rye on his breath, shallow stare—he isn't trying to win this fight. He wants out.)",
+        "th": "(มือสั่นทั้งสองข้าง กลิ่นเหล้าราคาถูกคลุ้ง แววตาเหม่อลอย—เขาไม่ได้คิดจะชนะศึกนี้หรอก เขาแค่อยากจบชีวิตตัวเอง)"
+      }
+    },
+    "soren_warroom": {
+      "LOCKWRIGHT": {
+        "en": "(He mapped the gorge sluice pressure to the exact inch—if those three iron locks drop together, the valley floor drowns under ice.)",
+        "th": "(เขาคำนวณแรงดันน้ำเขื่อนเหมันต์ไว้เป๊ะทุกนิ้ว—ถ้าสลักเหล็กทั้งสามร่วงลงพร้อมกัน พื้นหุบเขาข้างล่างจะจมน้ำแข็งมิด)"
+      },
+      "DRIFTBLADE": {
+        "en": "(Six wooden vanguard blocks pinned at the choke bend. My exact Kalt pincer spacing—improved by half a pace.)",
+        "th": "(หมากทัพหน้าหกตัววางขวางตรงคอขวดโค้งน้ำ... ระยะโอบล้อมคาลท์ของฉันเป๊ะ แถมยังปรับระยะบีบให้เฉียบขึ้นอีกครึ่งก้าว)"
+      },
+      "LANTERN_KEEPER": {
+        "en": "(Hollow cheeks, ink-stained trembling fingers, three untouched mugs of cold water—he hasn't slept a real hour in four nights.)",
+        "th": "(แก้มตอบ นิ้วเปื้อนหมึกสั่นระริก ถ้วยน้ำเย็นสามใบไม่พร่องเลย—เขาไม่ได้นอนหลับสนิทมาอย่างน้อยสี่คืนติดแล้ว)"
+      }
+    }
+  },
+  "microStories": {
+    "edith_hana_trace": {
+      "en": "Wait—you're looking for that sharp-tongued lowland healer? Look at my wrist. She splinted my frostbite right on these steps before sunrise, refused a copper for it, and marched straight up past Marta toward the Keep.",
+      "th": "เดี๋ยวนะ—คุณกำลังตามหาแม่หมอเมืองล่างปากไวคนนั้นอยู่เหรอ? ดูข้อมือฉันสิ แกนั่งดามแผลหิมะกัดให้ฉันตรงบันไดนี่ตั้งแต่ก่อนฟ้าสาง ไม่ยอมรับเงินสักแดง แล้วก็เดินดุ่มๆ ผ่านมาร์ตาขึ้นไปทางป้อมเลย"
+    },
+    "tomasz_dain_crest": {
+      "en": "Word of advice before you head east to the Barracks: the scarred captain drinking by the gate wears an old hammered crow crest under his cloak. Same stamp northern siege troops wore at Kalt five years back. Half Veyr pretends not to notice.",
+      "th": "ขอเตือนไว้คำก่อนเดินไปค่ายทหารฝั่งตะวันออกนะ... นายกองมีแผลเป็นที่นั่งซดเหล้าหน้าประตูน่ะ ใต้ผ้าคลุมมีตราอีกาเหล็กตอกอยู่ ตราเดียวกับกองทัพล้อมเมืองคาลท์เมื่อห้าปีก่อนเป๊ะ ชาวเวียร์ครึ่งเมืองแกล้งทำเป็นไม่เห็นทั้งนั้นแหละ"
+    }
+  },
+  "hanaMirror": {
+    "RELAPSE": {
+      "en": "Look at your sleeves, Bram—and look at your eyes. They're flat as winter slate again. You're already moving like The Ledger. If you walk onto that Sluice Bridge reaching for steel, you'll cut that boy down and prove every cruel page of your book right.",
+      "th": "ก้มดูแขนเสื้อนายสิบราม... แล้วดูแววตาตัวเองด้วย มันเย็นชืดเหมือนหินหน้าหนาวอีกแล้ว นายกำลังเดินกลับไปเป็น 'เดอะเล็ดเจอร์' เต็มตัว ถ้านายก้าวขึ้นสะพานเขื่อนเหมันต์พร้อมคมดาบในหัว นายก็จะฟันเด็กคนนั้นลง แล้วพิสูจน์ว่าทุกบรรทัดโหดเหี้ยมในสมุดนายมันถูกหมด"
+    },
+    "DEBT": {
+      "en": "And listen to me carefully, Bram—I know that look on your face. You held back from killing, yet you're still swinging half-cold or soaking up hits like penance. If you walk onto that bridge hoping Soren beats the guilt out of you—or hiding the ugly truth about Kalt—you'll trap yourself up here in empty penance forever.",
+      "th": "แล้วฟังฉันให้ดีนะบราม—ฉันรู้จักสีหน้าแบบนี้ของนายดี นายยั้งมือไม่ฆ่าก็จริง แต่ก็ยังติดนิสัยเหวี่ยงดาบครึ่งๆ กลางๆ หรือไม่ก็ยอมยืนให้เขาซัดเหมือนอยากไถ่บาป ถ้านายขึ้นสะพานไปโดยหวังให้โซเรนฟันไล่ความรู้สึกผิด—หรือยังปิดบังความจริงเรื่องคาลท์—นายจะขังตัวเองไว้ในบทลงโทษว่างเปล่าบนเขานี้ไปตลอดกาล"
+    },
+    "MERCY": {
+      "en": "Your forearms are bruised purple, Bram—not bloodied. People down in the square actually watched you listen instead of breaking doors. Don't hide behind silence when Soren asks about that torn final page: tell him the plain, ugly truth, and leave Kalt behind for good.",
+      "th": "แขนนายมีแต่รอยช้ำม่วง บราม—ไม่มีรอยเลือดเลยสักหยด ชาวบ้านข้างล่างเห็นกับตาว่านายยอมหยุดฟังแทนที่จะพังประตู อย่าเอาแต่เงียบตอนโซเรนถามถึงหน้าสุดท้ายที่ฉีกไป พูดความจริงอันน่าเกลียดกับเขาตรงๆ ซะ... แล้วทิ้งคาลท์ไว้ข้างหลังได้สักที"
+    }
+  },
+  "encounters": {
+    "mire_scavenger": {
+      "name": { "en": "Marsh Scavenger", "th": "โจรลุ่มน้ำ" },
+      "title": { "en": "RIVERBANK RAIDER", "th": "ผู้ดักปล้นริมตลิ่ง" },
+      "intro": {
+        "en": "Hey—keep your boots off this creek bank! That courier dropped half his pack in the reeds, and finder's keepers!",
+        "th": "เฮ้ย—หยุดเท้าไว้ตรงนั้นเลย! ไอ้คนส่งสารมันทำของหล่นไว้แถวกอหญ้านี่ ใครเจอก่อนก็ได้ก่อนโว้ย!"
+      },
+      "cleared": {
+        "en": "An empty burlap sack lies flattened in the riverside reeds—the scavenger moved on quietly.",
+        "th": "กระสอบป่านเปล่าถูกทิ้งแบนอยู่กลางกอหญ้าริมน้ำ—โจรลุ่มน้ำยอมถอยหนีไปเงียบๆ แล้ว"
+      },
+      "mercyPost": {
+        "en": "He grabs the dry crust, mutters under his breath, and slips away through the reeds—leaving the notched river tally behind.",
+        "th": "มันคว้าขนมปังแห้ง พึมพำเบาๆ แล้วมุดหายกลับเข้ากอหญ้าไป—ทิ้งแผ่นรหัสข้ามฟากไว้ข้างขอนไม้"
+      },
+      "killPost": {
+        "en": "The reeds fall silent save for cold river water slapping the bank.",
+        "th": "พงหญ้าริมน้ำเงียบสนิท เหลือเพียงเสียงคลื่นแม่น้ำเย็นซัดตลิ่ง"
+      }
+    },
+    "gorge_prowler": {
+      "name": { "en": "Gorge Prowler", "th": "มือมีดช่องเขา" },
+      "title": { "en": "STRANDED SCOUT", "th": "คนเร่ร่อนกลางหิมะ" },
+      "intro": {
+        "en": "Bridge is sealed and the pass is starving! Toss your dry coat and salt over here—or bleed in the snow!",
+        "th": "สะพานก็ปิด ทางเขาก็อดอยากจะตายห่าอยู่แล้ว! โยนเสื้อคลุมแห้งๆ กับเกลือมาให้กู—ไม่งั้นก็เลือดอาบหิมะตรงนี้แหละ!"
+      },
+      "cleared": {
+        "en": "Footprints fade back into the snowy pines where the stranded scout slipped away.",
+        "th": "รอยเท้าค่อยๆ จางหายเข้าไปในแนวสนหิมะที่มือมีดช่องเขาถอยหลบไป"
+      },
+      "mercyPost": {
+        "en": "He tucks his frost-rimmed knife into his belt and nods toward the boulder. \"Your healer friend left a linen strip by that rock at dawn. Good luck getting past Voss.\"",
+        "th": "มันเก็บมีดน้ำแข็งเข้าเอวแล้วพยักพเยิดไปทางโขดหิน \"แม่หมอเพื่อนมึงทำผ้าพันแผลหล่นไว้ข้างหินก้อนนั้นตอนเช้ามืด โชคดีแล้วกันตอนผ่านวอสส์\""
+      },
+      "killPost": {
+        "en": "Wind howls through the frost-hollow, burying the dark stain in fresh drift.",
+        "th": "ลมหุบเขาพัดหวิวผ่านแอ่งหิมะ กลบคราบสีเข้มจมหายไปใต้เกล็ดหิมะใหม่"
+      }
+    },
+    "snow_marauder": {
+      "name": { "en": "Snow Marauder", "th": "โจรหิวหิมะ" },
+      "title": { "en": "STARVED DRIFTER", "th": "คนจรจัดอดโซ" },
+      "intro": {
+        "en": "Granary's barred and my camp's out of bread! Stay off this snowbank—whatever's under that rock is mine!",
+        "th": "ยุ้งฉางก็ล็อกตาย เสบียงในค่ายกูก็เกลี้ยงแล้ว! อย่าเข้ามากองหิมะนี้—อะไรที่ซ่อนอยู่ใต้หินก้อนนั้นเป็นของกู!"
+      },
+      "cleared": {
+        "en": "Only wind-swept snow and a cleared trail up to the northwest boulder remain.",
+        "th": "เหลือเพียงหิมะที่ถูกลมพัดและทางเดินโล่งขึ้นไปยังโขดหินทางตะวันตกเฉียงเหนือ"
+      },
+      "mercyPost": {
+        "en": "The starving drifter lowers his club and backs toward the trees. \"...That brass tin by the boulder's empty anyway. Smells like lowland medicine.\"",
+        "th": "คนจรจัดอดโซลดกระบองลงแล้วถอยกลับเข้าแนวไม้ \"...ตลับทองเหลืองข้างหินนั่นมันว่างเปล่าอยู่แล้ว กลิ่นเหมือนยาจากเมืองล่าง\""
+      },
+      "killPost": {
+        "en": "His heavy wooden club rolls downhill into a white drift.",
+        "th": "กระบองไม้หนักกลิ้งตกลงเนินจมหายไปในกองหิมะขาว"
+      }
+    },
+    "siege_remnant": {
+      "name": { "en": "Glacier Wraith", "th": "ภูตเขื่อนเหมันต์" },
+      "title": { "en": "FROST-WEIR ECHO", "th": "เงาอาถรรพ์เขื่อนเหมันต์" },
+      "intro": {
+        "en": "Cold runic mist coils around an old Kalt watch-bell dangling from a tattered cloak... 'Five winters unpaid...'",
+        "th": "ไอหมอกอาถรรพ์เยือกแข็งพันรอบระฆังยามเหล็กเก่าจากคาลท์ใต้ผ้าคลุมขาดวิ่น... 'ห้าหน้าหนาวที่ยังไม่ได้ชดใช้...'"
+      },
+      "cleared": {
+        "en": "A rusted Kalt iron watch-bell rests quiet in the snowdrift, its blue frost-glow gone.",
+        "th": "ระฆังยามเหล็กขึ้นสนิมจากคาลท์นอนนิ่งสงบอยู่ในกองหิมะ แสงเยือกแข็งสีฟ้าดับมอดไปแล้ว"
+      },
+      "mercyPost": {
+        "en": "The pale frost-light gutters out into gentle snow, uncovering a torn 3rd Company belt pouch tucked beneath the scrub.",
+        "th": "แสงเยือกแข็งซีดจางดับวูบกลายเป็นเกล็ดหิมะแผ่วเบา เผยให้เห็นกระเป๋าคาดเอวเก่าของกองร้อยที่สามซ่อนอยู่ใต้พุ่มไม้"
+      },
+      "killPost": {
+        "en": "Shattered frost-ice settles silently across the frozen hollow.",
+        "th": "เศษน้ำแข็งแตกกระจายร่วงเงียบงันลงบนแอ่งหิมะ"
+      }
+    }
+  }
+}
