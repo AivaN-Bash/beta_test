@@ -151,6 +151,7 @@ public final class SpriteAtlas {
     public BufferedImage houseTimber, houseSlate, houseClinic;
     public BufferedImage houseSnowTimber, houseSnowSlate;
     public BufferedImage houseSnowTimberBarred, houseSnowSlateBarred;
+    public BufferedImage kaltNoticeNormal, kaltNoticeForce;
     public BufferedImage stoneArchGate, ironCellBars, woodenBench, fenceRail;
 
     // Diegetic Story, Village & City Props
@@ -1165,19 +1166,24 @@ public final class SpriteAtlas {
         stoneFireplace = assembleRealHearth(hearthChimney, ironBrazierFrames[0]);
         coldHearth     = assembleColdHearth(hearthChimney, ironBrazierFrames[0]);
 
-        // Story-reactive barred shutters for Veyr Force-route houses (cached at boot)
+        // Story-reactive barred shutters + ZZZ Diegetic Medieval Graphic Signage & Faction Crests (cached at boot!)
         houseSnowTimberBarred = gradeBiome(barHouseWindows(houseSnowTimber), BiomePreset.VEYR_SNOW, true);
         houseSnowSlateBarred  = gradeBiome(barHouseWindows(houseSnowSlate),  BiomePreset.VEYR_SNOW, true);
+        kaltNoticeNormal      = buildKaltNoticeBoard(false);
+        kaltNoticeForce       = buildKaltNoticeBoard(true);
 
         // Boot-time Biome Harmonizer + Outline Softening (#000000 -> #251F1C warm / #1E2630 snow/keep)
         // Keeps Bram and NPCs as the highest-contrast focal layer across every biome!
         houseTimber      = gradeBiome(houseTimber,      BiomePreset.PIER, true);
-        houseClinic      = gradeBiome(houseClinic,      BiomePreset.PIER, true);
+        houseClinic      = stampClinicSign(gradeBiome(houseClinic, BiomePreset.PIER, true));
         houseSlate       = gradeBiome(houseSlate,       BiomePreset.PIER, true);
-        houseTavern      = gradeBiome(houseTavern,      BiomePreset.PIER, true);
+        houseTavern      = stampTavernCrest(gradeBiome(houseTavern, BiomePreset.PIER, true));
         marketStall      = gradeBiome(marketStall,      BiomePreset.PIER, true);
-        houseSnowTimber  = gradeBiome(houseSnowTimber,  BiomePreset.VEYR_SNOW, true);
-        houseSnowSlate   = gradeBiome(houseSnowSlate,   BiomePreset.VEYR_SNOW, true);
+        houseSnowTimber       = stampRationBoard(gradeBiome(houseSnowTimber, BiomePreset.VEYR_SNOW, true), false);
+        houseSnowTimberBarred = stampRationBoard(houseSnowTimberBarred, true);
+        houseSnowSlate        = gradeBiome(houseSnowSlate, BiomePreset.VEYR_SNOW, true);
+        bannerRed             = stampKaltBannerCrest(bannerRed, new Color(224, 206, 168));
+        bannerBlue            = stampKaltBannerCrest(bannerBlue, new Color(196, 214, 234));
         stoneWellSnow    = gradeBiome(stoneWellSnow,    BiomePreset.VEYR_SNOW, true);
         grainSacks       = gradeBiome(grainSacks,       BiomePreset.VEYR_SNOW, true);
         farmCrates       = gradeBiome(farmCrates,       BiomePreset.VEYR_SNOW, true);
@@ -2054,6 +2060,116 @@ public final class SpriteAtlas {
             vars[v] = tile;
         }
         return vars;
+    }
+
+    /** ZZZ Diegetic Signage: Three-Dot Kalt Siege Proclamation Placard (slashes red on Force route!). */
+    private static BufferedImage buildKaltNoticeBoard(boolean forceSlashed) {
+        BufferedImage out = new BufferedImage(28, 36, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = out.createGraphics();
+        // Dark timber backboard + iron corner nails
+        g2.setColor(new Color(30, 26, 24));
+        g2.fillRect(1, 1, 26, 32);
+        g2.setColor(new Color(74, 58, 44));
+        g2.fillRect(2, 2, 24, 30);
+        // Pinned yellowed Kalt parchment order
+        g2.setColor(new Color(212, 198, 170));
+        g2.fillRect(5, 5, 18, 22);
+        g2.setColor(new Color(172, 158, 132));
+        g2.drawRect(5, 5, 17, 21);
+        // Iconic 3-dot Kalt shorthand stamp ("• • •" = Rule One: Close the road)
+        g2.setColor(new Color(28, 24, 26));
+        g2.fillRect(8, 8, 2, 2);
+        g2.fillRect(13, 8, 2, 2);
+        g2.fillRect(18, 8, 2, 2);
+        // Crisp ink ledger tally lines
+        g2.setColor(new Color(62, 54, 48));
+        g2.fillRect(7, 13, 14, 1);
+        g2.fillRect(7, 16, 11, 1);
+        g2.fillRect(7, 19, 13, 1);
+        g2.fillRect(7, 22, 9, 1);
+        if (forceSlashed) {
+            // Stark crimson warning slash when rumors of "The Butcher" reach Veyr!
+            g2.setColor(new Color(168, 36, 36, 220));
+            g2.drawLine(6, 24, 21, 7);
+            g2.drawLine(7, 25, 22, 8);
+        }
+        g2.setColor(new Color(148, 154, 162));
+        g2.fillRect(4, 4, 2, 2);
+        g2.fillRect(22, 4, 2, 2);
+        g2.dispose();
+        return out;
+    }
+
+    /** Stamps Hana's wooden willow-leaf apothecary signboard beside her clinic door. */
+    private static BufferedImage stampClinicSign(BufferedImage src) {
+        if (src == null) return null;
+        Graphics2D g2 = src.createGraphics();
+        g2.setColor(new Color(37, 31, 28));
+        g2.fillRect(46, 86, 36, 9);
+        g2.setColor(new Color(196, 180, 148));
+        g2.fillRect(47, 87, 34, 7);
+        g2.setColor(new Color(74, 118, 76)); // willow-leaf apothecary cross/herb mark
+        g2.fillRect(62, 88, 4, 5);
+        g2.fillRect(60, 90, 8, 1);
+        g2.setColor(new Color(98, 78, 56));
+        g2.fillRect(50, 90, 7, 1);
+        g2.fillRect(71, 90, 7, 1);
+        g2.dispose();
+        return src;
+    }
+
+    /** Stamps The Driftwood Tavern's carved oar & brass mug signboard above the doorway. */
+    private static BufferedImage stampTavernCrest(BufferedImage src) {
+        if (src == null) return null;
+        Graphics2D g2 = src.createGraphics();
+        g2.setColor(new Color(37, 31, 28));
+        g2.fillRect(44, 84, 40, 10);
+        g2.setColor(new Color(78, 54, 36));
+        g2.fillRect(45, 85, 38, 8);
+        g2.setColor(new Color(216, 178, 98)); // brass mug & crossed oar trim
+        g2.drawRect(46, 86, 35, 5);
+        g2.fillRect(61, 87, 6, 4);
+        g2.fillRect(51, 88, 7, 1);
+        g2.fillRect(70, 88, 7, 1);
+        g2.dispose();
+        return src;
+    }
+
+    /** Stamps Veyr Granary's slate ration chalkboard beside the door (red warning X on Force route). */
+    private static BufferedImage stampRationBoard(BufferedImage src, boolean forceBarred) {
+        if (src == null) return null;
+        Graphics2D g2 = src.createGraphics();
+        g2.setColor(new Color(30, 38, 48));
+        g2.fillRect(75, 118, 12, 13);
+        g2.setColor(new Color(48, 56, 66));
+        g2.fillRect(76, 119, 10, 11);
+        g2.setColor(new Color(210, 218, 226));
+        g2.fillRect(78, 121, 6, 1);
+        g2.fillRect(78, 124, 5, 1);
+        g2.fillRect(78, 127, 4, 1);
+        if (forceBarred) {
+            g2.setColor(new Color(176, 44, 44));
+            g2.drawLine(77, 120, 85, 129);
+            g2.drawLine(85, 120, 77, 129);
+        }
+        g2.dispose();
+        return src;
+    }
+
+    /** Weaves the Iron Company 3-bar Kalt crest onto alpine garrison banners. */
+    private static BufferedImage stampKaltBannerCrest(BufferedImage src, Color inkCol) {
+        if (src == null) return null;
+        BufferedImage out = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = out.createGraphics();
+        g2.drawImage(src, 0, 0, null);
+        g2.setColor(inkCol);
+        int cx = src.getWidth() / 2;
+        int cy = src.getHeight() / 2 - 2;
+        g2.fillRect(cx - 2, cy - 2, 5, 1);
+        g2.fillRect(cx - 2, cy,     5, 1);
+        g2.fillRect(cx - 2, cy + 2, 5, 1);
+        g2.dispose();
+        return out;
     }
 
     /** Nails dark winter shutters & cross-boards over Veyr cottage windows when Force fear spreads. */

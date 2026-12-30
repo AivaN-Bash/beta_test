@@ -96,6 +96,7 @@ public final class BattleUI {
 
         drawPortraitTimeline(g2, eng, atlas);
         drawTopRightVitals(g2, w, eng);
+        drawCutInOverlay(g2, w, eng, atlas);
 
         if (eng.breakFlashTimer > 0f && !SpringValue.reducedMotion) {
             int fa = Math.min(82, Math.round((eng.breakFlashTimer / 0.24f) * 82));
@@ -113,9 +114,15 @@ public final class BattleUI {
         g2.drawLine(46, cy, 456, cy);
         g2.drawLine(46, cy + 3, 456, cy + 3);
 
-        BufferedImage bramIcon = atlas.playerIdleDown[0];
+        // Cross-department live emotional portraits: icons immediately mirror Guard Lowered, Force, Brace & Hit!
         SpriteAtlas.AnimSet eset = atlas.actors.getOrDefault(eng.enemy.spriteKey, atlas.actors.get("knight"));
-        BufferedImage enemyIcon = eset.idleRight[0];
+        BufferedImage bramIcon = (eng.hitFlashTimer > 0f && eng.phase == CombatEngine.Phase.ENEMY_ANIM)
+            ? (eng.playerEnduring ? atlas.battleGuardL[Math.min(2, atlas.battleGuardL.length - 1)] : atlas.battleHitL[0])
+            : (eng.enemy.canLayArms() && atlas.bramWarmSmile != null ? atlas.bramWarmSmile
+                : (eng.player.isForceRoute() && atlas.bramSternFace != null ? atlas.bramSternFace : atlas.playerIdleDown[0]));
+        BufferedImage enemyIcon = (eng.enemy.canLayArms() || eng.enemy.spared)
+            ? (eset.idleCalmedRight != null && eset.idleCalmedRight.length > 0 ? eset.idleCalmedRight[0] : eset.idleRight[0])
+            : ((eng.hitFlashTimer > 0f && eng.phase == CombatEngine.Phase.PLAYER_ANIM) ? eset.hitRight[0] : eset.idleRight[0]);
 
         boolean bramNow = eng.phase != CombatEngine.Phase.ENEMY_ANIM;
         drawDiamondPortrait(g2, 74, cy, 28, bramNow ? bramIcon : enemyIcon, true, bramNow ? Theme.GOLD : Theme.WEAK_RED);
@@ -157,6 +164,73 @@ public final class BattleUI {
 
         g2.setColor(active ? Theme.IVORY : border);
         g2.drawPolygon(dia);
+    }
+
+    /** Resource-smart ZZZ-style asymmetric angled cut-in strip for Timed Brace, Guard Cracked & Guard Lowered! */
+    private void drawCutInOverlay(Graphics2D g2, int w, CombatEngine eng, SpriteAtlas atlas) {
+        if (eng.cutInTimer <= 0f || eng.cutInKind == CombatEngine.CutInKind.NONE) return;
+        float elapsed = 0.95f - eng.cutInTimer;
+        float inF = SpringValue.reducedMotion ? 1f : Math.min(1f, elapsed / 0.12f);
+        float outF = SpringValue.reducedMotion ? 1f : Math.min(1f, eng.cutInTimer / 0.22f);
+        float vis = Math.min(inF, outF);
+        if (vis <= 0.02f) return;
+
+        int slideX = SpringValue.reducedMotion ? 0 : Math.round((1f - inF) * -86f);
+        int bw = 428, bh = 58;
+        int bx = (w - bw) / 2 + slideX;
+        int by = 82;
+
+        Color accent = switch (eng.cutInKind) {
+            case BRACE -> new Color(132, 198, 240);
+            case BREAK -> Theme.GOLD;
+            case MERCY -> new Color(162, 218, 246);
+            default    -> Theme.GOLD;
+        };
+
+        Composite oldC = g2.getComposite();
+        g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, Math.min(1f, vis * 0.96f)));
+
+        // Hard solid ink offset shadow + sharp angled ZZZ parallelogram (ZERO rounded-xl or blurry drop shadows!)
+        Polygon shadow = new Polygon(
+            new int[]{bx + 16, bx + bw + 5, bx + bw - 11, bx + 5},
+            new int[]{by + 5,  by + 5,      by + bh + 5,  by + bh + 5}, 4);
+        g2.setColor(new Color(10, 9, 12, 215));
+        g2.fillPolygon(shadow);
+
+        Polygon plate = new Polygon(
+            new int[]{bx + 11, bx + bw, bx + bw - 16, bx},
+            new int[]{by,      by,      by + bh,      by + bh}, 4);
+        g2.setColor(new Color(22, 19, 28, 242));
+        g2.fillPolygon(plate);
+        g2.setColor(accent);
+        g2.drawPolygon(plate);
+
+        // Sharp left diagonal color slash band
+        Polygon slash = new Polygon(
+            new int[]{bx + 11, bx + 22, bx + 11, bx},
+            new int[]{by,      by,      by + bh, by + bh}, 4);
+        g2.fillPolygon(slash);
+
+        // Enamel sticker-rimmed emotional portrait inside cut-in notch
+        SpriteAtlas.AnimSet eset = atlas.actors.getOrDefault(eng.enemy.spriteKey, atlas.actors.get("knight"));
+        BufferedImage rawPort = switch (eng.cutInKind) {
+            case MERCY -> (eset.idleCalmedRight != null && eset.idleCalmedRight.length > 0) ? eset.idleCalmedRight[0] : eset.idleRight[0];
+            case BRACE -> atlas.battleGuardL[Math.min(2, atlas.battleGuardL.length - 1)];
+            default    -> atlas.battleSliceL[Math.min(2, atlas.battleSliceL.length - 1)];
+        };
+        BufferedImage rimPort = atlas.withStickerRim(rawPort, accent);
+        Shape oldClip = g2.getClip();
+        g2.setClip(bx + 22, by + 2, 74, bh - 4);
+        g2.drawImage(rimPort, bx - 30, by - 26, 192, 192, null);
+        g2.setClip(oldClip);
+
+        g2.setFont(Theme.SUBHEADER);
+        g2.setColor(accent);
+        g2.drawString(eng.cutInTitle, bx + 104, by + (Loc.isThai() ? 27 : 26));
+        g2.setFont(Theme.NUM_SM);
+        g2.setColor(Theme.IVORY);
+        g2.drawString(eng.cutInSub, bx + 104, by + (Loc.isThai() ? 47 : 46));
+        g2.setComposite(oldC);
     }
 
     private void drawTopRightVitals(Graphics2D g2, int w, CombatEngine eng) {
@@ -750,12 +824,21 @@ public final class BattleUI {
                                 "ตั้งรับมือเปล่า (-65% ดาเมจ, ตั้งรับจังหวะเป๊ะ -80%) หรือดื่มยาต้มลดไข้")}
             };
             Theme.drawMedievalPanel(g2, mx, my, mw, 172, true);
+            Color[] stanceBars = {
+                new Color(194, 74, 74),                                       // Attack (Blade Stance)
+                spareReady ? new Color(142, 200, 238) : Theme.GOLD,           // Talk / Offer Mercy (Open Hands)
+                new Color(204, 142, 72),                                      // Skills
+                new Color(110, 158, 200)                                      // Guard / Item
+            };
             for (int i = 0; i < items.length; i++) {
                 boolean sel = (rootCursor == i);
                 String right = (i == 1 && spareReady) ? Loc.t("MERCY", "เมตตา")
                     : (i == 3 ? (Loc.t("Tonic x", "ยา x") + eng.player.salves) : "");
-                Theme.drawListRow(g2, mx + 4, my + 6 + i * 40, mw - 8, 38,
+                int ry = my + 6 + i * 40;
+                Theme.drawListRow(g2, mx + 4, ry, mw - 8, 38,
                     items[i][0], right, items[i][1], sel, false, forceUi && i == 0);
+                g2.setColor(sel ? stanceBars[i] : new Color(stanceBars[i].getRed(), stanceBars[i].getGreen(), stanceBars[i].getBlue(), 130));
+                g2.fillRect(mx + 5, ry + 4, 3, 30);
                 if (sel) tooltip = items[i][2];
             }
         } else if (subMenu == SubMenu.GUARD_HEAL) {

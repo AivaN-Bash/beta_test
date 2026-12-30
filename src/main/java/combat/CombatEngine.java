@@ -55,7 +55,12 @@ public final class CombatEngine {
     public String battleLog = "";
     public String enemyBark = "";
     public float barkPulseTimer = 0f; // Scales dynamically with EN/TH sentence length (zero pause!)
+    public enum CutInKind { NONE, BRACE, BREAK, MERCY }
     public float cinematicTimer = 0f; // Subtle 1.07x push-in & letterbox framing on key boss psychological shifts!
+    public float hitStopTimer = 0f;   // ZZZ movement-first tactile micro-freeze on heavy breaks & Timed Brace
+    public CutInKind cutInKind = CutInKind.NONE;
+    public float cutInTimer = 0f;
+    public String cutInTitle = "", cutInSub = "";
     public String lastFloatingText = "";
     public boolean lastFloatingWeak = false;
     public boolean lastFloatingHeal = false;
@@ -208,12 +213,27 @@ public final class CombatEngine {
         return Skill.forPlayer(player.playerClass, player.classTier, player.isForceRoute());
     }
 
+    private void triggerCutIn(CutInKind kind, String title, String sub) {
+        this.cutInKind = kind;
+        this.cutInTitle = title;
+        this.cutInSub = sub;
+        this.cutInTimer = 0.95f;
+    }
+
     public void update(float dt) {
         if (breakFlashTimer > 0f) breakFlashTimer = Math.max(0f, breakFlashTimer - dt);
         if (barkPulseTimer > 0f) barkPulseTimer = Math.max(0f, barkPulseTimer - dt);
         if (cinematicTimer > 0f) cinematicTimer = Math.max(0f, cinematicTimer - dt);
+        if (cutInTimer > 0f) {
+            cutInTimer = Math.max(0f, cutInTimer - dt);
+            if (cutInTimer <= 0f) cutInKind = CutInKind.NONE;
+        }
         if (shakeTimer > 0f) shakeTimer = Math.max(0f, shakeTimer - dt);
         if (hitFlashTimer > 0f) hitFlashTimer = Math.max(0f, hitFlashTimer - dt);
+        if (hitStopTimer > 0f && !util.SpringValue.reducedMotion) {
+            hitStopTimer = Math.max(0f, hitStopTimer - dt);
+            return; // Tactile 55-68ms hit-stop freeze holds motion pose right on impact peak!
+        }
 
         if (phase == Phase.PLAYER_ANIM) {
             animTimer += dt;
@@ -245,7 +265,14 @@ public final class CombatEngine {
             if (!impactOccurredThisAnim && pFrac >= impFrac) {
                 impactOccurredThisAnim = true;
                 if (pendingShake > 0f) { shakeTimer = pendingShake; pendingShake = 0f; }
-                if (pendingBreakFlash > 0f) { breakFlashTimer = pendingBreakFlash; pendingBreakFlash = 0f; }
+                if (pendingBreakFlash > 0f) {
+                    breakFlashTimer = pendingBreakFlash;
+                    pendingBreakFlash = 0f;
+                    hitStopTimer = 0.055f;
+                    triggerCutIn(CutInKind.BREAK,
+                        Loc.t("GUARD CRACKED!", "การ์ดแตก!"),
+                        Loc.t("DEFENSE BROKEN — PRESS THE OPENING", "แนวรับพังแล้ว — ซ้ำหรือเปิดใจคุยได้เลย"));
+                }
                 if (pendingImpactSfx != null) { sfxToPlay = pendingImpactSfx; pendingImpactSfx = null; }
                 if (activePlayerDamagedEnemy || "counter_burst".equals(activePlayerVfx)) hitFlashTimer = 0.12f;
             }
@@ -651,6 +678,11 @@ public final class CombatEngine {
                 enemy.softenedThisTurn = true;
                 enemy.deepSoftenedThisTurn = true;
                 if (enemy.humanBoss) cinematicTimer = 1.45f;
+                if (enemy.canLayArms()) {
+                    triggerCutIn(CutInKind.MERCY,
+                        Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว"),
+                        Loc.t("NO BLOOD NEEDED — OFFER MERCY", "ไม่ต้องนองเลือด — เลือกวางอาวุธได้เลย"));
+                }
                 lastFloatingText = enemy.canLayArms() ? Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว")
                     : (clueBoost ? Loc.t("CLUE HIT HOME!", "เบาะแสตรงจุด!") : Loc.t("LISTENING...", "กำลังตั้งใจฟัง..."));
                 lastFloatingHeal = true;
@@ -666,6 +698,11 @@ public final class CombatEngine {
                 enemy.enraged = false;
                 enemy.softenedThisTurn = true;
                 if (enemy.humanBoss && enemy.canLayArms()) cinematicTimer = 1.45f;
+                if (enemy.canLayArms()) {
+                    triggerCutIn(CutInKind.MERCY,
+                        Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว"),
+                        Loc.t("NO BLOOD NEEDED — OFFER MERCY", "ไม่ต้องนองเลือด — เลือกวางอาวุธได้เลย"));
+                }
                 lastFloatingText = enemy.canLayArms() ? Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว") : Loc.t("HESITATES...", "เริ่มลังเล...");
                 lastFloatingHeal = true;
                 activePlayerVfx = "talk_hesitate";
@@ -911,6 +948,10 @@ public final class CombatEngine {
                 + (bonusSp > 0 ? ("  +" + bonusSp + " SP") : "");
             pendingShake = 0.04f;
             pendingImpactSfx = "brace_deflect";
+            hitStopTimer = 0.068f;
+            triggerCutIn(CutInKind.BRACE,
+                Loc.t("TIMED BRACE!", "ตั้งรับเป๊ะ!"),
+                Loc.t("ENEMY EXPOSED — NEXT TALK BOOSTED", "ศัตรูเสียหลัก — เปิดใจคุยเทิร์นหน้าแรงขึ้น!"));
             battleLog = TsvDialogueLoader.text("BARK_BRACE_WIN",
                 "Timed Brace! Cut blow by 80% (-" + dmg + " HP, +16 SP total) — enemy Off Balance for Talk!",
                 "ตั้งรับจังหวะเป๊ะ! ลดดาเมจ 80% (-" + dmg + " HP, รวม +16 SP) — ศัตรูเสียจังหวะ เปิดช่องคุยเทิร์นหน้า!");

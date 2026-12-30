@@ -516,6 +516,18 @@ public final class HD2DRenderer {
             }
         }
 
+        // ZZZ Diegetic World Graphic Design: Three-Dot Kalt Siege Proclamation Placards flush on alpine walls!
+        BufferedImage kaltSign = (veyrBarred && atlas.kaltNoticeForce != null) ? atlas.kaltNoticeForce : atlas.kaltNoticeNormal;
+        if (kaltSign != null) {
+            if (map.id == MapId.GORGE_BRIDGE) {
+                g2.drawImage(kaltSign, 11 * tile - camX + 10, 5 * tile - camY + 6, 28, 36, null);
+            } else if (map.id == MapId.VEYR_GRANARY) {
+                g2.drawImage(kaltSign, 11 * tile - camX + 10, 9 * tile - camY + 4, 28, 36, null);
+            } else if (map.id == MapId.VEYR_BARRACKS) {
+                g2.drawImage(kaltSign, 6 * tile - camX + 10, 1 * tile - camY + 8, 28, 36, null);
+            }
+        }
+
         // Standing Props (skip flat ground decals & floor rugs already drawn below characters!)
         for (WorldProp pr : map.props) {
             if (pr.kind == PropKind.FROST_PATCH || pr.kind == PropKind.WOOD_STAIRS
