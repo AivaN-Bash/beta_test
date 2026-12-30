@@ -154,41 +154,31 @@ public final class DialogueUI {
             BufferedImage[] arr = atlas.actors.get("tavern_a").idleRight;
             return arr[f % arr.length];
         }
-        if (s.contains("nora") || s.contains("โนรา") || s.contains("edith") || s.contains("resident") || s.contains("อีดิธ") || s.contains("ชาวเมือง")) {
-            BufferedImage[] arr = atlas.actors.get("peasant").idleRight;
-            return arr[f % arr.length];
-        }
-        if (s.contains("aldric") || s.contains("garrick") || s.contains("tomasz")
-            || s.contains("rowan") || s.contains("orin") || s.contains("willem")
-            || s.contains("อัลดริก") || s.contains("การ์ริก") || s.contains("โทมัสซ์")
-            || s.contains("โรแวน") || s.contains("อริน") || s.contains("วิลเล็ม")) {
-            BufferedImage[] arr = atlas.actors.get("villager_m").idleRight;
-            return arr[f % arr.length];
-        }
-        if (s.contains("courier") || s.contains("henrik") || s.contains("คนส่งสาร") || s.contains("เฮนริก")) {
-            BufferedImage[] arr = atlas.actors.get("tavern_b").idleRight;
-            return arr[f % arr.length];
-        }
-        if (s.contains("voss") || s.contains("วอสส์")) {
-            BufferedImage[] arr = atlas.actors.get("rogue").idleRight;
-            return arr[f % arr.length];
-        }
-        if (s.contains("lookout") || s.contains("ยามตรวจ")) return atlas.actors.get("orc_rogue").idleLeft[f % 4];
-        if (s.contains("dain") || s.contains("เดน")) {
-            BufferedImage[] arr = atlas.actors.get("knight").idleRight;
-            return arr[f % arr.length];
-        }
-        if (s.contains("soren") || s.contains("โซเรน")) {
-            BufferedImage[] arr = atlas.actors.get("soren").idleRight;
-            return arr[f % arr.length];
-        }
-        if (s.contains("prowler") || s.contains("มือมีด") || s.contains("นักซุ่ม")) return atlas.actors.get("skel_rogue").idleLeft[f % 4];
-        if (s.contains("marauder") || s.contains("โจรหิว")) return atlas.actors.get("orc_warrior").idleLeft[f % 4];
-        if (s.contains("scavenger") || s.contains("โจรลุ่ม")) return atlas.actors.get("orc_rogue").idleLeft[f % 4];
-        if (s.contains("wraith") || s.contains("วิญญาณ") || s.contains("remnant")) return atlas.actors.get("skel_mage").idleLeft[f % 4];
-        if (s.contains("deserter") || s.contains("ทหารหนีทัพ") || s.contains("เดนทัพ")) {
-            return atlas.actors.get("skel_warrior").idleLeft[f % 4];
-        }
+        if (s.contains("nora") || s.contains("โนรา")) return pickFrame(atlas, "peasant", f);
+        if (s.contains("edith") || s.contains("resident") || s.contains("อีดิธ") || s.contains("ชาวเมือง")) return pickFrame(atlas, "edith", f);
+        if (s.contains("tomasz") || s.contains("โทมัสซ์")) return pickFrame(atlas, "tomasz", f);
+        if (s.contains("rowan") || s.contains("โรแวน")) return pickFrame(atlas, "rowan", f);
+        if (s.contains("garrick") || s.contains("การ์ริก")) return pickFrame(atlas, "garrick", f);
+        if (s.contains("willem") || s.contains("วิลเล็ม")) return pickFrame(atlas, "willem", f);
+        if (s.contains("orin") || s.contains("อริน")) return pickFrame(atlas, "orin", f);
+        if (s.contains("aldric") || s.contains("อัลดริก")) return pickFrame(atlas, "villager_m", f);
+        if (s.contains("courier") || s.contains("คนส่งสาร")) return pickFrame(atlas, "courier", f);
+        if (s.contains("henrik") || s.contains("เฮนริก")) return pickFrame(atlas, "tavern_b", f);
+        if (s.contains("voss") || s.contains("วอสส์")) return pickFrame(atlas, "rogue", f);
+        if (s.contains("lookout") || s.contains("ยามตรวจ")) return pickFrame(atlas, "ration_lookout", f);
+        if (s.contains("dain") || s.contains("เดน")) return pickFrame(atlas, "knight", f);
+        if (s.contains("soren") || s.contains("โซเรน")) return pickFrame(atlas, "soren", f);
+        if (s.contains("prowler") || s.contains("มือมีด") || s.contains("นักซุ่ม")) return pickFrame(atlas, "gorge_prowler", f);
+        if (s.contains("marauder") || s.contains("โจรหิว")) return pickFrame(atlas, "snow_marauder", f);
+        if (s.contains("scavenger") || s.contains("โจรลุ่ม")) return pickFrame(atlas, "mire_scavenger", f);
+        if (s.contains("wraith") || s.contains("วิญญาณ") || s.contains("remnant")) return pickFrame(atlas, "siege_remnant", f);
+        if (s.contains("deserter") || s.contains("ทหารหนีทัพ") || s.contains("เดนทัพ")) return pickFrame(atlas, "kalt_deserter", f);
         return null;
+    }
+
+    private static BufferedImage pickFrame(SpriteAtlas atlas, String key, int f) {
+        SpriteAtlas.AnimSet set = atlas.actors.get(key);
+        if (set == null || set.idleRight == null || set.idleRight.length == 0) return null;
+        return set.idleRight[f % set.idleRight.length];
     }
 }

@@ -30,6 +30,9 @@ public final class HD2DRenderer {
     private final BufferedImage coldLanternGlow;
     private final BufferedImage runeFrostGlow;
     private final BufferedImage warmSunGlow;
+    private final BufferedImage barracksEmberGlow;
+    private final BufferedImage sluiceChasmLeft, sluiceChasmRight, sluiceMist;
+    private final BufferedImage tiltShiftTop, tiltShiftBottom;
 
     private static final class DrawableItem {
         final int sortY;
@@ -42,7 +45,22 @@ public final class HD2DRenderer {
         this.lanternGlow     = buildRadialGlow(230, new Color(255, 188, 96, 114), new Color(240, 146, 48, 0));
         this.coldLanternGlow = buildRadialGlow(210, new Color(188, 206, 224, 72), new Color(120, 152, 188, 0));
         this.runeFrostGlow   = buildRadialGlow(220, new Color(102, 186, 255, 108), new Color(64, 132, 224, 0));
-        this.warmSunGlow     = buildRadialGlow(420, new Color(255, 224, 166, 56), new Color(255, 200, 120, 0));
+        this.warmSunGlow       = buildRadialGlow(420, new Color(255, 224, 166, 56), new Color(255, 200, 120, 0));
+        this.barracksEmberGlow = buildRadialGlow(260, new Color(238, 128, 60, 48), new Color(214, 102, 46, 0));
+        this.sluiceChasmLeft   = buildLinearGrad(260, 4, true,  new Color(8, 16, 30, 112), new Color(8, 16, 30, 0));
+        this.sluiceChasmRight  = buildLinearGrad(260, 4, true,  new Color(8, 16, 30, 0), new Color(8, 16, 30, 112));
+        this.sluiceMist        = buildLinearGrad(4, 160, false, new Color(168, 212, 246, 0), new Color(152, 200, 238, 56));
+        this.tiltShiftTop      = buildLinearGrad(4, 114, false, new Color(12, 13, 16, 168), new Color(12, 13, 16, 0));
+        this.tiltShiftBottom   = buildLinearGrad(4, 128, false, new Color(12, 13, 16, 0), new Color(12, 13, 16, 192));
+    }
+
+    private BufferedImage buildLinearGrad(int w, int h, boolean horiz, Color c0, Color c1) {
+        BufferedImage img = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = img.createGraphics();
+        g2.setPaint(horiz ? new GradientPaint(0, 0, c0, w, 0, c1) : new GradientPaint(0, 0, c0, 0, h, c1));
+        g2.fillRect(0, 0, w, h);
+        g2.dispose();
+        return img;
     }
 
     private BufferedImage buildRadialGlow(int size, Color inner, Color outer) {
@@ -539,8 +557,7 @@ public final class HD2DRenderer {
             renderQueue.add(new DrawableItem(pr.sortY, () -> drawProp(g2, pr, fCamX, fCamY, tile, timeSec, isAlpine, emptyRack, onPaved, fMapId, veyrBarred)));
         }
 
-        // NPCs (exact 1:1 native 96x96 chibi scaling + natural 2.8 FPS blink & tabletop focus/hostile 1px rims!)
-        int idleIdx = ((int) (timeSec * 2.8)) % 6;
+        // Living Wandering/Patrolling NPCs (exact 1:1 native 96x96 chibi scaling, staggered blinks & 4F walk cycles!)
         final Color hostileRim = new Color(218, 86, 86, 185);
         final Color talkRim    = new Color(242, 214, 146, 205);
         final Color bramRim    = new Color(244, 236, 220, 175);
@@ -554,15 +571,27 @@ public final class HD2DRenderer {
                 int nx = npc.worldX - fCamX;
                 int ny = npc.worldY - fCamY;
                 drawShadow(g2, nx + 7, ny + 35, 34, 11);
+                if (npc.moving) {
+                    // Subtle animated footstep dust / alpine snow fleck trailing walking NPC boots!
+                    g2.setColor(map.id.alpine ? new Color(214, 226, 238, 128) : new Color(184, 166, 134, 112));
+                    int stepSide = (npc.direction == entity.Direction.LEFT) ? 30 : 12;
+                    g2.fillRect(nx + stepSide, ny + 38, 4, 3);
+                }
                 SpriteAtlas.AnimSet set = atlas.actors.getOrDefault(npc.spriteKey, atlas.actors.get("peasant"));
-                BufferedImage frame = set.idleRight[idleIdx % set.idleRight.length];
+                boolean faceLeft = (npc.direction == entity.Direction.LEFT);
+                BufferedImage[] seq = npc.moving
+                    ? (faceLeft ? set.runLeft : set.runRight)
+                    : (faceLeft ? set.idleLeft : set.idleRight);
+                int fIdx = npc.moving
+                    ? ((int) (npc.walkAnimTime * 7.0f)) % seq.length
+                    : ((int) (timeSec * 2.8f + Math.abs(npc.id.hashCode() % 7))) % seq.length;
+                BufferedImage frame = seq[fIdx];
                 if (npc.triggersCombat) frame = atlas.withStickerRim(frame, hostileRim);
                 else if (nearPlayer) frame = atlas.withStickerRim(frame, talkRim);
                 if (frame.getWidth() <= 32) {
-                    int drawSize = 64; // exact 2x integer for 32x32 wild creatures
+                    int drawSize = 64;
                     g2.drawImage(frame, nx + (tile - drawSize) / 2, ny + tile - drawSize + 4, drawSize, drawSize, null);
                 } else {
-                    // Exact 1:1 native integer (96x96) for high-detail Japanese chibi cast (footY=86 resting on shadow at ny+42!)
                     g2.drawImage(frame, nx - 24, ny - 44, 96, 96, null);
                 }
                 if (drawPlayerAndTags) {
@@ -679,16 +708,10 @@ public final class HD2DRenderer {
                 g2.fillRect(Math.round(mx), Math.round(my), 2, 2);
             }
         } else if (map.id == MapId.VEYR_BARRACKS) {
-            // Soot-darkened garrison courtyard perimeter + smooth feathered iron-brazier ember wash (ZERO hard oval seam!)
-            g2.setPaint(new GradientPaint(0, 0, new Color(24, 18, 16, 48), 0, screenH, new Color(18, 14, 14, 62)));
+            // Boot-cached soot wash + feathered iron-brazier ember bloom (zero per-frame GradientPaint alloc!)
+            g2.setColor(new Color(22, 16, 15, 54));
             g2.fillRect(0, 0, screenW, screenH);
-            Paint oldP = g2.getPaint();
-            g2.setPaint(new RadialGradientPaint(
-                new Point2D.Float(screenW * 0.5f, screenH * 0.52f), 340f,
-                new float[]{0f, 0.45f, 1f},
-                new Color[]{new Color(238, 128, 60, 48), new Color(214, 102, 46, 20), new Color(214, 102, 46, 0)}));
-            g2.fillRect(screenW / 2 - 340, screenH / 2 - 320, 680, 680);
-            g2.setPaint(oldP);
+            g2.drawImage(barracksEmberGlow, screenW / 2 - 340, screenH / 2 - 320, 680, 680, null);
         } else if (map.id == MapId.VEYR_KEEP) {
             // Stark cold blue winter moonlight shafts pouring diagonally across flagstones & war table!
             Composite oldC = g2.getComposite();
@@ -698,14 +721,11 @@ public final class HD2DRenderer {
             g2.fillPolygon(new Polygon(new int[]{740, 860, 1050, 910}, new int[]{0, 0, screenH, screenH}, 4));
             g2.setComposite(oldC);
         } else if (map.id == MapId.SLUICE_BRIDGE) {
-            // Visible abyssal glacier gorge depth along left & right flanks + rising frost mist
-            g2.setPaint(new GradientPaint(0, 0, new Color(8, 16, 30, 112), 260, 0, new Color(8, 16, 30, 0)));
-            g2.fillRect(0, 0, 260, screenH);
-            g2.setPaint(new GradientPaint(screenW - 260, 0, new Color(8, 16, 30, 0), screenW, 0, new Color(8, 16, 30, 112)));
-            g2.fillRect(screenW - 260, 0, 260, screenH);
+            // Boot-cached abyssal glacier gorge depth flanks + rising frost mist (zero per-frame GradientPaint!)
+            g2.drawImage(sluiceChasmLeft, 0, 0, 260, screenH, null);
+            g2.drawImage(sluiceChasmRight, screenW - 260, 0, 260, screenH, null);
             float mistShift = (float) Math.sin(timeSec * 0.65) * 40f;
-            g2.setPaint(new GradientPaint(0, screenH - 160, new Color(168, 212, 246, 0), 0, screenH, new Color(152, 200, 238, 56)));
-            g2.fillRect(Math.round(-40 + mistShift), screenH - 160, screenW + 80, 160);
+            g2.drawImage(sluiceMist, Math.round(-40 + mistShift), screenH - 160, screenW + 80, 160, null);
         }
 
         // Map ambient grade + subtle coldness wash from violence (Story Bible Sec. 6!)
@@ -725,11 +745,9 @@ public final class HD2DRenderer {
         // Alpine Snowfall on mountain maps; warm drifting embers ONLY if map has active lit fire!
         particles.draw(g2, map.fogDensity, map.hasWarmFire() && map.id != MapId.BRAM_HOME, map.id.alpine && !map.interior);
 
-        // Octopath HD-2D tilt-shift depth-of-field edge bands
-        g2.setPaint(new GradientPaint(0, 0, new Color(12, 13, 16, 168), 0, 114, new Color(12, 13, 16, 0)));
-        g2.fillRect(0, 0, screenW, 114);
-        g2.setPaint(new GradientPaint(0, screenH - 128, new Color(12, 13, 16, 0), 0, screenH, new Color(12, 13, 16, 192)));
-        g2.fillRect(0, screenH - 128, screenW, 128);
+        // Boot-cached Octopath HD-2D tilt-shift depth-of-field edge bands
+        g2.drawImage(tiltShiftTop, 0, 0, screenW, 114, null);
+        g2.drawImage(tiltShiftBottom, 0, screenH - 128, screenW, 128, null);
     }
 
     private void drawProp(Graphics2D g2, WorldProp pr, int camX, int camY, int tile, float timeSec, boolean alpine, boolean emptyRack, boolean onPaved, MapId mapId, boolean veyrBarred) {

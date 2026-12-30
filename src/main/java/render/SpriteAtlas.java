@@ -810,10 +810,9 @@ public final class SpriteAtlas {
     }
 
     private void loadActorAnimations() {
-        String a = CRAWLER + "actors/";
         String c = "resources/sprites/chibi/";
 
-        // High-Craft Frame-by-Frame TFT-Style Japanese Chibi Cast & All 4 Bosses!
+        // High-Craft 96x96 Frame-by-Frame TFT-Style Japanese Chibi Story Cast & All 4 Bosses!
         actors.put("soren",      buildChibiBossStrip(c + "soren"));
         actors.put("rogue",      buildChibiBossStrip(c + "voss"));
         actors.put("marta",      buildChibiBossStrip(c + "marta"));
@@ -823,31 +822,37 @@ public final class SpriteAtlas {
         actors.put("villager_m", buildChibiNpcStrip(c + "aldric_idle.png"));
         actors.put("tavern_b",   buildChibiNpcStrip(c + "henrik_idle.png"));
 
-        // Authentic Hand-Pixelled Pixel Crawler Monster Crews with reinforced #19141E dark ink outlines!
-        actors.put("wizzard", new AnimSet(
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "wizzard_idle.png", 32, 32)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "wizzard_run.png", 64, 64)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "wizzard_death.png", 64, 32))));
-        actors.put("orc_rogue", new AnimSet(
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_rogue_idle.png", 32, 32)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_rogue_run.png", 64, 64)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_rogue_death.png", 64, 64))));
-        actors.put("orc_warrior", new AnimSet(
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_warrior_idle.png", 32, 32)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_warrior_run.png", 64, 64)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_warrior_death.png", 96, 80))));
-        actors.put("skel_warrior", new AnimSet(
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_warrior_idle.png", 32, 32)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_warrior_run.png", 64, 64)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_warrior_death.png", 64, 48))));
-        actors.put("skel_rogue", new AnimSet(
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_rogue_idle.png", 32, 32)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_rogue_run.png", 64, 64)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_rogue_death.png", 64, 64))));
-        actors.put("skel_mage", new AnimSet(
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_mage_idle.png", 32, 32)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_mage_run.png", 64, 64)),
-            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_mage_death.png", 64, 64))));
+        // 7 Unique Biome-Matched Townspeople Variants (zero clones; Veyr villagers dressed for blizzard!)
+        actors.put("edith",      buildChibiNpcStrip(c + "edith_idle.png"));
+        actors.put("tomasz",     buildChibiNpcStrip(c + "tomasz_idle.png"));
+        actors.put("courier",    buildChibiNpcStrip(c + "courier_idle.png"));
+        actors.put("rowan",      buildChibiNpcStrip(c + "rowan_idle.png"));
+        actors.put("garrick",    buildChibiNpcStrip(c + "garrick_idle.png"));
+        actors.put("willem",     buildChibiNpcStrip(c + "willem_idle.png"));
+        actors.put("orin",       buildChibiNpcStrip(c + "orin_idle.png"));
+
+        // 6 Redesigned Grounded Medieval-Winter TFT-Chibi Regional Encounters (ZERO green orcs / cartoon skeletons!)
+        AnimSet mireScav  = buildChibiBossStrip(c + "mire_scavenger");
+        AnimSet rationLk  = buildChibiBossStrip(c + "ration_lookout");
+        AnimSet gorgePrw  = buildChibiBossStrip(c + "gorge_prowler");
+        AnimSet snowMar   = buildChibiBossStrip(c + "snow_marauder");
+        AnimSet kaltDes   = buildChibiBossStrip(c + "kalt_deserter");
+        AnimSet siegeRem  = buildChibiBossStrip(c + "siege_remnant");
+
+        actors.put("mire_scavenger", mireScav);
+        actors.put("ration_lookout", rationLk);
+        actors.put("gorge_prowler",  gorgePrw);
+        actors.put("snow_marauder",  snowMar);
+        actors.put("kalt_deserter",  kaltDes);
+        actors.put("siege_remnant",  siegeRem);
+
+        // Legacy key aliases mapped cleanly to redesigned TFT-chibi sets so zero green orcs ever appear!
+        actors.put("orc_rogue",    rationLk);
+        actors.put("orc_warrior",  snowMar);
+        actors.put("skel_rogue",   gorgePrw);
+        actors.put("skel_warrior", kaltDes);
+        actors.put("skel_mage",    siegeRem);
+        actors.put("wizzard",      siegeRem);
     }
 
     private void loadRealTilesAndProps() {

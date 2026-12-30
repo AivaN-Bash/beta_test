@@ -140,12 +140,12 @@ public final class MapFactory {
         m.addProp(27, 3, PropKind.TREE_OAK_GOLD);
 
         // Calm, lived-in village cast (more NPCs wait INSIDE the Tavern & Clinic!)
-        m.npcs.add(new NPC("courier_npc", "Courier", "FROSTBITTEN", "tavern_b", 14, 17, TILE, false, false, null));
+        m.npcs.add(new NPC("courier_npc", "Courier", "FROSTBITTEN", "courier", 14, 17, TILE, false, false, null));
         m.npcs.add(new NPC("aldric", "Aldric", "OLD FERRYMAN", "villager_m", 15, 11, TILE, false, false, null));
-        m.npcs.add(new NPC("pier_peddler", "Nora", "MARKET STALL", "tavern_a", 21, 10, TILE, true, false, null));
-        m.npcs.add(new NPC("pier_angler", "Garrick", "RIVER ANGLER", "villager_m", 6, 15, TILE, false, false, null));
+        m.npcs.add(new NPC("pier_peddler", "Nora", "MARKET STALL", "peasant", 21, 10, TILE, true, false, null));
+        m.npcs.add(new NPC("pier_angler", "Garrick", "RIVER ANGLER", "garrick", 6, 15, TILE, false, false, null));
         // Finite visible encounter #1 guarding the notched ferry tally on the east riverbank!
-        m.npcs.add(new NPC("mire_scavenger", "Marsh Scavenger", "RIVERBANK RAIDER", "orc_rogue", 24, 11, TILE, false, true, "mire_scavenger"));
+        m.npcs.add(new NPC("mire_scavenger", "Marsh Scavenger", "RIVERBANK RAIDER", "mire_scavenger", 24, 11, TILE, false, true, "mire_scavenger"));
         m.clues.add(new GameMap.WorldClue("old_ferry_tally", 25, 13, "Notched River Tally",
             "Wedged beside the mossy riverbank log lies a waterlogged oak ferry tally—notched three times on the rim and tied with the courier's frayed bootlace.",
             "River Tally — The courier fled a patrol on the pass; starving scavengers moved in behind the sealed bridge."));
@@ -210,9 +210,9 @@ public final class MapFactory {
         m.addProp(16, 11, PropKind.POTTED_FLOWERS);
 
         // Tavern Cast: Barkeep Rowan (talkable across bar counter!), Alpine Trader Henrik (clear of stool!), Bargeman Orin!
-        m.npcs.add(new NPC("tavern_barkeep", "Rowan", "BARKEEP", "villager_m", 4, 5, TILE, false, false, null));
+        m.npcs.add(new NPC("tavern_barkeep", "Rowan", "BARKEEP", "rowan", 4, 5, TILE, false, false, null));
         m.npcs.add(new NPC("tavern_trader", "Henrik", "ALPINE TRADER", "tavern_b", 11, 9, TILE, false, false, null));
-        m.npcs.add(new NPC("tavern_bargeman", "Orin", "BARGEMAN", "villager_m", 5, 9, TILE, false, false, null));
+        m.npcs.add(new NPC("tavern_bargeman", "Orin", "BARGEMAN", "orin", 5, 9, TILE, false, false, null));
 
         m.addWaypoint(new Waypoint(9, 12, "LOWLAND PIER (EXIT)", MapId.LOWLAND_PIER, 4, 14, false));
         return m;
@@ -262,7 +262,7 @@ public final class MapFactory {
         m.addProp(5, 9, PropKind.POTTED_FLOWERS);
 
         // Recovering Patient inside Hana's Clinic (clear of bedside lamp!)
-        m.npcs.add(new NPC("clinic_patient", "Old Willem", "PATIENT", "villager_m", 5, 6, TILE, false, false, null));
+        m.npcs.add(new NPC("clinic_patient", "Old Willem", "PATIENT", "willem", 5, 6, TILE, false, false, null));
 
         // Story Bible Act I Clues anchored DIRECTLY ON Hana's Clinic Desk (zero floating floor crosshairs!)
         m.clues.add(new GameMap.WorldClue("hana_satchel", 10, 6, "Hana's Open Satchel",
@@ -379,7 +379,7 @@ public final class MapFactory {
 
         m.npcs.add(new NPC("voss_npc", "Voss", "BRIDGE GUARD", "rogue", 12, 9, TILE, false, true, "voss"));
         // Finite visible encounter #2 lurking in the southeast frost-hollow beside Hana's linen trail!
-        m.npcs.add(new NPC("gorge_prowler", "Gorge Prowler", "STRANDED SCOUT", "skel_rogue", 20, 15, TILE, false, true, "gorge_prowler"));
+        m.npcs.add(new NPC("gorge_prowler", "Gorge Prowler", "STRANDED SCOUT", "gorge_prowler", 20, 15, TILE, false, true, "gorge_prowler"));
 
         // Clues anchored directly on the bridgehead lantern post & southeast snowy boulder!
         m.clues.add(new GameMap.WorldClue("rule_one_post", 15, 15, "Three-Dot Iron Spike",
@@ -480,12 +480,12 @@ public final class MapFactory {
         m.addProp(21, 17, PropKind.BUSH_FROST);
         m.addProp(13, 14, PropKind.FROST_PATCH);
 
-        // Reactive Veyr townsfolk + Patrol + Boss #2 Marta (classic Pixel Crawler silhouettes!)
-        m.npcs.add(new NPC("veyr_villager", "Edith", "VEYR RESIDENT", "peasant", 9, 12, TILE, true, false, null));
-        m.npcs.add(new NPC("veyr_shoveler", "Tomasz", "TOWNSPERSON", "villager_m", 16, 14, TILE, false, false, null));
-        m.npcs.add(new NPC("ration_lookout", "Ration Lookout", "MILITIA", "orc_rogue", 18, 13, TILE, false, true, "ration_lookout"));
+        // Reactive Veyr townsfolk + Patrol + Boss #2 Marta (unified winter TFT-chibi cast!)
+        m.npcs.add(new NPC("veyr_villager", "Edith", "VEYR RESIDENT", "edith", 9, 12, TILE, true, false, null));
+        m.npcs.add(new NPC("veyr_shoveler", "Tomasz", "TOWNSPERSON", "tomasz", 16, 14, TILE, false, false, null));
+        m.npcs.add(new NPC("ration_lookout", "Ration Lookout", "MILITIA", "ration_lookout", 18, 13, TILE, false, true, "ration_lookout"));
         // Finite visible encounter #4 cornered on the northwest snowbank beside Hana's empty fever-bark tin!
-        m.npcs.add(new NPC("snow_marauder", "Snow Marauder", "STARVED DRIFTER", "orc_warrior", 4, 5, TILE, false, true, "snow_marauder"));
+        m.npcs.add(new NPC("snow_marauder", "Snow Marauder", "STARVED DRIFTER", "snow_marauder", 4, 5, TILE, false, true, "snow_marauder"));
         m.npcs.add(new NPC("marta_npc", "Marta", "GRANARY WARDEN", "marta", 13, 7, TILE, true, true, "marta"));
 
         // Clues anchored directly ON the hayloft straw pile, granary porch crate & northwest snow boulder!
@@ -571,9 +571,9 @@ public final class MapFactory {
         m.addProp(8, 12, PropKind.FROST_PATCH);
         m.addProp(19, 9, PropKind.FROST_PATCH);
 
-        m.npcs.add(new NPC("kalt_deserter", "Kalt Deserter", "OLD 3RD COMPANY", "skel_warrior", 10, 7, TILE, false, true, "kalt_deserter"));
+        m.npcs.add(new NPC("kalt_deserter", "Kalt Deserter", "OLD 3RD COMPANY", "kalt_deserter", 10, 7, TILE, false, true, "kalt_deserter"));
         // Finite visible encounter #6 guarding a torn Kalt journal margin in the south snow hollow!
-        m.npcs.add(new NPC("siege_remnant", "Glacier Wraith", "FROST-WEIR ECHO", "skel_mage", 7, 17, TILE, false, true, "siege_remnant"));
+        m.npcs.add(new NPC("siege_remnant", "Glacier Wraith", "FROST-WEIR ECHO", "siege_remnant", 7, 17, TILE, false, true, "siege_remnant"));
         m.npcs.add(new NPC("dain_npc", "Capt. Dain", "BARRACKS WARDEN", "knight", 21, 10, TILE, false, true, "dain"));
 
         // Clues anchored directly ON the supply crate, courtyard bench & frosted snow-hollow brush!

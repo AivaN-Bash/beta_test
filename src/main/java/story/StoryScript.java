@@ -637,23 +637,23 @@ public final class StoryScript {
         return switch (enemyId) {
             case "voss" -> buildEnemy("voss", "VOSS", "Bridge Guard", "rogue", true, false,
                 76, 13, 6, 11, 54, EnumSet.of(DamageType.BLUNT, DamageType.CHIME), EnumSet.of(DamageType.PIERCE), 4);
-            case "ration_lookout" -> buildEnemy("ration_lookout", "RATION LOOKOUT", "Veyr Militia", "orc_rogue", false, false,
+            case "ration_lookout" -> buildEnemy("ration_lookout", "RATION LOOKOUT", "Veyr Militia", "ration_lookout", false, false,
                 68, 14, 7, 13, 52, EnumSet.of(DamageType.EMBER, DamageType.SLASH), EnumSet.of(DamageType.BLUNT), 3);
             case "marta" -> buildEnemy("marta", "MARTA", "Granary Warden", "marta", true, true,
                 116, 16, 10, 11, 78, EnumSet.of(DamageType.PIERCE, DamageType.EMBER, DamageType.CHIME), EnumSet.of(DamageType.SLASH, DamageType.BLUNT), 5);
-            case "kalt_deserter" -> buildEnemy("kalt_deserter", "KALT DESERTER", "Old 3rd Company", "skel_warrior", false, false,
+            case "kalt_deserter" -> buildEnemy("kalt_deserter", "KALT DESERTER", "Old 3rd Company", "kalt_deserter", false, false,
                 92, 16, 9, 12, 60, EnumSet.of(DamageType.BLUNT, DamageType.CHIME, DamageType.EMBER), EnumSet.of(DamageType.PIERCE), 3);
             case "dain" -> buildEnemy("dain", "CAPT. DAIN", "Barracks Warden", "knight", true, false,
                 142, 19, 12, 11, 96, EnumSet.of(DamageType.CHIME, DamageType.EMBER, DamageType.BLUNT), EnumSet.of(DamageType.SLASH, DamageType.PIERCE), 5);
             case "soren" -> buildEnemy("soren", "SOREN", "The Ledger's Heir", "soren", true, false,
                 235, 22, 13, 15, 160, EnumSet.of(DamageType.CHIME, DamageType.BLUNT, DamageType.EMBER), EnumSet.of(DamageType.SLASH, DamageType.PIERCE), 6);
-            case "mire_scavenger" -> buildEnemy("mire_scavenger", "MARSH SCAVENGER", "Riverbank Raider", "orc_rogue", false, false,
+            case "mire_scavenger" -> buildEnemy("mire_scavenger", "MARSH SCAVENGER", "Riverbank Raider", "mire_scavenger", false, false,
                 52, 11, 5, 10, 38, EnumSet.of(DamageType.EMBER, DamageType.BLUNT), EnumSet.noneOf(DamageType.class), 2);
-            case "gorge_prowler" -> buildEnemy("gorge_prowler", "GORGE PROWLER", "Stranded Scout", "skel_rogue", false, false,
+            case "gorge_prowler" -> buildEnemy("gorge_prowler", "GORGE PROWLER", "Stranded Scout", "gorge_prowler", false, false,
                 72, 14, 7, 13, 52, EnumSet.of(DamageType.SLASH, DamageType.EMBER), EnumSet.of(DamageType.PIERCE), 3);
-            case "snow_marauder" -> buildEnemy("snow_marauder", "SNOW MARAUDER", "Starved Drifter", "orc_warrior", false, false,
+            case "snow_marauder" -> buildEnemy("snow_marauder", "SNOW MARAUDER", "Starved Drifter", "snow_marauder", false, false,
                 94, 17, 9, 13, 64, EnumSet.of(DamageType.PIERCE, DamageType.EMBER), EnumSet.of(DamageType.BLUNT), 3);
-            case "siege_remnant" -> buildEnemy("siege_remnant", "GLACIER WRAITH", "Frost-Weir Echo", "skel_mage", false, false,
+            case "siege_remnant" -> buildEnemy("siege_remnant", "GLACIER WRAITH", "Frost-Weir Echo", "siege_remnant", false, false,
                 116, 19, 11, 14, 84, EnumSet.of(DamageType.EMBER, DamageType.CHIME), EnumSet.of(DamageType.PIERCE), 3);
             default -> createEnemy("mire_scavenger");
         };

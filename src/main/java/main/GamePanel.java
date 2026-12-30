@@ -473,6 +473,11 @@ public final class GamePanel extends JPanel implements Runnable {
             player.spriteCounter = 0;
         }
 
+        // Living world: townsfolk gently stroll work zones & regional foes patrol choke points!
+        for (NPC n : map.npcs) {
+            n.updateWander(dt, map, player, MapFactory.TILE);
+        }
+
         if (keyH.consumeConfirm()) {
             NPC nearNpc = cChecker.findFacingOrNearbyNpc(player, map);
             if (nearNpc != null) {
@@ -580,6 +585,8 @@ public final class GamePanel extends JPanel implements Runnable {
     }
 
     private void startDialogue(NPC npc) {
+        npc.moving = false;
+        npc.faceToward(player.worldX, player.worldY);
         activeNpcId = npc.id;
         List<DialogueNode> lines = StoryScript.buildNpcDialogue(npc.id, player, story);
         dialogueUI.start(lines);
