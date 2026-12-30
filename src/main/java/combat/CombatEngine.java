@@ -3,6 +3,7 @@ package combat;
 import entity.Player;
 import java.util.ArrayList;
 import java.util.List;
+import story.Loc;
 import util.UtilityTool;
 
 /**
@@ -92,8 +93,13 @@ public final class CombatEngine {
         this.wildEncounter = wildEncounter;
         this.enemy.scaleTo(player.stats.level, difficulty);
         EnemyAI.prepareNextIntent(enemy, player, difficulty, turnNumber);
-        this.battleLog = enemy.name + " (" + enemy.title + ") blocks your path.";
-        setEnemyBark(enemy.currentTell() != null ? enemy.currentTell().enemyLine : "\"Stay back.\"", false);
+        String enName = Loc.enemyName(enemy.id, enemy.name);
+        String enTitle = Loc.enemyTitle(enemy.id, enemy.title);
+        this.battleLog = Loc.t(
+            enName + " (" + enTitle + ") blocks your path.",
+            enName + " (" + enTitle + ") ขวางทางอยู่ข้างหน้า");
+        setEnemyBark(enemy.currentTell() != null ? enemy.currentTell().enemyLine
+            : Loc.t("\"Stay back.\"", "\"ถอยไป!\""), false);
     }
 
     private void setEnemyBark(String text, boolean sharp) {
@@ -175,10 +181,14 @@ public final class CombatEngine {
         if (enemy.hp <= enemy.maxHp / 2 || enemy.trust >= 2) {
             midFightBeatShown = true;
             String beat = switch (enemy.id) {
-                case "voss"  -> "\"My stove went dead Tuesday... I'm not letting anyone haul that last coal away!\"";
-                case "marta" -> "\"She's seven years old and burning up in the loft... What would you have done?!\"";
-                case "dain"  -> "\"Look at your hands, Bram—scarred from ropes, not swords. Why couldn't I wash Kalt off too?\"";
-                case "soren" -> "\"I read your journal till the ink faded. Every move you know is on those pages—except why you ran.\"";
+                case "voss"  -> Loc.t("\"My stove went dead Tuesday... I'm not letting anyone haul that last coal away!\"",
+                                      "\"เตาไฟที่บ้านกูดับตั้งแต่วันอังคารแล้วโว้ย... ใครหน้าไหนก็อย่าหวังมาแตะลังถ่านกูเด็ดขาด!\"");
+                case "marta" -> Loc.t("\"She's seven years old and burning up in the loft... What would you have done?!\"",
+                                      "\"ลูกฉันเพิ่งเจ็ดขวบ ไข้ขึ้นตัวร้อนจี๋อยู่บนโรงฟาง... ถ้าเป็นแก แกจะทำยังไงล่ะวะ?!\"");
+                case "dain"  -> Loc.t("\"Look at your hands, Bram—scarred from ropes, not swords. Why couldn't I wash Kalt off too?\"",
+                                      "\"ดูมือมึงดิบราม—มีแต่รอยเชือก ไม่ใช่รอยดาบ แล้วทำไมกูถึงล้างคาลท์ออกจากหัวไม่ได้แบบมึงวะ?\"");
+                case "soren" -> Loc.t("\"I read your journal till the ink faded. Every move you know is on those pages—except why you ran.\"",
+                                      "\"ผมอ่านสมุดคุณจนหมึกจาง ทุกกระบวนท่าของคุณอยู่ในนั้นหมด—ยกเว้นเหตุผลเดียว ว่าคืนนั้นคุณวิ่งหนีไปทำไม\"");
                 default -> null;
             };
             if (beat != null) setEnemyBark(beat, false);
@@ -214,7 +224,9 @@ public final class CombatEngine {
     public boolean executeSkill(Skill skill) {
         if (phase != Phase.PLAYER_MENU) return false;
         if (player.stats.sp < skill.spCost) {
-            battleLog = "Not enough SP (" + skill.spCost + " needed). Guard to recover +12 SP.";
+            battleLog = Loc.t(
+                "Not enough SP (" + skill.spCost + " needed). Guard to recover +12 SP.",
+                "SP ไม่พอ (ต้องใช้ " + skill.spCost + ") กดตั้งการ์ดเพื่อฟื้น +12 SP ได้");
             sfxToPlay = "denied";
             return false;
         }
@@ -256,19 +268,25 @@ public final class CombatEngine {
         }
 
         if (skill.power > 0f) {
+            String eName = Loc.enemyName(enemy.id, enemy.name);
+            String sName = Loc.skillName(skill.id, skill.name);
             // Sharp AI Counter Stance triggers against blind basic Attack spam!
             if (basicAttack && enemy.counterStance) {
                 enemy.counterStance = false;
                 int counterDmg = Math.max(5, Math.round(enemy.atk * 0.95f - player.stats.def * 0.35f));
                 player.stats.hp = Math.max(1, player.stats.hp - counterDmg);
-                lastFloatingText = "COUNTER! -" + counterDmg;
+                lastFloatingText = Loc.t("COUNTER! -", "สวนกลับ! -") + counterDmg;
                 lastFloatingWeak = true;
                 activePlayerVfx = "counter_burst";
                 activePlayerVfxOnSelf = true;
                 shakeTimer = 0.22f;
                 sfxToPlay = "hit";
-                battleLog = enemy.name + " read your basic swing and countered for " + counterDmg + " damage!";
-                setEnemyBark(enemy.humanBoss ? "\"Read it a mile off. Switch it up!\"" : enemy.name + " snaps back cleanly!", true);
+                battleLog = Loc.t(
+                    eName + " read your basic swing and countered for " + counterDmg + " damage!",
+                    eName + " อ่านจังหวะฟันธรรมดาออกแล้วสวนกลับโดน " + counterDmg + " ดาเมจ!");
+                setEnemyBark(enemy.humanBoss
+                    ? Loc.t("\"Read it a mile off. Switch it up!\"", "\"อ่านออกตั้งแต่ไกลโขแล้ว เปลี่ยนท่ามั่งเหอะ!\"")
+                    : Loc.t(eName + " snaps back cleanly!", eName + " สวนกลับเข้าเป้าจังๆ!"), true);
                 pendingEnemyTurn = true;
                 phase = Phase.PLAYER_ANIM;
                 return true;
@@ -292,7 +310,9 @@ public final class CombatEngine {
             if (skill.pacifySkill) {
                 if (enemy.enraged) {
                     enemy.enraged = false;
-                    setEnemyBark(enemy.name + "'s shoulders drop as the steady tone cuts through the wind.", false);
+                    setEnemyBark(Loc.t(
+                        eName + "'s shoulders drop as the steady tone cuts through the wind.",
+                        "ไหล่ของ" + eName + "ตกลงเมื่อน้ำเสียงสงบแทรกผ่านลมหนาว"), false);
                 }
                 if (enemy.hp - raw <= 0) raw = Math.max(0, enemy.hp - 1);
             }
@@ -303,32 +323,36 @@ public final class CombatEngine {
 
             if (isWeak) {
                 lastFloatingWeak = true;
-                lastFloatingText = "WEAK! -" + raw;
+                lastFloatingText = Loc.t("WEAK! -", "จุดอ่อน! -") + raw;
                 activePlayerOverlayVfx = "guard_break";
-                // Sharp tactical reward: Guard Cracked for 2 turns (-30% DEF & breaks stance), NO easy free stun!
                 enemy.crackedTurns = 2;
                 enemy.timesCracked++;
                 shakeTimer = 0.18f;
                 breakFlashTimer = 0.24f;
                 sfxToPlay = "weak";
-                battleLog = skill.name + " hit " + skill.type.label + " WEAKNESS — Guard Cracked (DEF down)!";
+                battleLog = Loc.t(
+                    sName + " hit " + skill.type.label + " WEAKNESS — Guard Cracked (DEF down)!",
+                    sName + " ซัดเข้าจุดอ่อน (" + Loc.dmgLabel(skill.type) + ") — การ์ดแตก (พลังป้องกันลดลง)!");
                 setEnemyBark("soren".equals(enemy.id)
-                    ? "\"Ugly street-fighting... That wasn't in the notebook.\""
-                    : (enemy.humanBoss ? "\"Tch—broke my guard! Won't stay open long!\""
-                                       : enemy.name + " reels as its guard cracks!"), true);
+                    ? Loc.t("\"Ugly street-fighting... That wasn't in the notebook.\"", "\"ลูกไม้สู้ข้างถนน... ในสมุดไม่มีท่านี้เลยนะ\"")
+                    : (enemy.humanBoss ? Loc.t("\"Tch—broke my guard! Won't stay open long!\"", "\"ชิ—การ์ดแตกจนได้! อย่าหวังว่าจะเปิดช่องนานนักล่ะ!\"")
+                                       : Loc.t(eName + " reels as its guard cracks!", eName + " เซถลาจนการ์ดแตก!")), true);
             } else if (sorenParry) {
-                lastFloatingText = "PARRIED -" + raw;
+                lastFloatingText = Loc.t("PARRIED -", "ปัดป้อง -") + raw;
                 activePlayerOverlayVfx = "parry";
                 shakeTimer = 0.07f;
                 sfxToPlay = "cancel";
-                battleLog = "Soren parries your formal Kalt blade cleanly (" + raw + " dmg). Hit WEAK to crack his guard!";
-                setEnemyBark("\"Chapter two, line four. I practiced your parries before I was thirteen.\"", true);
+                battleLog = Loc.t(
+                    "Soren parries your formal Kalt blade cleanly (" + raw + " dmg). Hit WEAK to crack his guard!",
+                    "โซเรนปัดท่าดาบคาลท์ได้หมดจด (" + raw + " ดาเมจ) ซัดจุดอ่อนเพื่อเจาะการ์ดเขา!");
+                setEnemyBark(Loc.t("\"Chapter two, line four. I practiced your parries before I was thirteen.\"",
+                                   "\"บทที่สอง บรรทัดที่สี่ ผมซ้อมปัดท่านี้ของคุณมาตั้งแต่อายุยังไม่สิบสาม\""), true);
             } else {
-                lastFloatingText = "-" + raw + (isResist ? " (RES)" : "");
+                lastFloatingText = "-" + raw + (isResist ? Loc.t(" (RES)", " (ต้าน)") : "");
                 shakeTimer = 0.10f;
                 sfxToPlay = skill.type == DamageType.EMBER ? "fire"
                     : skill.type == DamageType.CHIME ? "chime" : "hit";
-                battleLog = skill.name + " deals " + raw + " damage.";
+                battleLog = Loc.t(sName + " deals " + raw + " damage.", sName + " สร้างความเสียหาย " + raw + " หน่วย");
             }
 
             if (enemy.hp <= 0) {
@@ -337,10 +361,11 @@ public final class CombatEngine {
                     player.killCount++;
                     player.adjustCalm(-18);
                 }
-                battleLog = enemy.name + " drops into the snow.";
+                battleLog = Loc.t(eName + " drops into the snow.", eName + " ทรุดลงกลางหิมะ");
             }
         } else {
-            battleLog = skill.name + " steadies your breath.";
+            battleLog = Loc.t(Loc.skillName(skill.id, skill.name) + " steadies your breath.",
+                              Loc.skillName(skill.id, skill.name) + " ช่วยปรับลมหายใจให้นิ่งขึ้น");
         }
 
         pendingEnemyTurn = enemy.hp > 0;
@@ -407,9 +432,9 @@ public final class CombatEngine {
                 player.honestyScore += 2;
                 enemy.enraged = false;
                 enemy.softenedThisTurn = true;
-                lastFloatingText = enemy.canLayArms() ? "GUARD LOWERED" : "LISTENING...";
+                lastFloatingText = enemy.canLayArms() ? Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว") : Loc.t("LISTENING...", "กำลังตั้งใจฟัง...");
                 lastFloatingHeal = true;
-                activePlayerVfx = "talk_warm"; // Gentle warm golden motes (NOT a combat attack circle!)
+                activePlayerVfx = "talk_warm";
                 enemy.advanceTell();
                 sfxToPlay = "chime";
             } else if (opt.hiddenDelta == 1) {
@@ -417,17 +442,17 @@ public final class CombatEngine {
                 player.honestyScore += 1;
                 enemy.enraged = false;
                 enemy.softenedThisTurn = true;
-                lastFloatingText = enemy.canLayArms() ? "GUARD LOWERED" : "HESITATES...";
+                lastFloatingText = enemy.canLayArms() ? Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว") : Loc.t("HESITATES...", "เริ่มลังเล...");
                 lastFloatingHeal = true;
-                activePlayerVfx = "talk_hesitate"; // Grounded parchment ? speech emote!
+                activePlayerVfx = "talk_hesitate";
                 enemy.advanceTell();
                 sfxToPlay = "buff";
             } else {
                 player.adjustCalm(-3);
                 enemy.enraged = true;
-                lastFloatingText = "BRISTLES!";
+                lastFloatingText = Loc.t("BRISTLES!", "เดือดดาล!");
                 lastFloatingWeak = true;
-                activePlayerVfx = "talk_bristle"; // Emote shock-lines above head (NOT a fighting explosion!)
+                activePlayerVfx = "talk_bristle";
                 sfxToPlay = "denied";
             }
         }
@@ -451,9 +476,10 @@ public final class CombatEngine {
         vfxTriggeredThisAnim = false;
         animTimer = 0f;
         animDuration = 0.50f;
-        lastFloatingText = "GUARD  +" + spGain + " SP";
+        lastFloatingText = Loc.t("GUARD  +", "ตั้งการ์ด  +") + spGain + " SP";
         lastFloatingHeal = true;
-        battleLog = "Braced with open hands — incoming hit reduced & +12 SP recovered.";
+        battleLog = Loc.t("Braced with open hands — incoming hit reduced & +12 SP recovered.",
+                          "ตั้งการ์ดมือเปล่า — ลดดาเมจที่เข้ามาพร้อมฟื้น +12 SP");
         sfxToPlay = "buff";
         pendingEnemyTurn = true;
         phase = Phase.PLAYER_ANIM;
@@ -461,12 +487,12 @@ public final class CombatEngine {
 
     public boolean doFlee() {
         if (phase != Phase.PLAYER_MENU || !canFlee) {
-            battleLog = "Cannot flee from a Warden blocking the pass!";
+            battleLog = Loc.t("Cannot flee from a Warden blocking the pass!", "หนีจากผู้คุมที่ขวางทางไม่ได้!");
             sfxToPlay = "denied";
             return false;
         }
         sfxToPlay = "whoosh";
-        battleLog = "You slip back out of the brush cleanly.";
+        battleLog = Loc.t("You slip back out of the brush cleanly.", "ถอยหลุดออกจากพงหญ้าได้สำเร็จ");
         phase = Phase.FLED;
         return true;
     }
@@ -483,13 +509,15 @@ public final class CombatEngine {
         vfxTriggeredThisAnim = false;
         animTimer = 0f;
         animDuration = 0.62f;
-        lastFloatingText = "GUARD LOWERED";
+        lastFloatingText = Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว");
         lastFloatingHeal = true;
-        battleLog = enemy.name + " lowers the weapon into the winter quiet.";
+        String eName = Loc.enemyName(enemy.id, enemy.name);
+        battleLog = Loc.t(eName + " lowers the weapon into the winter quiet.",
+                          eName + " ค่อยๆ ลดอาวุธลงท่ามกลางความเงียบของฤดูหนาว");
         setEnemyBark("soren".equals(enemy.id)
-            ? "\"...Turn the winches, then. I'm done playing your book.\""
-            : (enemy.humanBoss ? "\"...Take the ward key. Nobody bleeds today.\""
-                               : enemy.name + " backs off quietly into the brush."), false);
+            ? Loc.t("\"...Turn the winches, then. I'm done playing your book.\"", "\"...หมุนกว้านเปิดเถอะ ผมพอแล้วกับการเล่นตามสมุดของคุณ\"")
+            : (enemy.humanBoss ? Loc.t("\"...Take the ward key. Nobody bleeds today.\"", "\"...เอากุญแจไปเหอะ วันนี้ไม่ต้องมีใครเลือดออก\"")
+                               : Loc.t(eName + " backs off quietly into the brush.", eName + " ถอยเงียบๆ กลับเข้าพุ่มไม้ไป")), false);
         sfxToPlay = "chime";
         pendingEnemyTurn = false;
         phase = Phase.PLAYER_ANIM;
@@ -499,7 +527,7 @@ public final class CombatEngine {
     public boolean useSalve() {
         if (phase != Phase.PLAYER_MENU) return false;
         if (player.salves <= 0) {
-            battleLog = "No Fever-Bark Tonic left in your satchel.";
+            battleLog = Loc.t("No Fever-Bark Tonic left in your satchel.", "ยาเปลือกไม้ลดไข้ในย่ามหมดแล้ว");
             sfxToPlay = "denied";
             return false;
         }
@@ -517,7 +545,8 @@ public final class CombatEngine {
         animDuration = 0.54f;
         lastFloatingText = "+" + heal + " HP  +14 SP";
         lastFloatingHeal = true;
-        battleLog = "Used Hana's Fever-Bark Tonic (" + player.salves + " left).";
+        battleLog = Loc.t("Used Hana's Fever-Bark Tonic (" + player.salves + " left).",
+                          "ดื่มยาเปลือกไม้ลดไข้ของฮานะ (เหลือ " + player.salves + " ขวด)");
         sfxToPlay = "buff";
         pendingEnemyTurn = true;
         phase = Phase.PLAYER_ANIM;
@@ -538,7 +567,8 @@ public final class CombatEngine {
             setEnemyBark(dec.bark, dec.kind == EnemyAI.ActionKind.HEAVY_CLEAVE || dec.kind == EnemyAI.ActionKind.GUARD_PIERCE || dec.kind == EnemyAI.ActionKind.COUNTER_READY);
         }
         if (dec.dmgMultiplier <= 0f) {
-            lastFloatingText = dec.kind == EnemyAI.ActionKind.COUNTER_READY ? "COUNTER READY" : "IRON GUARD";
+            lastFloatingText = dec.kind == EnemyAI.ActionKind.COUNTER_READY
+                ? Loc.t("COUNTER READY", "พร้อมสวนกลับ") : Loc.t("IRON GUARD", "การ์ดเหล็ก");
             activeEnemyVfx = dec.kind == EnemyAI.ActionKind.COUNTER_READY ? "parry" : "block_guard";
             activeEnemyVfxOnSelf = true;
             battleLog = dec.bark;
@@ -555,10 +585,15 @@ public final class CombatEngine {
         float endureMult = playerEnduring ? (dec.piercesGuard ? 0.72f : 0.38f) : 1.0f;
         int dmg = Math.max(3, Math.round((enemy.atk * 1.44f * dec.dmgMultiplier * rageMult * softMult - player.stats.def * 0.55f) * endureMult));
         player.stats.hp = Math.max(0, player.stats.hp - dmg);
-        lastFloatingText = "-" + dmg + (playerEnduring ? (dec.piercesGuard ? " (PIERCED!)" : " (GUARD)") : "");
+        lastFloatingText = "-" + dmg + (playerEnduring
+            ? (dec.piercesGuard ? Loc.t(" (PIERCED!)", " (ทะลุการ์ด!)") : Loc.t(" (GUARD)", " (กันไว้ได้)")) : "");
         shakeTimer = playerEnduring ? 0.06f : 0.16f;
         sfxToPlay = playerEnduring && !dec.piercesGuard ? "cancel" : "hit";
-        battleLog = enemy.name + " hits for " + dmg + " damage"
-            + (playerEnduring ? (dec.piercesGuard ? " (cut through Guard!)." : " (blocked!).") : ".");
+        String eName = Loc.enemyName(enemy.id, enemy.name);
+        battleLog = Loc.t(
+            eName + " hits for " + dmg + " damage"
+                + (playerEnduring ? (dec.piercesGuard ? " (cut through Guard!)." : " (blocked!).") : "."),
+            eName + " โจมตีโดน " + dmg + " ดาเมจ"
+                + (playerEnduring ? (dec.piercesGuard ? " (ฟันทะลุการ์ด!)" : " (ตั้งการ์ดรับไว้ได้)") : ""));
     }
 }

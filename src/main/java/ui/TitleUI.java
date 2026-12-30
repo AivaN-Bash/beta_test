@@ -7,6 +7,7 @@ import java.awt.image.BufferedImage;
 import render.HD2DRenderer;
 import render.ParticleSystem;
 import render.SpriteAtlas;
+import story.Loc;
 import util.SpringValue;
 import world.GameMap;
 
@@ -51,8 +52,8 @@ public final class TitleUI {
         g2.fillRect(cx - 56, 312, 112, 12);
 
         // 3. Centered Luminous Serif Title sandwiched between delicate double horizontal rules (Ref Image 2!)
-        String line1 = "THE LEDGER OF";
-        String line2 = "V E Y R";
+        String line1 = Loc.t("THE LEDGER OF", "บันทึกบัญชีแห่ง");
+        String line2 = Loc.t("V E Y R", "เวียร์");
         g2.setFont(Theme.TITLE_LG);
         int w1 = g2.getFontMetrics().stringWidth(line1);
         g2.setFont(Theme.TITLE_XL);
@@ -81,30 +82,32 @@ public final class TitleUI {
         Theme.drawOctoDivider(g2, cx - ruleW / 2, 286, ruleW, Theme.HAIRLINE_BRIGHT);
 
         // Quiet poetic subtitle
-        String sub = "Five Winters After Kalt";
+        String sub = Loc.t("Five Winters After Kalt", "ห้าฤดูหนาวหลังศึกคาลท์");
         g2.setFont(Theme.BODY_SM);
         int sw = g2.getFontMetrics().stringWidth(sub);
         g2.setColor(Theme.GOLD);
         g2.drawString(sub, cx - sw / 2, 318);
 
-        // 4. Centered Floating Octopath Menu Options (with Continue Journey when save exists!)
+        // 4. Centered Floating Octopath Menu Options (with Continue Journey + instant Language toggle!)
         boolean hasSave = story.SaveManager.hasSave();
+        String dispItem = fullscreen ? Loc.t("Display: Fullscreen", "หน้าจอ: เต็มจอ") : Loc.t("Display: Windowed", "หน้าจอ: หน้าต่าง");
+        String langItem = Loc.isThai() ? "ภาษา / Language: ไทย (TH)" : "Language / ภาษา: English (EN)";
         String[] items = hasSave
-            ? new String[]{"Continue Journey", "New Journey", fullscreen ? "Display: Fullscreen" : "Display: Windowed", "Quit"}
-            : new String[]{"New Journey", fullscreen ? "Display: Fullscreen" : "Display: Windowed", "Quit"};
-        int menuY = hasSave ? 404 : 428;
+            ? new String[]{Loc.t("Continue Journey", "เดินทางต่อ"), Loc.t("New Journey", "เริ่มการเดินทางใหม่"), dispItem, langItem, Loc.t("Quit", "ออกจากเกม")}
+            : new String[]{Loc.t("New Journey", "เริ่มการเดินทางใหม่"), dispItem, langItem, Loc.t("Quit", "ออกจากเกม")};
+        int menuY = hasSave ? 378 : 400;
         for (int i = 0; i < items.length; i++) {
             boolean sel = (titleCursor == i);
-            int y = menuY + i * 48;
+            int y = menuY + i * 44;
             g2.setFont(Theme.HEADER);
             int tw = g2.getFontMetrics().stringWidth(items[i]);
             int tx = cx - tw / 2;
 
             if (sel) {
-                g2.setPaint(new GradientPaint(cx - 190, y, new Color(245, 239, 226, 0),
+                g2.setPaint(new GradientPaint(cx - 210, y, new Color(245, 239, 226, 0),
                     cx, y, new Color(245, 239, 226, 56), true));
-                g2.fillRect(cx - 190, y - 24, 380, 34);
-                Theme.drawOctoDivider(g2, cx - 170, y + 12, 340, Theme.HAIRLINE_BRIGHT);
+                g2.fillRect(cx - 210, y - 22, 420, 32);
+                Theme.drawOctoDivider(g2, cx - 190, y + 12, 380, Theme.HAIRLINE_BRIGHT);
                 Theme.drawHandCursor(g2, tx - 36, y - 7);
             }
             drawGlowingText(g2, items[i], tx, y, sel ? Theme.IVORY : Theme.TAUPE);
@@ -114,15 +117,17 @@ public final class TitleUI {
             g2.setFont(Theme.BODY_SM);
             int siw = g2.getFontMetrics().stringWidth(saveInfo);
             g2.setColor(Theme.GOLD);
-            g2.drawString(saveInfo, cx - siw / 2, h - 68);
+            g2.drawString(saveInfo, cx - siw / 2, h - 62);
         }
 
         // Bottom-right subtle button legend
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.PARCHMENT);
-        String hint = "[Z / ENTER / SPACE] Confirm   |   [F11] Fullscreen   |   [V] Audio: " + (muted ? "Off" : "On");
+        String hint = Loc.t(
+            "[Z / ENTER] Confirm   |   [L] EN/ไทย   |   [F11] Fullscreen   |   [V] Audio: " + (muted ? "Off" : "On"),
+            "[Z / ENTER] ตกลง   |   [L] เปลี่ยนภาษา   |   [F11] เต็มจอ   |   [V] เสียง: " + (muted ? "ปิด" : "เปิด"));
         int hw = g2.getFontMetrics().stringWidth(hint);
-        g2.drawString(hint, w - hw - 36, h - 26);
+        g2.drawString(hint, w - hw - 36, h - 24);
     }
 
     /**
@@ -138,14 +143,15 @@ public final class TitleUI {
         Theme.drawOctoDivider(g2, 24, 62, w - 48, Theme.HAIRLINE);
         g2.setFont(Theme.HEADER);
         g2.setColor(Theme.IVORY);
-        g2.drawString(pickingDifficulty ? "Select Difficulty" : "Choose Your Vocation", 36, 42);
+        g2.drawString(pickingDifficulty ? Loc.t("Select Difficulty", "เลือกระดับความยาก")
+            : Loc.t("Choose Your Vocation", "เลือกสายอาชีพเริ่มต้น"), 36, 42);
         Theme.drawStarRow(g2, 36, 76, 5, 28);
 
         // Left Sidebar: Octopath tapered pentagon ribbon tabs
         PlayerClass[] classes = PlayerClass.values();
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
-        g2.drawString("Vocations", 36, 114);
+        g2.drawString(Loc.t("Vocations", "สายอาชีพ"), 36, 114);
         for (int i = 0; i < classes.length; i++) {
             PlayerClass c = classes[i];
             boolean sel = !pickingDifficulty && (classCursor == i);
@@ -154,19 +160,19 @@ public final class TitleUI {
                 case DRIFTBLADE -> "slash";
                 case LANTERN_KEEPER -> "ember";
             };
-            Theme.drawRibbonTab(g2, 28, 128 + i * 58, 280, 46, c.displayName,
-                classCursor == i ? "Selected" : "", icon, sel, false, false);
+            Theme.drawRibbonTab(g2, 28, 128 + i * 58, 288, 46, Loc.className(c),
+                classCursor == i ? Loc.t("Selected", "เลือกอยู่") : "", icon, sel, false, false);
         }
 
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
-        g2.drawString("Enemy AI Difficulty", 36, 336);
+        g2.drawString(Loc.t("Enemy AI Difficulty", "ระดับความยากของศัตรู"), 36, 336);
         Difficulty[] diffs = Difficulty.values();
         for (int i = 0; i < diffs.length; i++) {
             Difficulty d = diffs[i];
             boolean sel = pickingDifficulty && (diffCursor == i);
-            Theme.drawRibbonTab(g2, 28, 350 + i * 58, 280, 46, d.label,
-                d == Difficulty.HARD ? "Lv +2..3" : (d == Difficulty.EASY ? "Lv -1" : "Matched"),
+            Theme.drawRibbonTab(g2, 28, 350 + i * 58, 288, 46, Loc.diffLabel(d),
+                d == Difficulty.HARD ? "Lv +2..3" : (d == Difficulty.EASY ? "Lv -1" : Loc.t("Matched", "สูสีกัน")),
                 "shield", sel, false, d == Difficulty.HARD);
         }
 
@@ -182,61 +188,62 @@ public final class TitleUI {
         g2.drawImage(frame, cx + 22, cy + 16, 86, 86, null);
         g2.setFont(Theme.HEADER);
         g2.setColor(Theme.IVORY);
-        g2.drawString("Bram", cx + 118, cy + 48);
+        g2.drawString(Loc.t("Bram", "บราม"), cx + 118, cy + 48);
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.GOLD);
-        g2.drawString(chosen.displayName + "   —   Lv. 1", cx + 118, cy + 78);
+        g2.drawString(Loc.className(chosen) + "   —   Lv. 1", cx + 118, cy + 78);
 
         Theme.drawOctoDivider(g2, cx + 24, cy + 108, cw - 48, Theme.HAIRLINE);
 
         // Class Path row
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("Advancement Path", cx + 28, cy + 136);
+        g2.drawString(Loc.t("Advancement Path", "สายเลื่อนขั้นอาชีพ"), cx + 28, cy + 136);
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.IVORY);
-        g2.drawString(chosen.displayName + "  >  " + chosen.tier2Name + "  >  " + chosen.tier3MercyName + " / " + chosen.tier3ForceName, cx + 28, cy + 162);
+        g2.drawString(Loc.className(chosen) + " > " + Loc.classTierTitle(chosen, 2, false) + " > "
+            + Loc.classTierTitle(chosen, 3, false) + " / " + Loc.classTierTitle(chosen, 3, true), cx + 28, cy + 162);
 
         // Attributes Band (Ref Image 3 clean 2-column icon + value layout)
         g2.setColor(new Color(10, 9, 8, 170));
         g2.fillRect(cx + 24, cy + 184, cw - 48, 26);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("Attributes", cx + 34, cy + 202);
+        g2.drawString(Loc.t("Attributes", "ค่าสถานะเริ่มต้น"), cx + 34, cy + 202);
 
-        drawAttrRow(g2, cx + 34, cy + 232, "hp", "Max. HP", String.valueOf(chosen.baseHp));
-        drawAttrRow(g2, cx + 340, cy + 232, "sp", "Max. SP", String.valueOf(chosen.baseSp));
-        drawAttrRow(g2, cx + 34, cy + 266, "atk", "Phys. Atk", String.valueOf(chosen.baseAtk));
-        drawAttrRow(g2, cx + 340, cy + 266, "def", "Phys. Def", String.valueOf(chosen.baseDef));
-        drawAttrRow(g2, cx + 34, cy + 300, "spd", "Speed", String.valueOf(chosen.baseSpd));
-        drawAttrRow(g2, cx + 340, cy + 300, "emp", "Empathy", String.valueOf(chosen.baseEmp));
+        drawAttrRow(g2, cx + 34, cy + 232, "hp", Loc.t("Max. HP", "พลังชีวิต"), String.valueOf(chosen.baseHp));
+        drawAttrRow(g2, cx + 340, cy + 232, "sp", Loc.t("Max. SP", "พลังทักษะ"), String.valueOf(chosen.baseSp));
+        drawAttrRow(g2, cx + 34, cy + 266, "atk", Loc.t("Phys. Atk", "พลังโจมตี"), String.valueOf(chosen.baseAtk));
+        drawAttrRow(g2, cx + 340, cy + 266, "def", Loc.t("Phys. Def", "พลังป้องกัน"), String.valueOf(chosen.baseDef));
+        drawAttrRow(g2, cx + 34, cy + 300, "spd", Loc.t("Speed", "ความเร็ว"), String.valueOf(chosen.baseSpd));
+        drawAttrRow(g2, cx + 340, cy + 300, "emp", Loc.t("Empathy", "ความเข้าใจใจคน"), String.valueOf(chosen.baseEmp));
 
         // Vocation Description band
         g2.setColor(new Color(10, 9, 8, 170));
         g2.fillRect(cx + 24, cy + 332, cw - 48, 26);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("Vocation & Combat Discipline", cx + 34, cy + 350);
+        g2.drawString(Loc.t("Vocation & Combat Discipline", "สไตล์การต่อสู้และจุดเด่น"), cx + 34, cy + 350);
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.PARCHMENT);
-        Theme.drawWrappedText(g2, chosen.summary, cx + 34, cy + 382, cw - 68, 24);
+        Theme.drawWrappedText(g2, Loc.classSummary(chosen), cx + 34, cy + 382, cw - 68, 24);
 
         // Selected Difficulty Preview band
         g2.setColor(new Color(10, 9, 8, 170));
         g2.fillRect(cx + 24, cy + 448, cw - 48, 26);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
-        g2.drawString("Difficulty: " + diff.label, cx + 34, cy + 466);
+        g2.drawString(Loc.t("Difficulty: ", "ความยาก: ") + Loc.diffLabel(diff), cx + 34, cy + 466);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.PARCHMENT);
-        Theme.drawWrappedText(g2, diff.summary, cx + 34, cy + 496, cw - 68, 22);
+        Theme.drawWrappedText(g2, Loc.diffSummary(diff), cx + 34, cy + 496, cw - 68, 22);
 
         // Right parchment panel: Animated Battle Stance Preview!
         int rx = 1004, ry = 88, rw = 248, rh = 562;
         Theme.drawSmokyColumn(g2, rx, ry, rw, rh);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
-        g2.drawString("Combat Stance Preview", rx + 24, ry + 34);
+        g2.drawString(Loc.t("Combat Stance Preview", "ตัวอย่างท่าต่อสู้"), rx + 24, ry + 34);
         Theme.drawOctoDivider(g2, rx + 20, ry + 48, rw - 40, Theme.HAIRLINE);
 
         BufferedImage[] previewSheet = switch (chosen) {
@@ -252,7 +259,8 @@ public final class TitleUI {
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.PARCHMENT);
         Theme.drawWrappedText(g2,
-            "Every encounter can be broken with steel (Blade Stance) or resolved without blood by reading tells (Open Hands).",
+            Loc.t("Every encounter can be broken with steel (Blade Stance) or resolved without blood by reading tells (Open Hands).",
+                  "ทุกการปะทะเลือกได้ว่าจะฟันให้จบไวๆ ด้วยคมดาบ หรือยอมรับแรงกระแทกแล้วอ่านใจคุยให้วางอาวุธแบบไม่นองเลือด"),
             rx + 22, ry + 292, rw - 44, 22);
 
         // Quiet bottom control bar (Ref Image 5 & 6)
@@ -262,8 +270,10 @@ public final class TitleUI {
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.PARCHMENT);
         String guide = pickingDifficulty
-            ? "Select enemy AI difficulty.   [W/S] Choose   [SPACE] Begin Journey   [ESC] Back to Vocation"
-            : "Select Bram's vocation.   [W/S] Choose   [SPACE] Confirm & Pick Difficulty   [ESC] Return to Title";
+            ? Loc.t("Select enemy AI difficulty.   [W/S] Choose   [SPACE] Begin Journey   [ESC] Back to Vocation",
+                    "เลือกระดับความยาก   [W/S] เลือก   [Z / SPACE] เริ่มการเดินทาง   [ESC] ย้อนกลับเลือกอาชีพ")
+            : Loc.t("Select Bram's vocation.   [W/S] Choose   [SPACE] Confirm & Pick Difficulty   [ESC] Return to Title",
+                    "เลือกสายอาชีพของบราม   [W/S] เลือก   [Z / SPACE] ยืนยันไปเลือกความยาก   [ESC] กลับหน้าหลัก");
         g2.drawString(guide, 36, h - 16);
     }
 

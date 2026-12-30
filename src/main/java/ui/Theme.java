@@ -2,8 +2,16 @@ package ui;
 
 import combat.DamageType;
 import java.awt.*;
+import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.text.BreakIterator;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import story.Loc;
 
 /**
  * Authentic Octopath Traveler I & II HD-2D Medieval JRPG Visual System:
@@ -40,6 +48,11 @@ public final class Theme {
     public static final Color BREAK_GOLD = new Color(0xF0C96A);
     public static final Color WEAK_RED = new Color(0xDE6252);
 
+    private static final Font SERIF_EN;
+    private static final Font PIXEL_EN;
+    private static final Font THAI_BOLD;
+    private static final Font THAI_MED;
+
     public static Font TITLE_XL;
     public static Font TITLE_LG;
     public static Font HEADER;
@@ -53,20 +66,47 @@ public final class Theme {
     public static Font PIXEL_SM;
 
     static {
-        Font serif = loadFont("resources/fonts/Cinzel-Bold.ttf", "Palatino Linotype", Font.BOLD);
-        Font pixel = loadFont("resources/fonts/BoldPixels.ttf", "Consolas", Font.PLAIN);
+        SERIF_EN  = loadFont("resources/fonts/Cinzel-Bold.ttf", "Palatino Linotype", Font.BOLD);
+        PIXEL_EN  = loadFont("resources/fonts/BoldPixels.ttf", "Consolas", Font.PLAIN);
+        THAI_BOLD = loadFont("resources/fonts/Sarabun-Bold.ttf", "Leelawadee UI", Font.BOLD);
+        THAI_MED  = loadFont("resources/fonts/Sarabun-Medium.ttf", "Leelawadee UI", Font.PLAIN);
+        applyLanguage(Loc.isThai());
+    }
 
-        TITLE_XL  = serif.deriveFont(Font.BOLD, 68f);
-        TITLE_LG  = serif.deriveFont(Font.BOLD, 36f);
-        HEADER    = pixel.deriveFont(Font.PLAIN, 28f);
-        SUBHEADER = pixel.deriveFont(Font.PLAIN, 22f);
-        BODY      = pixel.deriveFont(Font.PLAIN, 20f);
-        BODY_SM   = pixel.deriveFont(Font.PLAIN, 16f);
-        NUM       = pixel.deriveFont(Font.PLAIN, 18f);
-        NUM_SM    = pixel.deriveFont(Font.PLAIN, 15f);
-        PIXEL_XL  = pixel.deriveFont(Font.PLAIN, 38f);
-        PIXEL_MD  = pixel.deriveFont(Font.PLAIN, 24f);
-        PIXEL_SM  = pixel.deriveFont(Font.PLAIN, 16f);
+    public static void applyLanguage(boolean thai) {
+        if (thai) {
+            TITLE_XL  = deriveThai(THAI_BOLD, 56f);
+            TITLE_LG  = deriveThai(THAI_BOLD, 28f);
+            HEADER    = deriveThai(THAI_BOLD, 23f);
+            SUBHEADER = deriveThai(THAI_BOLD, 18.5f);
+            BODY      = deriveThai(THAI_MED, 16.5f);
+            BODY_SM   = deriveThai(THAI_MED, 14f);
+            NUM       = deriveThai(THAI_BOLD, 15.5f);
+            NUM_SM    = deriveThai(THAI_MED, 13.5f);
+            PIXEL_XL  = deriveThai(THAI_BOLD, 30f);
+            PIXEL_MD  = deriveThai(THAI_BOLD, 21f);
+            PIXEL_SM  = deriveThai(THAI_MED, 14f);
+        } else {
+            TITLE_XL  = SERIF_EN.deriveFont(Font.BOLD, 68f);
+            TITLE_LG  = SERIF_EN.deriveFont(Font.BOLD, 36f);
+            HEADER    = PIXEL_EN.deriveFont(Font.PLAIN, 28f);
+            SUBHEADER = PIXEL_EN.deriveFont(Font.PLAIN, 22f);
+            BODY      = PIXEL_EN.deriveFont(Font.PLAIN, 20f);
+            BODY_SM   = PIXEL_EN.deriveFont(Font.PLAIN, 16f);
+            NUM       = PIXEL_EN.deriveFont(Font.PLAIN, 18f);
+            NUM_SM    = PIXEL_EN.deriveFont(Font.PLAIN, 15f);
+            PIXEL_XL  = PIXEL_EN.deriveFont(Font.PLAIN, 38f);
+            PIXEL_MD  = PIXEL_EN.deriveFont(Font.PLAIN, 24f);
+            PIXEL_SM  = PIXEL_EN.deriveFont(Font.PLAIN, 16f);
+        }
+    }
+
+    private static Font deriveThai(Font base, float size) {
+        Map<TextAttribute, Object> attrs = new HashMap<>();
+        attrs.put(TextAttribute.SIZE, size);
+        attrs.put(TextAttribute.KERNING, TextAttribute.KERNING_ON);
+        attrs.put(TextAttribute.LIGATURES, TextAttribute.LIGATURES_ON);
+        return base.deriveFont(attrs);
     }
 
     private static Font loadFont(String path, String fallback, int style) {
@@ -309,7 +349,7 @@ public final class Theme {
         drawIcon(g2, tx, y + 74, "chime", CALM_BAR);
         g2.setFont(NUM_SM);
         g2.setColor(TAUPE);
-        g2.drawString("Calm", tx + 16, y + 86);
+        g2.drawString(Loc.t("Calm", "ใจนิ่ง"), tx + 16, y + 86);
         String cStr = calm + "/100";
         int cW = g2.getFontMetrics().stringWidth(cStr);
         g2.setColor(calm < 45 ? WEAK_RED : GOLD);
@@ -392,22 +432,58 @@ public final class Theme {
         };
     }
 
+    /**
+     * Proper locale-aware line wrapping using BreakIterator (handles Thai no-space word boundaries cleanly!).
+     */
+    public static List<String> wrapLines(String text, FontMetrics fm, int maxWidth) {
+        List<String> lines = new ArrayList<>();
+        if (text == null || text.isEmpty()) return lines;
+        BreakIterator bi = BreakIterator.getLineInstance(Loc.isThai() ? Locale.forLanguageTag("th") : Locale.US);
+        for (String para : text.split("\n", -1)) {
+            if (para.isEmpty()) { lines.add(""); continue; }
+            bi.setText(para);
+            StringBuilder line = new StringBuilder();
+            int start = bi.first();
+            for (int end = bi.next(); end != BreakIterator.DONE; start = end, end = bi.next()) {
+                String token = para.substring(start, end);
+                if (line.length() == 0) {
+                    String trimmed = token.stripLeading();
+                    if (!trimmed.isEmpty()) line.append(trimmed);
+                    continue;
+                }
+                String cand = line + token;
+                if (fm.stringWidth(cand.stripTrailing()) > maxWidth) {
+                    lines.add(line.toString().stripTrailing());
+                    line.setLength(0);
+                    String nextStart = token.stripLeading();
+                    if (fm.stringWidth(nextStart) > maxWidth) {
+                        for (int i = 0; i < nextStart.length(); i++) {
+                            char ch = nextStart.charAt(i);
+                            if (line.length() > 0 && fm.stringWidth(line.toString() + ch) > maxWidth) {
+                                lines.add(line.toString());
+                                line.setLength(0);
+                            }
+                            line.append(ch);
+                        }
+                    } else {
+                        line.append(nextStart);
+                    }
+                } else {
+                    line.append(token);
+                }
+            }
+            if (line.length() > 0) lines.add(line.toString().stripTrailing());
+        }
+        return lines;
+    }
+
     public static void drawWrappedText(Graphics2D g2, String text, int x, int y, int maxWidth, int lineHeight) {
         if (text == null || text.isEmpty()) return;
         FontMetrics fm = g2.getFontMetrics();
-        String[] words = text.split(" ");
-        StringBuilder line = new StringBuilder();
         int curY = y;
-        for (String w : words) {
-            String test = line.length() == 0 ? w : line + " " + w;
-            if (fm.stringWidth(test) > maxWidth && line.length() > 0) {
-                g2.drawString(line.toString(), x, curY);
-                line = new StringBuilder(w);
-                curY += lineHeight;
-            } else {
-                line = new StringBuilder(test);
-            }
+        for (String l : wrapLines(text, fm, maxWidth)) {
+            g2.drawString(l, x, curY);
+            curY += lineHeight;
         }
-        if (line.length() > 0) g2.drawString(line.toString(), x, curY);
     }
 }

@@ -1,6 +1,7 @@
 package combat;
 
 import entity.Player;
+import story.Loc;
 
 /**
  * Sharp, Readable Enemy Combat AI:
@@ -109,26 +110,34 @@ public final class EnemyAI {
     }
 
     public static Decision executeTurn(EnemyUnit e, Player p, Difficulty diff, int turn) {
+        String eName = Loc.enemyName(e.id, e.name);
         if (e.canLayArms()) {
             return new Decision(ActionKind.STRIKE, 0.28f, false,
-                e.name + " lets the weapon dip. \"Say it plainly, then.\"");
+                Loc.t(eName + " lets the weapon dip. \"Say it plainly, then.\"",
+                      eName + " ค่อยๆ ลดอาวุธลง \"มีอะไรก็พูดมาตรงๆ เหอะ\""));
         }
 
         if ("COUNTER STANCE".equals(e.intentLabel)) {
             e.counterStance = true;
             String line = "soren".equals(e.id)
-                ? "\"Same rhythm twice. Swing again and I'll take your wrist.\""
-                : (e.humanBoss ? "\"Swinging blind! Come on—try that cut again!\""
-                               : e.name + " coils low, waiting to counter a direct lunge!");
+                ? Loc.t("\"Same rhythm twice. Swing again and I'll take your wrist.\"",
+                        "\"จังหวะเดิมซ้ำสองรอบแล้ว ฟันมาอีกครั้งผมตัดข้อมือคุณแน่\"")
+                : (e.humanBoss ? Loc.t("\"Swinging blind! Come on—try that cut again!\"",
+                                       "\"ฟันมั่วซั่วนักนะมึง! เข้ามา—ลองฟันท่าเดิมอีกทีดิ!\"")
+                               : Loc.t(eName + " coils low, waiting to counter a direct lunge!",
+                                       eName + " ย่อตัวต่ำ รอดักสวนกลับการพุ่งฟันตรงๆ!"));
             return new Decision(ActionKind.COUNTER_READY, 0.48f, false, line);
         }
 
         if ("IRON GUARD".equals(e.intentLabel) || "STEADY GUARD".equals(e.intentLabel)) {
             e.ironGuard = true;
             String line = switch (e.id) {
-                case "soren" -> "\"Rule One, chapter two. You wrote this stance yourself.\"";
-                case "dain"  -> "\"Still remember the Kalt drills, Sergeant?\"";
-                default      -> e.name + " tightens guard against direct blows.";
+                case "soren" -> Loc.t("\"Rule One, chapter two. You wrote this stance yourself.\"",
+                                      "\"กฎข้อหนึ่ง บทที่สอง คุณเป็นคนเขียนท่าตั้งรับนี้เองกับมือ\"");
+                case "dain"  -> Loc.t("\"Still remember the Kalt drills, Sergeant?\"",
+                                      "\"ยังจำท่าฝึกคาลท์ได้อยู่มั้ยวะ กุนซือ?\"");
+                default      -> Loc.t(eName + " tightens guard against direct blows.",
+                                      eName + " ตั้งการ์ดแน่นขึ้นรับแรงปะทะตรงๆ");
             };
             return new Decision(ActionKind.IRON_GUARD, 0f, false, line);
         }
@@ -136,27 +145,38 @@ public final class EnemyAI {
         if ("SHARP FOCUS".equals(e.intentLabel)) {
             e.enraged = true;
             String line = "soren".equals(e.id)
-                ? "\"There's the Ledger. Drop the ferryman act.\""
-                : (e.humanBoss ? "\"Fine—stop holding back and finish it!\""
-                               : e.name + " bares teeth and presses harder!");
+                ? Loc.t("\"There's the Ledger. Drop the ferryman act.\"",
+                        "\"นั่นไง เดอะเล็ดเจอร์ เลิกเล่นบทคนแจวเรือได้แล้ว\"")
+                : (e.humanBoss ? Loc.t("\"Fine—stop holding back and finish it!\"",
+                                       "\"เออดี—เลิกออมมือแล้วจบๆ กันตรงนี้เลยโว้ย!\"")
+                               : Loc.t(eName + " bares teeth and presses harder!",
+                                       eName + " แยกเขี้ยวโถมแรงบุกหนักขึ้น!"));
             return new Decision(ActionKind.RALLY_RAGE, 0.65f, false, line);
         }
 
         if (e.pierceGuardTelegraph) {
             String line = "soren".equals(e.id)
-                ? "\"Hiding behind your forearms won't clear this pass.\""
-                : (e.humanBoss ? "\"Quit turtling up!\" A hooking strike slips past your guard!"
-                               : e.name + " hooks right around your raised arms!");
+                ? Loc.t("\"Hiding behind your forearms won't clear this pass.\"",
+                        "\"เอาแต่ยกแขนบังหน้าไปเรื่อยๆ มันเปิดช่องเขาไม่ได้หรอก\"")
+                : (e.humanBoss ? Loc.t("\"Quit turtling up!\" A hooking strike slips past your guard!",
+                                       "\"เลิกมุดหัวตั้งการ์ดสักทีโว้ย!\" คมอาวุธเกี่ยวทะลุการ์ดเข้ามา!")
+                               : Loc.t(eName + " hooks right around your raised arms!",
+                                       eName + " ตวัดอ้อมแขนที่ยกตั้งการ์ดเข้ามาเต็มๆ!"));
             return new Decision(ActionKind.GUARD_PIERCE, 1.15f, true, line);
         }
 
         if (e.heavyTelegraph) {
             String line = switch (e.id) {
-                case "voss"  -> "\"Stay off that coal crate!\" Voss throws his whole weight into a sweep!";
-                case "marta" -> "\"Don't step near the hayloft!\" Marta swings the iron bar wide!";
-                case "dain"  -> "\"Do it cleanly, Bram!\" Dain lunges heavy and fast!";
-                case "soren" -> "Soren lunges with a razor Kalt thrust—his left shoulder dipping half an inch.";
-                default      -> e.name + " charges with full weight!";
+                case "voss"  -> Loc.t("\"Stay off that coal crate!\" Voss throws his whole weight into a sweep!",
+                                      "\"อย่าแตะลังถ่านกูโว้ย!\" วอสส์โถมทั้งตัวเหวี่ยงง้าวสุดแรง!");
+                case "marta" -> Loc.t("\"Don't step near the hayloft!\" Marta swings the iron bar wide!",
+                                      "\"อย่าเข้ามาใกล้โรงฟางนะ!\" มาร์ตาเหวี่ยงท่อนเหล็กฟาดสุดวง!");
+                case "dain"  -> Loc.t("\"Do it cleanly, Bram!\" Dain lunges heavy and fast!",
+                                      "\"ฟันให้จบสวยๆ สิวะบราม!\" เดนพุ่งโถมเข้ามาอย่างหนักหน่วง!");
+                case "soren" -> Loc.t("Soren lunges with a razor Kalt thrust—his left shoulder dipping half an inch.",
+                                      "โซเรนพุ่งแทงด้วยท่าคาลท์คมกริบ—ไหล่ซ้ายเขาตกลงครึ่งนิ้วอย่างเคย");
+                default      -> Loc.t(eName + " charges with full weight!",
+                                      eName + " พุ่งชนเข้ามาเต็มน้ำหนัก!");
             };
             float mult = diff == Difficulty.HARD ? 1.52f : 1.36f;
             return new Decision(ActionKind.HEAVY_CLEAVE, mult, false, line);
@@ -165,16 +185,22 @@ public final class EnemyAI {
         String reactive;
         if ("BLADE".equals(e.lastPlayerMove) && e.humanBoss) {
             reactive = "soren".equals(e.id)
-                ? "\"Same wrist angle. The ferryman was a lie.\""
-                : "\"Too fast for a river hand... Who are you?\"";
+                ? Loc.t("\"Same wrist angle. The ferryman was a lie.\"",
+                        "\"องศาข้อมือเดิมเป๊ะ ไอ้บทคนแจวเรือมันเรื่องโกหกชัดๆ\"")
+                : Loc.t("\"Too fast for a river hand... Who are you?\"",
+                        "\"มือไวเกินคนแจวเรือแล้ว... แกเป็นใครกันแน่วะ?\"");
         } else if ("OPEN_HANDS".equals(e.lastPlayerMove) && e.humanBoss) {
             reactive = "soren".equals(e.id)
-                ? "\"Stop staring at my hands and fight.\""
-                : "\"Keep your hands where I can see them!\"";
+                ? Loc.t("\"Stop staring at my hands and fight.\"",
+                        "\"เลิกจ้องมือผมแล้วสู้สักที\"")
+                : Loc.t("\"Keep your hands where I can see them!\"",
+                        "\"ยกมือไว้ให้กูเห็นชัดๆ นะโว้ย!\"");
         } else if (p.calm < 42 && e.humanBoss) {
-            reactive = "\"Your eyes went flat. Cold as the glacier.\"";
+            reactive = Loc.t("\"Your eyes went flat. Cold as the glacier.\"",
+                             "\"ตาแกเย็นชืดไปแล้ว... เย็นพอๆ กับธารน้ำแข็งเลยว่ะ\"");
         } else {
-            reactive = e.name + " presses forward with a sharp strike.";
+            reactive = Loc.t(eName + " presses forward with a sharp strike.",
+                             eName + " พุ่งโจมตีเข้ามาอย่างเฉียบคม");
         }
         return new Decision(ActionKind.STRIKE, 1.05f, false, reactive);
     }

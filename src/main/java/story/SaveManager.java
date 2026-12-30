@@ -31,17 +31,25 @@ public final class SaveManager {
     }
 
     public static String peekSummary() {
-        if (!hasSave()) return "No journal entry recorded yet.";
+        if (!hasSave()) return Loc.t("No journal entry recorded yet.", "ยังไม่มีบันทึกการเดินทาง");
         Properties props = new Properties();
         try (FileInputStream in = new FileInputStream(SAVE_FILE)) {
             props.load(in);
-            String loc = props.getProperty("mapTitle", "Lowland Pier");
+            String mapRaw = props.getProperty("mapId", MapId.LOWLAND_PIER.name());
+            String loc;
+            try { loc = Loc.mapTitle(MapId.valueOf(mapRaw)); }
+            catch (Exception ex) { loc = props.getProperty("mapTitle", Loc.mapTitle(MapId.LOWLAND_PIER)); }
             String lvl = props.getProperty("level", "1");
-            String cls = props.getProperty("classTitle", "Ferryman");
+            String clsRaw = props.getProperty("playerClass", "");
+            int tier = intProp(props, "classTier", 1);
+            boolean force = intProp(props, "calm", 78) < 42;
+            String cls;
+            try { cls = Loc.classTierTitle(PlayerClass.valueOf(clsRaw), tier, force); }
+            catch (Exception ex) { cls = props.getProperty("classTitle", Loc.t("Ferryman", "คนแจวเรือข้ามฟาก")); }
             String time = props.getProperty("timestamp", "");
             return loc + "  ·  Lv." + lvl + " " + cls + (time.isEmpty() ? "" : "  (" + time + ")");
         } catch (Exception e) {
-            return "Saved Journal Available";
+            return Loc.t("Saved Journal Available", "มีบันทึกการเดินทางพร้อมโหลด");
         }
     }
 

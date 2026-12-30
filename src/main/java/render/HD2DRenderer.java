@@ -412,13 +412,14 @@ public final class HD2DRenderer {
                 int oy = tile - drawSize + 10;
                 g2.drawImage(frame, nx + ox, ny + oy, drawSize, drawSize, null);
                 if (drawPlayerAndTags) {
+                    String nLabel = story.Loc.npcName(npc.id, npc.name);
                     g2.setFont(Theme.BODY_SM);
-                    int tw = g2.getFontMetrics().stringWidth(npc.name);
+                    int tw = g2.getFontMetrics().stringWidth(nLabel);
                     int lx = nx + (tile - tw) / 2;
                     g2.setColor(new Color(14, 12, 11, 182));
-                    g2.fillRect(lx - 6, ny - 22, tw + 12, 17);
+                    g2.fillRect(lx - 6, ny - 23, tw + 12, 19);
                     g2.setColor(npc.triggersCombat ? Theme.GOLD : Theme.IVORY);
-                    g2.drawString(npc.name, lx, ny - 9);
+                    g2.drawString(nLabel, lx, ny - 9);
                 }
             }));
         }

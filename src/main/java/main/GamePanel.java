@@ -24,6 +24,7 @@ import render.SpriteAtlas;
 import story.CutsceneData;
 import story.DialogueNode;
 import story.EndingType;
+import story.Loc;
 import story.SaveManager;
 import story.StoryScript;
 import story.StoryState;
@@ -135,9 +136,9 @@ public final class GamePanel extends JPanel implements Runnable {
         wildStepPixels = 0;
         wildGraceTimer = 2.0f;
         sound.playSfx("save_chime");
-        transition.start(currentMapId.title, () -> {
+        transition.start(Loc.mapTitle(currentMapId), () -> {
             state = GameState.PLAY;
-            showToast("Journal Restored — " + currentMapId.title);
+            showToast(Loc.t("Journal Restored — ", "โหลดบันทึกแล้ว — ") + Loc.mapTitle(currentMapId));
             sound.playMusic(currentMapId.bgmTrack);
         });
         return true;
@@ -207,6 +208,13 @@ public final class GamePanel extends JPanel implements Runnable {
         if (keyH.consumeFullscreen()) toggleFullscreen();
         if (keyH.consumeMute()) sound.toggleMute();
         if (keyH.consumeReducedMotion()) SpringValue.reducedMotion = !SpringValue.reducedMotion;
+        if (keyH.consumeLang()) {
+            Loc.toggle();
+            sound.playSfx("confirm");
+            if (state == GameState.PLAY) {
+                showToast(Loc.isThai() ? "เปลี่ยนภาษาเป็น: ไทย (TH)" : "Language: English (EN)");
+            }
+        }
 
         if (transition.isActive()) {
             transition.update(dt);
@@ -230,7 +238,7 @@ public final class GamePanel extends JPanel implements Runnable {
     private void updateTitle(float dt) {
         titleUI.update(dt);
         boolean hasSave = SaveManager.hasSave();
-        int count = hasSave ? 4 : 3;
+        int count = hasSave ? 5 : 4;
         if (titleUI.titleCursor >= count) titleUI.titleCursor = 0;
 
         if (keyH.consumeUp()) {
@@ -250,6 +258,7 @@ public final class GamePanel extends JPanel implements Runnable {
                     state = GameState.CLASS_SELECT;
                 }
                 case 2 -> toggleFullscreen();
+                case 3 -> Loc.toggle();
                 default -> {
                     shutdown();
                     System.exit(0);
@@ -291,7 +300,7 @@ public final class GamePanel extends JPanel implements Runnable {
                 player.applyClass(PlayerClass.values()[titleUI.classCursor]);
                 difficulty = Difficulty.values()[titleUI.diffCursor];
                 placePlayerAt(MapId.LOWLAND_PIER, maps.get(MapId.LOWLAND_PIER).spawnCol, maps.get(MapId.LOWLAND_PIER).spawnRow);
-                transition.start("Act I — The Tally Coin", () -> playCutscene(CutsceneData.act1TallyCoin(), () -> {
+                transition.start(Loc.cutsceneTitle("cutscene_01", "Act I — The Tally Coin"), () -> playCutscene(CutsceneData.act1TallyCoin(), () -> {
                     state = GameState.PLAY;
                     arrivalTimer = 3.8f;
                     sound.playMusic(currentMapId.bgmTrack);
@@ -407,14 +416,17 @@ public final class GamePanel extends JPanel implements Runnable {
                 player.stats.fullRestore();
                 boolean ok = SaveManager.save(currentMapId, player, story, difficulty);
                 sound.playSfx(ok ? "save_chime" : "denied");
-                showToast(ok ? "Journey Saved & Wounds Rested" : "Could not write journal file.");
+                showToast(ok ? Loc.t("Journey Saved & Wounds Rested", "บันทึกการเดินทางและพักฟื้นเต็มแล้ว")
+                             : Loc.t("Could not write journal file.", "ไม่สามารถเขียนไฟล์บันทึกได้"));
                 return;
             }
             GameMap.WorldClue nearClue = map.findNearbyClue(col, row);
             if (nearClue != null) {
                 story.discoverClue(nearClue.id, nearClue.journalSummary);
                 activeNpcId = null;
-                dialogueUI.start(List.of(new DialogueNode(nearClue.title, nearClue.inspectText, null)));
+                dialogueUI.start(List.of(new DialogueNode(
+                    Loc.clueTitle(nearClue.id, nearClue.title),
+                    Loc.clueInspect(nearClue.id, nearClue.inspectText), null)));
                 state = GameState.DIALOGUE;
                 sound.playSfx("confirm");
                 return;
@@ -433,8 +445,9 @@ public final class GamePanel extends JPanel implements Runnable {
         }
         if (wp.requiresUnlock && !story.unlockedMaps.contains(wp.targetMap)) {
             sound.playSfx("denied");
-            dialogueUI.start(List.of(new DialogueNode("Frost-Weir Seal",
-                "Frozen mist and iron ward bars seal the pass toward " + wp.label + ". Settle what holds this checkpoint first.", null)));
+            dialogueUI.start(List.of(new DialogueNode(Loc.t("Frost-Weir Seal", "ผนึกประตูน้ำแข็ง"),
+                Loc.t("Frozen mist and iron ward bars seal the pass toward " + wp.label + ". Settle what holds this checkpoint first.",
+                      "ไอหมอกเยือกแข็งและลูกกรงเหล็กปิดทางสู่ " + Loc.waypointName(wp.label) + " ไว้ ต้องสะสางผู้คุมด่านนี้ให้เรียบร้อยก่อน"), null)));
             activeNpcId = null;
             state = GameState.DIALOGUE;
             return;
@@ -446,7 +459,7 @@ public final class GamePanel extends JPanel implements Runnable {
         sound.playSfx("confirm");
         wildStepPixels = 0;
         wildGraceTimer = 1.6f;
-        transition.start(target.title, () -> {
+        transition.start(Loc.mapTitle(target), () -> {
             placePlayerAt(target, col, row);
             if (target == MapId.GORGE_BRIDGE && !story.seenCutscenes.contains("cutscene_02")) {
                 playCutscene(CutsceneData.act1GorgeBridge(), () -> {
@@ -588,7 +601,7 @@ public final class GamePanel extends JPanel implements Runnable {
         battleUI.resetForBattle();
         String track = ("soren".equals(enemyId) || "marta".equals(enemyId) || "dain".equals(enemyId))
             ? "waltz" : "battle";
-        transition.start(enemy.name + " — " + enemy.title, () -> {
+        transition.start(Loc.enemyName(enemy.id, enemy.name) + " — " + Loc.enemyTitle(enemy.id, enemy.title), () -> {
             state = GameState.BATTLE;
             sound.playMusic(track);
             sound.playSfx("whoosh");
@@ -619,7 +632,7 @@ public final class GamePanel extends JPanel implements Runnable {
             if (keyH.consumeConfirm()) {
                 wildGraceTimer = 2.6f;
                 wildStepPixels = 0;
-                transition.start(currentMapId.title, () -> {
+                transition.start(Loc.mapTitle(currentMapId), () -> {
                     state = GameState.PLAY;
                     sound.playMusic(currentMapId.bgmTrack);
                 });
@@ -746,10 +759,12 @@ public final class GamePanel extends JPanel implements Runnable {
             wildStepPixels = 0;
             boolean foundTonic = rng.nextInt(100) < 42;
             if (foundTonic) player.salves++;
-            String reward = (mercy ? "Calmed " : "Cleared ") + e.name + "  (+" + e.xpReward + " EXP"
-                + (leveled ? " · LEVEL UP Lv." + player.stats.level + "!" : "")
-                + (foundTonic ? " · +1 Tonic" : "") + ")";
-            transition.start(currentMapId.title, () -> {
+            String eName = Loc.enemyName(e.id, e.name);
+            String reward = (mercy ? Loc.t("Calmed ", "เกลี้ยกล่อม ") : Loc.t("Cleared ", "กำราบ ")) + eName
+                + "  (+" + e.xpReward + " EXP"
+                + (leveled ? Loc.t(" · LEVEL UP Lv.", " · เลเวลอัป Lv.") + player.stats.level + "!" : "")
+                + (foundTonic ? Loc.t(" · +1 Tonic", " · +1 ยาแก้ไข้") : "") + ")";
+            transition.start(Loc.mapTitle(currentMapId), () -> {
                 state = GameState.PLAY;
                 showToast(reward);
                 sound.playMusic(currentMapId.bgmTrack);
@@ -767,7 +782,7 @@ public final class GamePanel extends JPanel implements Runnable {
 
         final List<DialogueNode> postLines = StoryScript.buildPostBattleDialogue(
             e.id, mercy, e.xpReward, leveled, player, story);
-        transition.start(currentMapId.title, () -> {
+        transition.start(Loc.mapTitle(currentMapId), () -> {
             sound.playMusic("soren".equals(e.id) ? "kalt" : currentMapId.bgmTrack);
             dialogueUI.start(postLines);
             activeNpcId = null;
@@ -786,7 +801,7 @@ public final class GamePanel extends JPanel implements Runnable {
 
     private void triggerEnding() {
         story.evaluateEnding(player.killCount, player.forceCount, player.calm, player.honestyScore);
-        transition.start("Epilogue", () -> {
+        transition.start(Loc.t("Epilogue", "บทส่งท้าย"), () -> {
             state = GameState.ENDING;
             sound.playMusic(story.ending == EndingType.RULE_FOUR ? "kalt" : "pastoral");
         });
@@ -875,14 +890,15 @@ public final class GamePanel extends JPanel implements Runnable {
                 case 5 -> { // Save / Load Journal
                     if (statusUI.subCursor == 0) {
                         boolean ok = SaveManager.save(currentMapId, player, story, difficulty);
-                        menuToast = ok ? "Journey Saved cleanly!" : "Save failed.";
+                        menuToast = ok ? Loc.t("Journey Saved cleanly!", "บันทึกการเดินทางเรียบร้อย!")
+                                       : Loc.t("Save failed.", "บันทึกไม่สำเร็จ");
                         sound.playSfx(ok ? "save_chime" : "denied");
                     } else {
                         if (SaveManager.hasSave()) {
                             statusUI.inSubPanel = false;
                             loadSavedJourney();
                         } else {
-                            menuToast = "No saved journal found yet.";
+                            menuToast = Loc.t("No saved journal found yet.", "ยังไม่พบไฟล์บันทึกการเดินทาง");
                             sound.playSfx("denied");
                         }
                     }
@@ -890,7 +906,8 @@ public final class GamePanel extends JPanel implements Runnable {
                 case 6 -> { // Settings toggles
                     if (statusUI.subCursor == 0) toggleFullscreen();
                     else if (statusUI.subCursor == 1) sound.toggleMute();
-                    else SpringValue.reducedMotion = !SpringValue.reducedMotion;
+                    else if (statusUI.subCursor == 2) SpringValue.reducedMotion = !SpringValue.reducedMotion;
+                    else Loc.toggle();
                     sound.playSfx("confirm");
                 }
                 default -> {
@@ -904,7 +921,7 @@ public final class GamePanel extends JPanel implements Runnable {
 
     private void updateEnding() {
         if (keyH.consumeConfirm()) {
-            transition.start("The Ledger of Veyr", this::initWorld);
+            transition.start(Loc.t("The Ledger of Veyr", "บันทึกบัญชีแห่งเวียร์"), this::initWorld);
         }
     }
 

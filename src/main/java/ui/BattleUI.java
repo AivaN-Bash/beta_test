@@ -8,6 +8,7 @@ import java.util.List;
 import render.HD2DRenderer;
 import render.ParticleSystem;
 import render.SpriteAtlas;
+import story.Loc;
 import util.SpringValue;
 import world.MapId;
 
@@ -99,7 +100,7 @@ public final class BattleUI {
         g2.drawLine(mx + 1, cy, mx + 15, cy + 16);
         g2.setFont(Theme.NUM_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("NEXT", mx - 12, cy + 32);
+        g2.drawString(Loc.t("NEXT", "ถัดไป"), mx - 12, cy + 32);
 
         drawDiamondPortrait(g2, 326, cy, 18, bramIcon, false, Theme.HAIRLINE);
         drawDiamondPortrait(g2, 376, cy, 18, enemyIcon, false, Theme.HAIRLINE);
@@ -130,10 +131,10 @@ public final class BattleUI {
 
         g2.setFont(Theme.HEADER);
         g2.setColor(Theme.IVORY);
-        g2.drawString(eng.player.name, x, y + 22);
+        g2.drawString(Loc.t(eng.player.name, "บราม"), x, y + 22);
         g2.setFont(Theme.NUM_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("Lv." + eng.player.stats.level + "  " + eng.difficulty.label, x + 114, y + 20);
+        g2.drawString("Lv." + eng.player.stats.level + "  " + Loc.diffLabel(eng.difficulty), x + 114, y + 20);
 
         g2.setFont(Theme.NUM_SM);
         g2.setColor(Theme.PARCHMENT);
@@ -158,7 +159,7 @@ public final class BattleUI {
 
         g2.setFont(Theme.NUM_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("Calm", x, y + 98);
+        g2.drawString(Loc.t("Calm", "ใจนิ่ง"), x, y + 98);
         Theme.drawSleekBar(g2, x + 48, y + 92, cw - 56, 4, eng.player.calm, 100,
             eng.player.calm < 45 ? Theme.WEAK_RED : Theme.GOLD);
     }
@@ -212,11 +213,11 @@ public final class BattleUI {
         if (eng.enemyBark != null && !eng.enemyBark.isEmpty() && eng.phase != CombatEngine.Phase.SPEAK_CHOICE) {
             g2.setFont(Theme.BODY_SM);
             FontMetrics bfm = g2.getFontMetrics();
-            List<String> bLines = wrapBubbleLines(eng.enemyBark, bfm, 540);
+            List<String> bLines = Theme.wrapLines(eng.enemyBark, bfm, 540);
             int maxW = 0;
             for (String bl : bLines) maxW = Math.max(maxW, bfm.stringWidth(bl));
             int bw = Math.min(588, maxW + 44);
-            int bh = 18 + bLines.size() * 20;
+            int bh = 18 + bLines.size() * 21;
             int bx = Math.max(36, Math.min(w - bw - 36, enemyBaseX + eW / 2 - bw / 2));
             int by = 180 - Math.max(0, (bLines.size() - 1) * 14);
             boolean fresh = eng.barkPulseTimer > 0f;
@@ -225,20 +226,22 @@ public final class BattleUI {
             Theme.drawDiamond(g2, Math.max(bx + 28, Math.min(bx + bw - 28, enemyBaseX + eW / 2)), by + bh + 2, 4, fresh ? Theme.GOLD : Theme.GOLD_DIM);
             g2.setColor(fresh ? Theme.IVORY : Theme.PARCHMENT);
             for (int i = 0; i < bLines.size(); i++) {
-                g2.drawString(bLines.get(i), bx + 22, by + 24 + i * 20);
+                g2.drawString(bLines.get(i), bx + 22, by + 24 + i * 21);
             }
         }
 
         // --- UNDER-ENEMY VULNERABILITY, MOOD & CLEAR NEXT MOVE INTENT ---
         int vx = enemyBaseX - 10, vy = floorY + 34;
+        String dispName = Loc.enemyName(e.id, e.name);
         g2.setFont(Theme.SUBHEADER);
         g2.setColor(Theme.IVORY);
-        g2.drawString(e.name, vx, vy);
-        int nameW = g2.getFontMetrics().stringWidth(e.name);
+        g2.drawString(dispName, vx, vy);
+        int nameW = g2.getFontMetrics().stringWidth(dispName);
         g2.setFont(Theme.NUM_SM);
         g2.setColor(e.crackedTurns > 0 ? Theme.BREAK_GOLD : (e.counterStance ? Theme.WEAK_RED : Theme.TAUPE));
-        String statusTag = e.crackedTurns > 0 ? "  CRACKED (" + e.crackedTurns + "t)"
-            : (e.counterStance ? "  COUNTER READY" : ("  Lv." + e.level));
+        String statusTag = e.crackedTurns > 0
+            ? Loc.t("  CRACKED (" + e.crackedTurns + "t)", "  การ์ดแตก (" + e.crackedTurns + " เทิร์น)")
+            : (e.counterStance ? Loc.t("  COUNTER READY", "  พร้อมสวนกลับ!") : ("  Lv." + e.level));
         g2.drawString(statusTag, vx + nameW, vy);
 
         Theme.drawSleekBar(g2, vx, vy + 8, 240, 6, e.hp, e.maxHp, Theme.WEAK_RED);
@@ -246,8 +249,9 @@ public final class BattleUI {
         // Weaknesses icon strip
         g2.setFont(Theme.NUM_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("WEAK", vx, vy + 34);
-        int wx = vx + 48;
+        String weakLbl = Loc.t("WEAK", "แพ้");
+        g2.drawString(weakLbl, vx, vy + 34);
+        int wx = vx + Math.max(48, g2.getFontMetrics().stringWidth(weakLbl) + 12);
         for (DamageType dt : e.weaknesses) {
             boolean known = e.revealedWeaknesses.contains(dt) || eng.difficulty == Difficulty.EASY;
             g2.setColor(new Color(20, 18, 16, 232));
@@ -265,19 +269,20 @@ public final class BattleUI {
         // Expressive human mood right next to WEAK icons
         g2.setFont(Theme.BODY_SM);
         g2.setColor(e.canLayArms() ? Theme.BREAK_GOLD : (e.enraged ? Theme.WEAK_RED : Theme.PARCHMENT));
-        g2.drawString(e.moodLabel(), wx + 10, vy + 35);
+        g2.drawString(Loc.enemyMood(e.moodLabel()), wx + 10, vy + 35);
 
-        // Crystal-clear plain-English NEXT MOVE hint so any player knows WHY to Guard, Heal, Hit WEAK, or Talk!
+        // Crystal-clear NEXT MOVE hint so any player knows WHY to Guard, Heal, Hit WEAK, or Talk!
         if (e.hp > 0 && !e.spared) {
-            String nextLine = "NEXT: " + e.intentLabel + " — " + e.intentHint;
+            String nextLine = Loc.t("NEXT: ", "เทิร์นหน้า: ") + Loc.intentLabel(e.intentLabel)
+                + " — " + Loc.intentHint(e.intentHint);
             g2.setFont(Theme.BODY_SM);
             Color nextCol = (e.heavyTelegraph || e.pierceGuardTelegraph || "COUNTER STANCE".equals(e.intentLabel))
                 ? Theme.BREAK_GOLD : Theme.PARCHMENT;
             g2.setColor(new Color(14, 12, 11, 198));
             int nw = g2.getFontMetrics().stringWidth(nextLine) + 18;
-            g2.fillRect(vx - 4, vy + 48, nw, 22);
+            g2.fillRect(vx - 4, vy + 48, nw, 24);
             g2.setColor(nextCol);
-            g2.drawString(nextLine, vx + 4, vy + 64);
+            g2.drawString(nextLine, vx + 4, vy + 65);
         }
 
         // --- BRAM (RIGHT-CENTER, grounded boots) ---
@@ -384,10 +389,10 @@ public final class BattleUI {
             int px = 280, pw = w - 560, py = h - 186;
             Theme.drawMedievalPanel(g2, px, py, pw, 134, true);
             String title = switch (eng.phase) {
-                case VICTORY_MERCY -> "Guard Lowered — Nobody Bled Today";
-                case VICTORY_KILL  -> "Victory";
-                case FLED          -> "Slipped Back Out of the Brush";
-                default            -> "Defeated — Retreat to Lowland Pier";
+                case VICTORY_MERCY -> Loc.t("Guard Lowered — Nobody Bled Today", "ยอมลดอาวุธลงแล้ว — วันนี้ไม่มีใครต้องเลือดตก");
+                case VICTORY_KILL  -> Loc.t("Victory", "ชนะการต่อสู้");
+                case FLED          -> Loc.t("Slipped Back Out of the Brush", "ถอยหลุดออกจากพงหญ้าได้สำเร็จ");
+                default            -> Loc.t("Defeated — Retreat to Lowland Pier", "พ่ายแพ้ — ถอยกลับไปยังท่าเรือเมืองล่าง");
             };
             g2.setFont(Theme.HEADER);
             int tw = g2.getFontMetrics().stringWidth(title);
@@ -395,7 +400,7 @@ public final class BattleUI {
             g2.drawString(title, (w - tw) / 2, py + 52);
             Theme.drawOctoDivider(g2, px + 60, py + 72, pw - 120, Theme.HAIRLINE);
             g2.setFont(Theme.BODY_SM);
-            String cont = "[Z / ENTER / SPACE] Continue";
+            String cont = Loc.t("[Z / ENTER / SPACE] Continue", "[Z / ENTER / SPACE] ไปต่อ");
             int cw = g2.getFontMetrics().stringWidth(cont);
             g2.setColor(Theme.PARCHMENT);
             g2.drawString(cont, (w - cw) / 2, py + 106);
@@ -404,29 +409,31 @@ public final class BattleUI {
 
         if (eng.phase == CombatEngine.Phase.SPEAK_CHOICE) {
             CombatTell tell = eng.enemy.currentTell();
-            int px = 128, pw = w - 256, py = h - 242;
-            Theme.drawMedievalPanel(g2, px, py, pw, 212, true);
+            int px = 76, pw = w - 152, py = h - 246;
+            Theme.drawMedievalPanel(g2, px, py, pw, 218, true);
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.GOLD);
-            String obs = tell != null ? tell.observation : "You watch closely before speaking.";
+            String obs = tell != null ? tell.observation
+                : Loc.t("You watch closely before speaking.", "คุณสังเกตท่าทีอีกฝ่ายเงียบๆ ก่อนเอ่ยปาก");
             g2.drawString(obs, px + 26, py + 28);
             Theme.drawOctoDivider(g2, px + 20, py + 42, pw - 40, Theme.HAIRLINE);
 
             if (tell != null) {
                 for (int i = 0; i < tell.options.length; i++) {
-                    Theme.drawListRow(g2, px + 26, py + 52 + i * 46, pw - 52, 40,
+                    Theme.drawListRow(g2, px + 26, py + 52 + i * 48, pw - 52, 42,
                         tell.options[i].spokenLine, "", "hand", i == speakCursor, false, false);
                 }
             }
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.TAUPE);
-            g2.drawString("[W/S] Choose Words   [Z / ENTER] Speak   [X / ESC] Back", px + 26, py + 200);
+            g2.drawString(Loc.t("[W/S] Choose Words   [Z / ENTER] Speak   [X / ESC] Back",
+                                "[W/S] เลือกคำพูด   [Z / ENTER] พูดออกไป   [X / ESC] กลับ"), px + 26, py + 206);
             return;
         }
 
         if (eng.phase != CombatEngine.Phase.PLAYER_MENU) {
             g2.setFont(Theme.BODY_SM);
-            int bw = Math.min(820, g2.getFontMetrics().stringWidth(eng.battleLog) + 56);
+            int bw = Math.min(920, g2.getFontMetrics().stringWidth(eng.battleLog) + 56);
             int bx = (w - bw) / 2, by = h - 68;
             Theme.drawMedievalPanel(g2, bx, by, bw, 36, false);
             g2.setColor(Theme.IVORY);
@@ -435,25 +442,36 @@ public final class BattleUI {
         }
 
         // Floating Medieval Action Menu beside Bram
-        int mx = 892, my = 376 + Math.round(menuPop.get()), mw = 274;
+        int mx = 884, my = 376 + Math.round(menuPop.get()), mw = 286;
         boolean forceUi = eng.player.isForceRoute();
         String tooltip = "";
 
         if (subMenu == SubMenu.ROOT) {
             boolean spareReady = eng.enemy.canLayArms();
             String[][] items = {
-                {"Attack", "slash", "Fast weapon strike (lowers Calm). Watch out if enemy has Counter Ready!"},
-                {spareReady ? "Offer Mercy" : "Talk", "hand",
-                    spareReady ? "Their guard fell — end this peacefully without blood!"
-                               : "Read their posture and speak honestly to lower their guard."},
-                {"Skills", "chime", "Use special skills! Hit WEAK icons to deal big damage & crack enemy Guard."},
-                {"Guard / Item", "shield", eng.canFlee ? "Block heavy blows (+12 SP), drink Tonic, or Flee wild fight."
-                                                       : "Block heavy blows (+12 SP) or drink Hana's Fever-Bark Tonic."}
+                {Loc.t("Attack", "โจมตี"), "slash",
+                    Loc.t("Fast weapon strike (lowers Calm). Watch out if enemy has Counter Ready!",
+                          "ฟันตรงๆ รวดเร็ว (ลดใจนิ่ง) ระวังถ้าศัตรูขึ้นสถานะ 'พร้อมสวนกลับ!'")},
+                {spareReady ? Loc.t("Offer Mercy", "ไว้ชีวิต") : Loc.t("Talk", "พูดคุย"), "hand",
+                    spareReady ? Loc.t("Their guard fell — end this peacefully without blood!",
+                                       "เขายอมลดอาวุธลงแล้ว — จบศึกนี้แบบไม่นองเลือดได้เลย!")
+                               : Loc.t("Read their posture and speak honestly to lower their guard.",
+                                       "สังเกตท่าทีแล้วเลือกคำพูดที่ตรงใจ เพื่อทลายกำแพงในใจเขา")},
+                {Loc.t("Skills", "ทักษะ"), "chime",
+                    Loc.t("Use special skills! Hit WEAK icons to deal big damage & crack enemy Guard.",
+                          "ใช้ทักษะพิเศษ! ซัดให้ตรงไอคอนจุดอ่อนเพื่อสร้างดาเมจหนักและทำให้การ์ดแตก")},
+                {Loc.t("Guard / Item", "ตั้งการ์ด / ยา"), "shield",
+                    eng.canFlee
+                        ? Loc.t("Block heavy blows (+12 SP), drink Tonic, or Flee wild fight.",
+                                "ตั้งการ์ดรับท่าหนัก (+12 SP), ดื่มยาแก้ไข้ หรือหนีจากการปะทะในพงหญ้า")
+                        : Loc.t("Block heavy blows (+12 SP) or drink Hana's Fever-Bark Tonic.",
+                                "ตั้งการ์ดรับท่าหนัก (+12 SP) หรือดื่มยาเปลือกไม้ลดไข้ของฮานะ")}
             };
             Theme.drawMedievalPanel(g2, mx, my, mw, 172, true);
             for (int i = 0; i < items.length; i++) {
                 boolean sel = (rootCursor == i);
-                String right = (i == 1 && spareReady) ? "MERCY" : (i == 3 ? ("Tonic x" + eng.player.salves) : "");
+                String right = (i == 1 && spareReady) ? Loc.t("MERCY", "เมตตา")
+                    : (i == 3 ? (Loc.t("Tonic x", "ยา x") + eng.player.salves) : "");
                 Theme.drawListRow(g2, mx + 4, my + 6 + i * 40, mw - 8, 38,
                     items[i][0], right, items[i][1], sel, false, forceUi && i == 0);
                 if (sel) tooltip = items[i][2];
@@ -461,15 +479,20 @@ public final class BattleUI {
         } else if (subMenu == SubMenu.GUARD_HEAL) {
             int count = eng.canFlee ? 3 : 2;
             String[][] items = {
-                {"Guard", "shield", "Cut next blow by 60% & recover +12 SP (best before Heavy Blows!)."},
-                {"Fever-Bark", "salve", "Heal +52 HP and +14 SP (" + eng.player.salves + " tonics left)."},
-                {"Flee", "spd", "Slip cleanly back out of the tall grass."}
+                {Loc.t("Guard", "ตั้งการ์ด"), "shield",
+                    Loc.t("Cut next blow by 60% & recover +12 SP (best before Heavy Blows!).",
+                          "ลดดาเมจเทิร์นหน้า 60% พร้อมฟื้น +12 SP (กดดักก่อนโดนท่าหนักดีที่สุด!)")},
+                {Loc.t("Fever-Bark", "ยาเปลือกไม้ลดไข้"), "salve",
+                    Loc.t("Heal +52 HP and +14 SP (" + eng.player.salves + " tonics left).",
+                          "ฟื้น +52 HP และ +14 SP (เหลือ " + eng.player.salves + " ขวด)")},
+                {Loc.t("Flee", "หนี"), "spd",
+                    Loc.t("Slip cleanly back out of the tall grass.", "ถอยหลุดออกจากพงหญ้าสูงอย่างปลอดภัย")}
             };
             Theme.drawMedievalPanel(g2, mx, my, mw, count * 40 + 14, true);
             for (int i = 0; i < count; i++) {
                 boolean sel = (subCursor == i);
                 boolean dis = (i == 1 && eng.player.salves <= 0);
-                String rTag = (i == 0) ? "+12 SP" : (i == 1 ? ("x" + eng.player.salves) : "Escape");
+                String rTag = (i == 0) ? "+12 SP" : (i == 1 ? ("x" + eng.player.salves) : Loc.t("Escape", "ถอย"));
                 Theme.drawListRow(g2, mx + 4, my + 6 + i * 40, mw - 8, 38,
                     items[i][0], rTag, items[i][1], sel, dis, false);
                 if (sel) tooltip = items[i][2];
@@ -478,7 +501,7 @@ public final class BattleUI {
             List<Skill> skills = eng.getPlayerSkills();
             int vis = Math.min(4, skills.size());
             int start = Math.max(0, Math.min(subCursor - vis + 1, Math.max(0, skills.size() - vis)));
-            int smw = 348, smx = 874;
+            int smw = 368, smx = 858;
             Theme.drawMedievalPanel(g2, smx, my, smw, vis * 40 + 14, true);
             for (int r = 0; r < vis; r++) {
                 int idx = start + r;
@@ -486,43 +509,27 @@ public final class BattleUI {
                 boolean noSp = eng.player.stats.sp < s.spCost;
                 boolean hitsKnownWeak = eng.enemy.weaknesses.contains(s.type)
                     && (eng.enemy.revealedWeaknesses.contains(s.type) || eng.difficulty == Difficulty.EASY);
-                String tag = (hitsKnownWeak ? "WEAK! " : "") + s.spCost + " SP";
+                String tag = (hitsKnownWeak ? Loc.t("WEAK! ", "แพ้ทาง! ") : "") + s.spCost + " SP";
                 Theme.drawListRow(g2, smx + 4, my + 6 + r * 40, smw - 8, 38,
-                    s.name, tag, Theme.iconForType(s.type), subCursor == idx, noSp, false);
-                if (subCursor == idx) tooltip = s.desc;
+                    Loc.skillName(s.id, s.name), tag, Theme.iconForType(s.type), subCursor == idx, noSp, false);
+                if (subCursor == idx) tooltip = Loc.skillDesc(s.id, s.desc);
             }
         }
 
         // Single crisp bottom tooltip line ("why & what")
         int ty = h - 54;
         g2.setColor(new Color(14, 13, 12, 232));
-        g2.fillRect(108, ty, w - 216, 36);
-        Theme.drawOctoDivider(g2, 100, ty, w - 200, Theme.GOLD_DIM);
+        g2.fillRect(88, ty, w - 176, 36);
+        Theme.drawOctoDivider(g2, 80, ty, w - 160, Theme.GOLD_DIM);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.IVORY);
-        g2.drawString(tooltip, 128, ty + 23);
+        g2.drawString(tooltip, 108, ty + 23);
 
         g2.setColor(Theme.TAUPE);
-        String keys = subMenu == SubMenu.ROOT ? "[W/S] Pick   [Z / ENTER] Act" : "[W/S] Pick   [Z / ENTER] Act   [X] Back";
+        String keys = subMenu == SubMenu.ROOT
+            ? Loc.t("[W/S] Pick   [Z / ENTER] Act", "[W/S] เลือก   [Z / ENTER] ตกลง")
+            : Loc.t("[W/S] Pick   [Z / ENTER] Act   [X] Back", "[W/S] เลือก   [Z / ENTER] ตกลง   [X] กลับ");
         int kw = g2.getFontMetrics().stringWidth(keys);
-        g2.drawString(keys, w - 124 - kw, ty + 23);
-    }
-
-    private static List<String> wrapBubbleLines(String text, FontMetrics fm, int maxWidth) {
-        List<String> lines = new java.util.ArrayList<>();
-        StringBuilder line = new StringBuilder();
-        for (String word : text.split("\\s+")) {
-            String candidate = line.length() == 0 ? word : line + " " + word;
-            if (fm.stringWidth(candidate) > maxWidth && line.length() > 0) {
-                lines.add(line.toString());
-                line.setLength(0);
-                line.append(word);
-            } else {
-                line.setLength(0);
-                line.append(candidate);
-            }
-        }
-        if (line.length() > 0) lines.add(line.toString());
-        return lines;
+        g2.drawString(keys, w - 104 - kw, ty + 23);
     }
 }

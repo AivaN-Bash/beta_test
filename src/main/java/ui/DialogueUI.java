@@ -126,18 +126,32 @@ public final class DialogueUI {
         if (speaker == null) return null;
         String s = speaker.toLowerCase();
         int f = ((int) (timeSec * 4.5f)) % 4;
-        if (s.startsWith("bram")) return atlas.playerIdleDown[f % atlas.playerIdleDown.length];
-        if (s.contains("hana") || s.contains("marta") || s.contains("nora")) return atlas.actors.get("tavern_a").idleRight[f % 4];
+        if (s.startsWith("bram") || s.startsWith("บราม")) return atlas.playerIdleDown[f % atlas.playerIdleDown.length];
+        if (s.contains("hana") || s.contains("marta") || s.contains("nora")
+            || s.contains("ฮานะ") || s.contains("มาร์ตา") || s.contains("โนรา")) {
+            return atlas.actors.get("tavern_a").idleRight[f % 4];
+        }
         if (s.contains("aldric") || s.contains("edith") || s.contains("garrick") || s.contains("tomasz")
-            || s.contains("rowan") || s.contains("orin") || s.contains("willem") || s.contains("resident")) {
+            || s.contains("rowan") || s.contains("orin") || s.contains("willem") || s.contains("resident")
+            || s.contains("อัลดริก") || s.contains("อีดิธ") || s.contains("การ์ริก") || s.contains("โทมัสซ์")
+            || s.contains("โรแวน") || s.contains("อริน") || s.contains("วิลเล็ม") || s.contains("ชาวเมือง")) {
             return atlas.actors.get("peasant").idleRight[f % 4];
         }
-        if (s.contains("courier") || s.contains("henrik")) return atlas.actors.get("tavern_b").idleRight[f % 4];
-        if (s.contains("voss") || s.contains("prowler")) return atlas.actors.get("rogue").idleLeft[f % 4];
-        if (s.contains("dain")) return atlas.actors.get("knight").idleLeft[f % 4];
-        if (s.contains("soren")) return atlas.actors.get("soren").idleLeft[f % 4];
-        if (s.contains("lookout") || s.contains("scavenger") || s.contains("marauder")) return atlas.actors.get("orc_rogue").idleLeft[f % 4];
-        if (s.contains("deserter")) return atlas.actors.get("skel_warrior").idleLeft[f % 4];
+        if (s.contains("courier") || s.contains("henrik") || s.contains("คนส่งสาร") || s.contains("เฮนริก")) {
+            return atlas.actors.get("tavern_b").idleRight[f % 4];
+        }
+        if (s.contains("voss") || s.contains("prowler") || s.contains("วอสส์") || s.contains("นักซุ่ม")) {
+            return atlas.actors.get("rogue").idleLeft[f % 4];
+        }
+        if (s.contains("dain") || s.contains("เดน")) return atlas.actors.get("knight").idleLeft[f % 4];
+        if (s.contains("soren") || s.contains("โซเรน")) return atlas.actors.get("soren").idleLeft[f % 4];
+        if (s.contains("lookout") || s.contains("scavenger") || s.contains("marauder")
+            || s.contains("ยามตรวจ") || s.contains("โจร")) {
+            return atlas.actors.get("orc_rogue").idleLeft[f % 4];
+        }
+        if (s.contains("deserter") || s.contains("ทหารหนีทัพ") || s.contains("เดนทัพ")) {
+            return atlas.actors.get("skel_warrior").idleLeft[f % 4];
+        }
         return null;
     }
 }

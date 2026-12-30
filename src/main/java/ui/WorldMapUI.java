@@ -2,6 +2,7 @@ package ui;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import story.Loc;
 import story.StoryState;
 import world.MapId;
 import world.WorldMapData;
@@ -47,10 +48,10 @@ public final class WorldMapUI {
         Theme.drawOctoDivider(g2, 24, 62, w - 48, Theme.HAIRLINE);
         g2.setFont(Theme.HEADER);
         g2.setColor(Theme.IVORY);
-        g2.drawString("World Map", 36, 42);
+        g2.drawString(Loc.t("World Map", "แผนที่หุบเขา"), 36, 42);
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.GOLD);
-        g2.drawString(sel.title + "  —  " + sel.subtitle, 220, 41);
+        g2.drawString(Loc.mapTitle(sel) + "  —  " + Loc.mapSubtitle(sel), 220, 41);
 
         // Dotted warm parchment roads connecting valley locations
         Stroke oldStroke = g2.getStroke();
@@ -88,12 +89,13 @@ public final class WorldMapUI {
             Theme.drawDiamond(g2, nx, ny, 7,
                 !unlocked ? new Color(96, 88, 78) : (isSel ? Theme.GOLD : (isHere ? Theme.HP_BAR : Theme.IVORY)));
 
+            String mTitle = Loc.mapTitle(m);
             g2.setFont(Theme.BODY_SM);
-            int tw = g2.getFontMetrics().stringWidth(m.title);
+            int tw = g2.getFontMetrics().stringWidth(mTitle);
             g2.setColor(new Color(16, 14, 12, 204));
             g2.fillRect(nx + 14, ny - 11, tw + 14, 22);
             g2.setColor(unlocked ? (isSel ? Theme.GOLD : Theme.IVORY) : Theme.TAUPE);
-            g2.drawString(m.title, nx + 21, ny + 5);
+            g2.drawString(mTitle, nx + 21, ny + 5);
         }
 
         // Right Column: Octopath tapered ribbon travel selector
@@ -101,14 +103,14 @@ public final class WorldMapUI {
         Theme.drawSmokyColumn(g2, rx - 10, 72, rw + 20, 582);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
-        g2.drawString("Fast Travel Destinations", rx + 14, 104);
+        g2.drawString(Loc.t("Fast Travel Destinations", "จุดเดินทางด่วน"), rx + 14, 104);
         Theme.drawOctoDivider(g2, rx + 8, 118, rw - 16, Theme.HAIRLINE);
 
         for (int i = 0; i < WorldMapData.ORDERED_NODES.size(); i++) {
             MapId m = WorldMapData.ORDERED_NODES.get(i);
             boolean unlocked = st.unlockedMaps.contains(m);
-            String tag = !unlocked ? "Sealed" : (m == currentMap ? "Here" : "Open");
-            Theme.drawRibbonTab(g2, rx + 16, 138 + i * 68, rw - 24, 52, m.title, tag, "chime",
+            String tag = !unlocked ? Loc.t("Sealed", "ปิดผนึก") : (m == currentMap ? Loc.t("Here", "อยู่ที่นี่") : Loc.t("Open", "เปิดแล้ว"));
+            Theme.drawRibbonTab(g2, rx + 16, 138 + i * 68, rw - 24, 52, Loc.mapTitle(m), tag, "chime",
                 i == cursor, !unlocked, false);
         }
 
@@ -120,8 +122,10 @@ public final class WorldMapUI {
         boolean canEnter = st.unlockedMaps.contains(sel);
         g2.setColor(canEnter ? Theme.PARCHMENT : Theme.WEAK_RED);
         g2.drawString(canEnter
-            ? "[W/S] Choose Region   [SPACE] Travel to " + sel.title + "   [ESC / M] Close Map"
-            : "Sealed by the Frost-Weir. Claim the iron ward key ahead to open this pass.   [ESC / M] Close",
+            ? Loc.t("[W/S] Choose Region   [SPACE] Travel to " + sel.title + "   [ESC / M] Close Map",
+                    "[W/S] เลือกพื้นที่   [Z / SPACE] เดินทางไป" + Loc.mapTitle(sel) + "   [ESC / M] ปิดแผนที่")
+            : Loc.t("Sealed by the Frost-Weir. Claim the iron ward key ahead to open this pass.   [ESC / M] Close",
+                    "ถูกปิดผนึกด้วยประตูน้ำแข็ง ต้องหากุญแจเขตแดนด้านหน้าเพื่อเปิดทางก่อน   [ESC / M] ปิด"),
             36, h - 16);
     }
 }

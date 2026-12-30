@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import render.SpriteAtlas;
 import story.EndingType;
+import story.Loc;
 import story.SaveManager;
 import story.StoryState;
 import util.SpringValue;
@@ -43,7 +44,7 @@ public final class StatusUI {
             case 3 -> Math.max(1, Skill.forPlayer(p.playerClass, p.classTier, p.isForceRoute()).size());
             case 4 -> 1;
             case 5 -> 2; // Save Journey, Load Saved Journey
-            case 6 -> 3; // Display, Audio, Motion
+            case 6 -> 4; // Display, Audio, Motion, Language (EN / TH)
             default -> 0;
         };
     }
@@ -54,17 +55,17 @@ public final class StatusUI {
                                  GameMap.WorldClue nearClue, boolean inWildBrush,
                                  String toastText, float toastTimer,
                                  SpriteAtlas atlas, float timeSec, float arrivalTimer, boolean muted) {
-        // Top-left medieval location banner & plain-English current goal
-        g2.setPaint(new GradientPaint(0, 0, new Color(14, 12, 11, 218), 680, 0, new Color(14, 12, 11, 0)));
-        g2.fillRect(0, 0, 680, 82);
+        // Top-left medieval location banner & plain-English/Thai current goal
+        g2.setPaint(new GradientPaint(0, 0, new Color(14, 12, 11, 218), 720, 0, new Color(14, 12, 11, 0)));
+        g2.fillRect(0, 0, 720, 82);
         g2.setFont(Theme.HEADER);
         g2.setColor(Theme.IVORY);
-        g2.drawString(map.id.title, 26, 34);
+        g2.drawString(Loc.mapTitle(map.id), 26, 34);
         Theme.drawOctoDivider(g2, 22, 42, 346, Theme.GOLD_DIM);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
-        String goalShort = st.currentObjective();
-        if (goalShort.length() > 74) goalShort = goalShort.substring(0, 71) + "...";
+        String goalShort = Loc.objective(st);
+        if (goalShort.length() > 80) goalShort = goalShort.substring(0, 77) + "...";
         g2.drawString(goalShort, 26, 64);
 
         // Top-right sleek medieval Vitals Card
@@ -72,13 +73,15 @@ public final class StatusUI {
         g2.setPaint(new GradientPaint(rx - 20, 0, new Color(14, 12, 11, 0), rx + 40, 0, new Color(14, 12, 11, 220)));
         g2.fillRect(rx - 20, 0, 334, 124);
         BufferedImage sp = atlas.playerIdleDown[((int) (timeSec * 4.5)) % atlas.playerIdleDown.length];
-        Theme.drawCharVitals(g2, rx + 8, 14, 286, sp, p.name, p.currentClassTitle(),
+        Theme.drawCharVitals(g2, rx + 8, 14, 286, sp, Loc.t(p.name, "บราม"),
+            Loc.classTierTitle(p.playerClass, p.classTier, p.isForceRoute()),
             p.stats.level, p.stats.hp, p.stats.maxHp, p.stats.sp, p.stats.maxSp, p.calm);
 
         // Clear Wild Grass / Frost-Brush indicator when walking in XP farming fields
         if (inWildBrush && arrivalTimer >= 0f) {
-            String warn = map.id.alpine ? "Wild Frost-Brush — Monsters Hide Here (Farm XP)"
-                                        : "Wild Tall Grass — Monsters Hide Here (Farm XP)";
+            String warn = map.id.alpine
+                ? Loc.t("Wild Frost-Brush — Monsters Hide Here (Farm XP)", "พุ่มหิมะป่า — มีศัตรูซุ่มอยู่ (ฟาร์ม EXP ได้)")
+                : Loc.t("Wild Tall Grass — Monsters Hide Here (Farm XP)", "พงหญ้าสูง — มีโจรซุ่มอยู่ (ฟาร์ม EXP ได้)");
             g2.setFont(Theme.BODY_SM);
             int ww = g2.getFontMetrics().stringWidth(warn) + 44;
             int wx = (w - ww) / 2;
@@ -101,35 +104,38 @@ public final class StatusUI {
             int a = Math.max(0, Math.min(218, Math.round(alpha * 218)));
             int ta = Math.max(0, Math.min(255, Math.round(alpha * 255)));
             g2.setColor(new Color(14, 12, 11, a));
-            g2.fillRect(260, 86, w - 520, 68);
-            Theme.drawOctoDivider(g2, 250, 86, w - 500, new Color(223, 193, 123, ta));
-            Theme.drawOctoDivider(g2, 250, 154, w - 500, new Color(218, 208, 188, a / 2));
+            g2.fillRect(220, 86, w - 440, 68);
+            Theme.drawOctoDivider(g2, 210, 86, w - 420, new Color(223, 193, 123, ta));
+            Theme.drawOctoDivider(g2, 210, 154, w - 420, new Color(218, 208, 188, a / 2));
 
+            String mTitle = Loc.mapTitle(map.id);
             g2.setFont(Theme.SUBHEADER);
-            int tw = g2.getFontMetrics().stringWidth(map.id.title);
+            int tw = g2.getFontMetrics().stringWidth(mTitle);
             g2.setColor(new Color(223, 193, 123, ta));
-            g2.drawString(map.id.title, (w - tw) / 2, 112);
+            g2.drawString(mTitle, (w - tw) / 2, 112);
 
+            String atmos = Loc.mapAtmos(map.id, map.atmosphericLine);
             g2.setFont(Theme.BODY_SM);
-            int lw = g2.getFontMetrics().stringWidth(map.atmosphericLine);
+            int lw = g2.getFontMetrics().stringWidth(atmos);
             g2.setColor(new Color(245, 239, 226, ta));
-            g2.drawString(map.atmosphericLine, (w - lw) / 2, 138);
+            g2.drawString(atmos, (w - lw) / 2, 138);
         }
 
         // Contextual floating interaction prompt ([Z / ENTER / SPACE])
         String prompt = null;
         if (nearNpc != null) {
-            prompt = "Talk to " + nearNpc.name;
+            prompt = Loc.t("Talk to ", "คุยกับ ") + Loc.npcName(nearNpc.id, nearNpc.name);
         } else if (nearSave != null) {
-            prompt = "Save & Rest at " + nearSave.label;
+            prompt = Loc.t("Save & Rest at ", "พักและบันทึกที่ ") + Loc.savePointLabel(nearSave.label);
         } else if (nearClue != null) {
-            prompt = "Inspect " + nearClue.title;
+            prompt = Loc.t("Inspect ", "สำรวจ ") + Loc.clueTitle(nearClue.id, nearClue.title);
         } else if (nearWp != null) {
             boolean locked = nearWp.requiresUnlock && nearWp.targetMap != null && !st.unlockedMaps.contains(nearWp.targetMap);
-            if (locked) prompt = "Sealed by Frost-Weir — " + nearWp.label;
-            else if (nearWp.label.contains("(ENTER)")) prompt = "Enter " + nearWp.label.replace(" (ENTER)", "");
-            else if (nearWp.label.contains("(EXIT)")) prompt = "Step Outside to " + nearWp.label.replace(" (EXIT)", "");
-            else prompt = "Travel to " + nearWp.label;
+            String wpName = Loc.waypointName(nearWp.label);
+            if (locked) prompt = Loc.t("Sealed by Frost-Weir — ", "ถูกปิดผนึกด้วยประตูน้ำแข็ง — ") + wpName;
+            else if (nearWp.label.contains("(ENTER)")) prompt = Loc.t("Enter ", "เข้าไปใน ") + wpName;
+            else if (nearWp.label.contains("(EXIT)")) prompt = Loc.t("Step Outside to ", "ออกไปข้างนอก: ") + wpName;
+            else prompt = Loc.t("Travel to ", "เดินทางไปยัง ") + wpName;
         }
         if (prompt != null) {
             g2.setFont(Theme.BODY);
@@ -154,7 +160,10 @@ public final class StatusUI {
             g2.fillRect(0, h - 38, w, 38);
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.PARCHMENT);
-            g2.drawString("[WASD] Move   [Z / ENTER] Interact   [X] Menu   [M] Map   [F11] Fullscreen   [V] Audio: " + (muted ? "Off" : "On"), 24, h - 12);
+            g2.drawString(Loc.t(
+                "[WASD] Move   [Z / ENTER] Interact   [X] Menu   [M] Map   [L] EN/ไทย   [F11] Fullscreen   [V] Audio: " + (muted ? "Off" : "On"),
+                "[WASD] เดิน   [Z / ENTER] สำรวจ/คุย   [X] เมนู   [M] แผนที่   [L] ภาษา   [F11] เต็มจอ   [V] เสียง: " + (muted ? "ปิด" : "เปิด")),
+                24, h - 12);
         }
     }
 
@@ -175,20 +184,28 @@ public final class StatusUI {
         g2.drawLine(0, 56, 326, 56);
         g2.setFont(Theme.HEADER);
         g2.setColor(Theme.IVORY);
-        g2.drawString("Menu", 34, 38);
+        g2.drawString(Loc.t("Menu", "เมนูหลัก"), 34, 38);
         Theme.drawStarRow(g2, 34, 70, 5, 32);
 
         int eligibleTier = st.resolvedBossCount() >= 3 ? 3 : (st.resolvedBossCount() >= 1 ? 2 : 1);
         boolean canPromote = eligibleTier > p.classTier;
 
         // Left Column: 7 Clean Medieval Tapered Ribbons
-        String[] tabs = {"World Map", "Journal", "Status", "Skills", "Promotion", "Save / Load", "Settings"};
+        String[] tabs = {
+            Loc.t("World Map", "แผนที่โลก"),
+            Loc.t("Journal", "สมุดบันทึก"),
+            Loc.t("Status", "สถานะ"),
+            Loc.t("Skills", "ทักษะ"),
+            Loc.t("Promotion", "เลื่อนขั้น"),
+            Loc.t("Save / Load", "บันทึก / โหลด"),
+            Loc.t("Settings", "ตั้งค่า")
+        };
         for (int i = 0; i < tabs.length; i++) {
             boolean sel = (menuTab == i);
             boolean dis = (i == 4 && !canPromote);
             int y = 92 + i * 56;
             drawOctoRibbon(g2, 0, y, 294, 46, tabs[i],
-                (i == 4 && canPromote) ? "Ready!" : "", sel, !inSubPanel && sel, dis);
+                (i == 4 && canPromote) ? Loc.t("Ready!", "พร้อมแล้ว!") : "", sel, !inSubPanel && sel, dis);
         }
 
         // Center Full-Height Medieval Smoky Column (glows brass when entered!)
@@ -209,11 +226,13 @@ public final class StatusUI {
         int rx = 950, rw = 304;
         Theme.drawMedievalPanel(g2, rx, h - 240, rw, 168, false);
         BufferedImage sp = atlas.playerIdleDown[((int) (timeSec * 5)) % atlas.playerIdleDown.length];
-        Theme.drawCharVitals(g2, rx + 14, h - 224, rw - 28, sp, p.name, p.currentClassTitle(),
+        Theme.drawCharVitals(g2, rx + 14, h - 224, rw - 28, sp, Loc.t(p.name, "บราม"),
+            Loc.classTierTitle(p.playerClass, p.classTier, p.isForceRoute()),
             p.stats.level, p.stats.hp, p.stats.maxHp, p.stats.sp, p.stats.maxSp, p.calm);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
-        g2.drawString("Ward Keys: " + st.wardKeysHeld() + " / 3   ·   Tonics: " + p.salves, rx + 18, h - 88);
+        g2.drawString(Loc.t("Ward Keys: ", "กุญแจเขตแดน: ") + st.wardKeysHeld() + " / 3   ·   "
+            + Loc.t("Tonics: ", "ยาแก้ไข้: ") + p.salves, rx + 18, h - 88);
 
         // Crystal-Clear Bottom Controls Strip (tells you exact key for current focus!)
         g2.setColor(Theme.GLASS_HEADER);
@@ -222,8 +241,10 @@ public final class StatusUI {
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.IVORY);
         String hint = inSubPanel
-            ? "Inside " + tabs[menuTab] + ":   [W / S] Move   [Z / ENTER] Choose   [X / ESC] Back to Menu"
-            : "Menu:   [W / S] Pick Section   [Z / ENTER] Open " + tabs[menuTab] + "   [X / ESC] Close Menu";
+            ? Loc.t("Inside " + tabs[menuTab] + ":   [W / S] Move   [Z / ENTER] Choose   [X / ESC] Back to Menu",
+                    "ในหน้า " + tabs[menuTab] + ":   [W / S] เลื่อน   [Z / ENTER] เลือก/สลับ   [X / ESC] กลับเมนูซ้าย")
+            : Loc.t("Menu:   [W / S] Pick Section   [Z / ENTER] Open " + tabs[menuTab] + "   [X / ESC] Close Menu",
+                    "เมนู:   [W / S] เลือกหมวด   [Z / ENTER] เปิด" + tabs[menuTab] + "   [X / ESC] ปิดเมนู");
         g2.drawString(hint, 34, h - 16);
     }
 
@@ -301,46 +322,56 @@ public final class StatusUI {
     }
 
     private void drawWorldMapTab(Graphics2D g2, int cx, int cw, StoryState st, MapId currentMap) {
-        drawColumnHeader(g2, cx, cw, "World Map", "Fast Travel Between Unlocked Places");
+        drawColumnHeader(g2, cx, cw, Loc.t("World Map", "แผนที่โลก"),
+            Loc.t("Fast Travel Between Unlocked Places", "เดินทางด่วนไปยังพื้นที่ที่ปลดล็อกแล้ว"));
         int y = 124;
         for (int i = 0; i < WorldMapData.ORDERED_NODES.size(); i++) {
             MapId m = WorldMapData.ORDERED_NODES.get(i);
             boolean open = st.unlockedMaps.contains(m);
-            String tag = !open ? "Sealed" : (m == currentMap ? "You Are Here" : "Fast Travel");
-            drawSilverHighlightRow(g2, cx + 20, y, cw - 40, 44, m.title, tag, inSubPanel && subCursor == i, !open);
+            String tag = !open ? Loc.t("Sealed", "ปิดผนึก")
+                : (m == currentMap ? Loc.t("You Are Here", "อยู่ที่นี่") : Loc.t("Fast Travel", "เดินทางด่วน"));
+            drawSilverHighlightRow(g2, cx + 20, y, cw - 40, 44, Loc.mapTitle(m), tag, inSubPanel && subCursor == i, !open);
             y += 52;
         }
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.TAUPE);
         Theme.drawWrappedText(g2,
-            inSubPanel ? "Press [Z / ENTER] to travel right to the highlighted region, or [M] anytime for the painted Valley Map."
-                       : "Press [Z / ENTER] to pick a region for fast travel.",
+            inSubPanel ? Loc.t("Press [Z / ENTER] to travel right to the highlighted region, or [M] anytime for the painted Valley Map.",
+                               "กด [Z / ENTER] เพื่อวาร์ปไปยังพื้นที่ที่เลือกทันที หรือกด [M] เปิดแผนที่ภาพเต็มได้ทุกเมื่อ")
+                       : Loc.t("Press [Z / ENTER] to pick a region for fast travel.",
+                               "กด [Z / ENTER] เพื่อเข้าไปเลือกพื้นที่เดินทางด่วน"),
             cx + 28, 466, cw - 56, 22);
     }
 
     private void drawJournalTab(Graphics2D g2, int cx, int cw, StoryState st) {
-        drawColumnHeader(g2, cx, cw, "Journal", "The Ledger of Veyr  ·  Ward Keys: " + st.wardKeysHeld() + " / 3");
+        drawColumnHeader(g2, cx, cw, Loc.t("Journal", "สมุดบันทึก"),
+            Loc.t("The Ledger of Veyr  ·  Ward Keys: ", "บันทึกบัญชีแห่งเวียร์  ·  กุญแจเขตแดน: ") + st.wardKeysHeld() + " / 3");
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.GOLD);
-        g2.drawString("Current Goal (Act " + st.act + ")", cx + 28, 138);
+        g2.drawString(Loc.t("Current Goal (Act " + st.act + ")", "เป้าหมายปัจจุบัน (องก์ที่ " + st.act + ")"), cx + 28, 138);
         g2.setColor(Theme.IVORY);
-        Theme.drawWrappedText(g2, st.currentObjective(), cx + 28, 166, cw - 56, 24);
+        Theme.drawWrappedText(g2, Loc.objective(st), cx + 28, 166, cw - 56, 24);
 
         g2.setColor(new Color(8, 7, 6, 220));
         g2.fillRect(cx + 4, 226, cw - 8, 26);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("Wardens & Keyholders", cx + 28, 244);
+        g2.drawString(Loc.t("Wardens & Keyholders", "ผู้คุมเขตแดนและผู้ถือกุญแจ"), cx + 28, 244);
 
-        String[][] rows = {{"voss", "Voss — Frozen Gorge Bridge (Key #1)"}, {"marta", "Marta — Veyr Granary Yard (Key #2)"},
-                           {"dain", "Capt. Dain — Veyr Old Barracks (Key #3)"}, {"soren", "Soren — The Sluice Bridge"}};
+        String[][] rows = {
+            {"voss", Loc.t("Voss — Frozen Gorge Bridge (Key #1)", "วอสส์ — สะพานหุบเขาน้ำแข็ง (กุญแจ #1)")},
+            {"marta", Loc.t("Marta — Veyr Granary Yard (Key #2)", "มาร์ตา — ลานยุ้งฉางเวียร์ (กุญแจ #2)")},
+            {"dain", Loc.t("Capt. Dain — Veyr Old Barracks (Key #3)", "กัปตันเดน — ค่ายทหารเก่าเวียร์ (กุญแจ #3)")},
+            {"soren", Loc.t("Soren — The Sluice Bridge", "โซเรน — สะพานประตูน้ำแข็ง")}
+        };
         int y = 276;
         for (String[] r : rows) {
             StoryState.BossOutcome o = st.bossOutcomes.getOrDefault(r[0], StoryState.BossOutcome.UNRESOLVED);
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.PARCHMENT);
             g2.drawString(r[1], cx + 28, y);
-            String stLbl = o == StoryState.BossOutcome.SPARED ? "Spared" : (o == StoryState.BossOutcome.KILLED ? "Felled" : "Unmet");
+            String stLbl = o == StoryState.BossOutcome.SPARED ? Loc.t("Spared", "ไว้ชีวิต")
+                : (o == StoryState.BossOutcome.KILLED ? Loc.t("Felled", "สังหาร") : Loc.t("Unmet", "ยังไม่พบ"));
             g2.setColor(o == StoryState.BossOutcome.SPARED ? Theme.HP_BAR : (o == StoryState.BossOutcome.KILLED ? Theme.WEAK_RED : Theme.TAUPE));
             g2.drawString(stLbl, cx + cw - 110, y);
             y += 28;
@@ -350,70 +381,79 @@ public final class StatusUI {
         g2.fillRect(cx + 4, 398, cw - 8, 26);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("Clues Found (" + st.journalClues.size() + ")", cx + 28, 416);
+        g2.drawString(Loc.t("Clues Found (" + st.journalClues.size() + ")", "เบาะแสที่พบ (" + st.journalClues.size() + ")"), cx + 28, 416);
 
         int clY = 446;
         if (st.journalClues.isEmpty()) {
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.TAUPE);
-            Theme.drawWrappedText(g2, "Inspect glowing golden sparks in towns to uncover clues about Hana, Veyr, and Kalt.", cx + 28, clY, cw - 56, 22);
+            Theme.drawWrappedText(g2, Loc.t("Inspect glowing golden sparks in towns to uncover clues about Hana, Veyr, and Kalt.",
+                                            "ลองสำรวจจุดประกายแสงสีทองในเมือง เพื่อเก็บเบาะแสเกี่ยวกับฮานะ เวียร์ และคาลท์"),
+                cx + 28, clY, cw - 56, 22);
         } else {
             int n = 0;
             for (Map.Entry<String, String> e : st.journalClues.entrySet()) {
                 if (n++ >= 4) break;
                 g2.setFont(Theme.BODY_SM);
                 g2.setColor(Theme.PARCHMENT);
-                Theme.drawWrappedText(g2, "· " + e.getValue(), cx + 28, clY, cw - 56, 20);
+                Theme.drawWrappedText(g2, "· " + Loc.clueJournal(e.getKey(), e.getValue()), cx + 28, clY, cw - 56, 20);
                 clY += 44;
             }
         }
     }
 
     private void drawStatusTab(Graphics2D g2, int cx, int cw, Player p, Difficulty diff, SpriteAtlas atlas, float timeSec) {
-        drawColumnHeader(g2, cx, cw, "Status", "Traveler Profile & Attributes");
+        drawColumnHeader(g2, cx, cw, Loc.t("Status", "สถานะ"), Loc.t("Traveler Profile & Attributes", "ข้อมูลนักเดินทางและค่าพลัง"));
 
         BufferedImage sp = atlas.playerIdleDown[((int) (timeSec * 5)) % atlas.playerIdleDown.length];
         g2.drawImage(sp, cx + 24, 118, 86, 86, null);
 
         g2.setFont(Theme.HEADER);
         g2.setColor(Theme.IVORY);
-        g2.drawString(p.name, cx + 120, 148);
+        g2.drawString(Loc.t(p.name, "บราม"), cx + 120, 148);
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.GOLD);
-        g2.drawString(p.currentClassTitle() + "  ·  Lv. " + p.stats.level, cx + 120, 178);
+        g2.drawString(Loc.classTierTitle(p.playerClass, p.classTier, p.isForceRoute()) + "  ·  Lv. " + p.stats.level, cx + 120, 178);
         g2.setFont(Theme.NUM_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("Next Level: " + (p.stats.nextLevelXp - p.stats.xp) + " EXP   |   Difficulty: " + diff.label, cx + 120, 202);
+        g2.drawString(Loc.t("Next Level: ", "เลเวลถัดไป: ") + (p.stats.nextLevelXp - p.stats.xp) + " EXP   |   "
+            + Loc.t("Difficulty: ", "ความยาก: ") + Loc.diffLabel(diff), cx + 120, 202);
 
         Theme.drawOctoDivider(g2, cx + 24, 220, cw - 48, Theme.HAIRLINE);
 
-        drawStatRow(g2, cx + 30, 258, "hp", "Max. HP", String.valueOf(p.stats.maxHp));
-        drawStatRow(g2, cx + 308, 258, "sp", "Max. SP", String.valueOf(p.stats.maxSp));
-        drawStatRow(g2, cx + 30, 294, "atk", "Phys. Atk", String.valueOf(p.stats.atk));
-        drawStatRow(g2, cx + 308, 294, "def", "Phys. Def", String.valueOf(p.stats.def));
-        drawStatRow(g2, cx + 30, 330, "spd", "Speed", String.valueOf(p.stats.spd));
-        drawStatRow(g2, cx + 308, 330, "emp", "Empathy", String.valueOf(p.stats.emp));
+        drawStatRow(g2, cx + 30, 258, "hp", Loc.t("Max. HP", "พลังชีวิต"), String.valueOf(p.stats.maxHp));
+        drawStatRow(g2, cx + 308, 258, "sp", Loc.t("Max. SP", "พลังทักษะ"), String.valueOf(p.stats.maxSp));
+        drawStatRow(g2, cx + 30, 294, "atk", Loc.t("Phys. Atk", "พลังโจมตี"), String.valueOf(p.stats.atk));
+        drawStatRow(g2, cx + 308, 294, "def", Loc.t("Phys. Def", "พลังป้องกัน"), String.valueOf(p.stats.def));
+        drawStatRow(g2, cx + 30, 330, "spd", Loc.t("Speed", "ความเร็ว"), String.valueOf(p.stats.spd));
+        drawStatRow(g2, cx + 308, 330, "emp", Loc.t("Empathy", "เข้าใจใจคน"), String.valueOf(p.stats.emp));
 
         g2.setColor(new Color(8, 7, 6, 220));
         g2.fillRect(cx + 4, 362, cw - 8, 26);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("How To Play & Farm XP", cx + 28, 380);
+        g2.drawString(Loc.t("How To Play & Farm XP", "วิธีเล่นและฟาร์มเลเวล"), cx + 28, 380);
 
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.GOLD);
-        g2.drawString("Calm: " + p.calm + " / 100   (" + (p.isForceRoute() ? "Cold Blade" : "Open Hands") + ")", cx + 28, 416);
+        g2.drawString(Loc.t("Calm: ", "ใจนิ่ง: ") + p.calm + " / 100   ("
+            + (p.isForceRoute() ? Loc.t("Cold Blade", "คมดาบเย็นชา") : Loc.t("Open Hands", "มือเปล่าเปิดใจ")) + ")", cx + 28, 416);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.PARCHMENT);
         Theme.drawWrappedText(g2,
-            "Walk into wild Tall Grass or Frost-Brush outside town to fight wild raiders and farm XP safely before bosses. Touch any glowing open Ledger stone to heal & save.",
+            Loc.t("Walk into wild Tall Grass or Frost-Brush outside town to fight wild raiders and farm XP safely before bosses. Touch any glowing open Ledger stone to heal & save.",
+                  "เดินเข้าพงหญ้าสูงหรือพุ่มหิมะนอกเมืองเพื่อสู้กับโจรป่าเก็บ EXP ก่อนเจอบอสได้ แตะแท่นสมุดบันทึกที่ส่องแสงเพื่อฮีลเต็มและเซฟเกม"),
             cx + 28, 448, cw - 56, 22);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("Fever-Bark Tonics: " + p.salves + "   ·   Lives Taken: " + p.killCount + "   ·   Vocation Tier: " + p.classTier + " / 3", cx + 28, 534);
+        g2.drawString(Loc.t("Fever-Bark Tonics: ", "ยาแก้ไข้: ") + p.salves
+            + Loc.t("   ·   Lives Taken: ", "   ·   สังหารไปแล้ว: ") + p.killCount
+            + Loc.t("   ·   Vocation Tier: ", "   ·   ขั้นอาชีพ: ") + p.classTier + " / 3", cx + 28, 534);
     }
 
     private void drawSkillsTab(Graphics2D g2, int cx, int cw, Player p) {
-        drawColumnHeader(g2, cx, cw, "Skills", "Hit WEAK icons in battle to crack enemy Guard & raise damage!");
+        drawColumnHeader(g2, cx, cw, Loc.t("Skills", "ทักษะ"),
+            Loc.t("Hit WEAK icons in battle to crack enemy Guard & raise damage!",
+                  "ซัดให้ตรงไอคอนจุดอ่อนในฉากสู้ เพื่อเจาะการ์ดและทำดาเมจหนัก!"));
         List<Skill> skills = Skill.forPlayer(p.playerClass, p.classTier, p.isForceRoute());
         for (int i = 0; i < skills.size(); i++) {
             Skill s = skills.get(i);
@@ -427,52 +467,62 @@ public final class StatusUI {
             Theme.drawIcon(g2, cx + 28, sy + 6, Theme.iconForType(s.type), Theme.GOLD);
             g2.setFont(Theme.BODY);
             g2.setColor(Theme.IVORY);
-            g2.drawString(s.name, cx + 54, sy + 18);
+            g2.drawString(Loc.skillName(s.id, s.name), cx + 54, sy + 18);
             g2.setFont(Theme.NUM_SM);
             g2.setColor(Theme.SP_BAR);
-            g2.drawString(s.type.label + " · " + s.spCost + " SP", cx + cw - 150, sy + 18);
+            String spTag = Loc.dmgLabel(s.type) + " · " + s.spCost + " SP";
+            int tw = g2.getFontMetrics().stringWidth(spTag);
+            g2.drawString(spTag, cx + cw - tw - 28, sy + 18);
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.PARCHMENT);
-            Theme.drawWrappedText(g2, s.desc, cx + 54, sy + 42, cw - 82, 20);
+            Theme.drawWrappedText(g2, Loc.skillDesc(s.id, s.desc), cx + 54, sy + 42, cw - 82, 20);
             g2.setColor(new Color(220, 210, 190, 28));
             g2.drawLine(cx + 24, sy + 66, cx + cw - 24, sy + 66);
         }
     }
 
     private void drawPromotionTab(Graphics2D g2, int cx, int cw, Player p, boolean canPromote, int eligibleTier) {
-        drawColumnHeader(g2, cx, cw, "Vocation Promotion", "Strengthen Bram After Clearing Wardens");
+        drawColumnHeader(g2, cx, cw, Loc.t("Vocation Promotion", "เลื่อนขั้นสายอาชีพ"),
+            Loc.t("Strengthen Bram After Clearing Wardens", "ปลดล็อกขั้นใหม่หลังผ่านด่านผู้คุมเขตแดน"));
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.IVORY);
-        g2.drawString("Current:  " + p.currentClassTitle() + "  (Tier " + p.classTier + " / 3)", cx + 28, 148);
+        g2.drawString(Loc.t("Current:  ", "ปัจจุบัน:  ") + Loc.classTierTitle(p.playerClass, p.classTier, p.isForceRoute())
+            + "  (" + Loc.t("Tier ", "ขั้น ") + p.classTier + " / 3)", cx + 28, 148);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.PARCHMENT);
-        g2.drawString("Path:  " + p.playerClass.displayName + "  >  " + p.playerClass.tier2Name + "  >  " +
-            p.playerClass.titleForTier(3, p.isForceRoute()), cx + 28, 182);
+        g2.drawString(Loc.t("Path:  ", "สายพัฒนา:  ") + Loc.className(p.playerClass) + " > "
+            + Loc.classTierTitle(p.playerClass, 2, false) + " > "
+            + Loc.classTierTitle(p.playerClass, 3, p.isForceRoute()), cx + 28, 182);
 
         if (canPromote) {
             drawSilverHighlightRow(g2, cx + 20, 224, cw - 40, 48,
-                "Promote to " + p.playerClass.titleForTier(eligibleTier, p.isForceRoute()),
-                inSubPanel ? "Press [Z / ENTER]" : "Open to Confirm", inSubPanel, false);
+                Loc.t("Promote to ", "เลื่อนขั้นเป็น ") + Loc.classTierTitle(p.playerClass, eligibleTier, p.isForceRoute()),
+                inSubPanel ? Loc.t("Press [Z / ENTER]", "กด [Z / ENTER]") : Loc.t("Open to Confirm", "เปิดเพื่อยืนยัน"), inSubPanel, false);
         } else {
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.TAUPE);
             Theme.drawWrappedText(g2,
-                "Resolve Warden encounters (Voss, Marta, Capt. Dain — by Mercy or Force) to unlock Tier 2 & Tier 3 vocation promotions.",
+                Loc.t("Resolve Warden encounters (Voss, Marta, Capt. Dain — by Mercy or Force) to unlock Tier 2 & Tier 3 vocation promotions.",
+                      "ผ่านการเผชิญหน้ากับผู้คุมเขตแดน (วอสส์ มาร์ตา กัปตันเดน — จะด้วยเมตตาหรือกำลังก็ได้) เพื่อปลดล็อกการเลื่อนขั้นระดับ 2 และ 3"),
                 cx + 28, 240, cw - 56, 24);
         }
     }
 
     private void drawSaveLoadTab(Graphics2D g2, int cx, int cw, String menuToast) {
-        drawColumnHeader(g2, cx, cw, "Save / Load Journal", "Record or Restore Your Journey");
+        drawColumnHeader(g2, cx, cw, Loc.t("Save / Load Journal", "บันทึก / โหลดการเดินทาง"),
+            Loc.t("Record or Restore Your Journey", "จดบันทึกหรือโหลดการเดินทางล่าสุด"));
         boolean has = SaveManager.hasSave();
-        drawSilverHighlightRow(g2, cx + 20, 128, cw - 40, 48, "Save Journey Now", "Write Ledger", inSubPanel && subCursor == 0, false);
-        drawSilverHighlightRow(g2, cx + 20, 190, cw - 40, 48, "Load Last Saved Journey", has ? "Available" : "Empty", inSubPanel && subCursor == 1, !has);
+        drawSilverHighlightRow(g2, cx + 20, 128, cw - 40, 48,
+            Loc.t("Save Journey Now", "บันทึกการเดินทางตอนนี้"), Loc.t("Write Ledger", "เขียนสมุด"), inSubPanel && subCursor == 0, false);
+        drawSilverHighlightRow(g2, cx + 20, 190, cw - 40, 48,
+            Loc.t("Load Last Saved Journey", "โหลดบันทึกล่าสุด"),
+            has ? Loc.t("Available", "พร้อมโหลด") : Loc.t("Empty", "ว่างเปล่า"), inSubPanel && subCursor == 1, !has);
 
         g2.setColor(new Color(8, 7, 6, 220));
         g2.fillRect(cx + 4, 274, cw - 8, 26);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.TAUPE);
-        g2.drawString("Recorded Journal Entry", cx + 28, 292);
+        g2.drawString(Loc.t("Recorded Journal Entry", "ข้อมูลที่บันทึกล่าสุด"), cx + 28, 292);
 
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
@@ -480,7 +530,8 @@ public final class StatusUI {
 
         g2.setColor(Theme.PARCHMENT);
         Theme.drawWrappedText(g2,
-            "Tip: You can also touch any glowing open Ledger pedestal in towns or passes to Save & fully restore HP and SP.",
+            Loc.t("Tip: You can also touch any glowing open Ledger pedestal in towns or passes to Save & fully restore HP and SP.",
+                  "เคล็ดลับ: แตะแท่นสมุดบันทึกที่ส่องแสงในเมืองหรือตามช่องเขาเพื่อเซฟเกมพร้อมฟื้น HP/SP เต็มได้ทันที"),
             cx + 28, 386, cw - 56, 22);
 
         if (menuToast != null && !menuToast.isEmpty()) {
@@ -491,11 +542,17 @@ public final class StatusUI {
     }
 
     private void drawSettingsTab(Graphics2D g2, int cx, int cw, boolean fullscreen, boolean muted) {
-        drawColumnHeader(g2, cx, cw, "Settings", "Display, Audio & Accessibility");
+        drawColumnHeader(g2, cx, cw, Loc.t("Settings", "ตั้งค่า"),
+            Loc.t("Display, Audio, Accessibility & Language", "หน้าจอ เสียง การเคลื่อนไหว และภาษา"));
         String[][] rows = {
-            {"Display Mode  (F11)", fullscreen ? "Fullscreen" : "Windowed 1280x720"},
-            {"Chamber OST & Audio  (V)", muted ? "Muted" : "Active"},
-            {"Reduced Motion  (R)", SpringValue.reducedMotion ? "Enabled" : "Standard"}
+            {Loc.t("Display Mode  (F11)", "โหมดหน้าจอ  (F11)"),
+                fullscreen ? Loc.t("Fullscreen", "เต็มจอ") : Loc.t("Windowed 1280x720", "หน้าต่าง 1280x720")},
+            {Loc.t("Chamber OST & Audio  (V)", "ดนตรีประกอบและเสียง  (V)"),
+                muted ? Loc.t("Muted", "ปิดเสียง") : Loc.t("Active", "เปิดเสียง")},
+            {Loc.t("Reduced Motion  (R)", "ลดแรงสั่นหน้าจอ  (R)"),
+                SpringValue.reducedMotion ? Loc.t("Enabled", "เปิดใช้งาน") : Loc.t("Standard", "ปกติ")},
+            {Loc.t("Language / ภาษา  (L)", "ภาษา / Language  (L)"),
+                Loc.isThai() ? "ไทย (TH)" : "English (EN)"}
         };
         for (int i = 0; i < rows.length; i++) {
             drawSilverHighlightRow(g2, cx + 20, 128 + i * 58, cw - 40, 46, rows[i][0], rows[i][1], inSubPanel && subCursor == i, false);
@@ -503,9 +560,11 @@ public final class StatusUI {
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.TAUPE);
         Theme.drawWrappedText(g2,
-            inSubPanel ? "Use [W / S] to pick a setting and press [Z / ENTER] to toggle it. Press [X] to go back to the left menu."
-                       : "Press [Z / ENTER] to enter Settings, then [W / S] to pick what to change.",
-            cx + 28, 336, cw - 56, 24);
+            inSubPanel ? Loc.t("Use [W / S] to pick a setting and press [Z / ENTER] to toggle it. Press [X] to go back to the left menu.",
+                               "กด [W / S] เลือกรายการแล้วกด [Z / ENTER] เพื่อสลับค่าทันที กด [X] กลับเมนูฝั่งซ้าย")
+                       : Loc.t("Press [Z / ENTER] to enter Settings, then [W / S] to pick what to change (including EN / ไทย language).",
+                               "กด [Z / ENTER] เข้ามาตั้งค่า แล้วกด [W / S] เลือกรายการ (เปลี่ยนภาษา ไทย / English ได้ทันที)"),
+            cx + 28, 392, cw - 56, 24);
     }
 
     private void drawStatRow(Graphics2D g2, int x, int y, String icon, String label, String val) {
@@ -521,35 +580,42 @@ public final class StatusUI {
 
     public void drawEnding(Graphics2D g2, int w, int h, EndingType ending, Player p, SpriteAtlas atlas) {
         Theme.drawParchmentBackdrop(g2, w, h, atlas.worldMapImg);
-        int cx = 180, cy = 92, cw = w - 360, ch = 532;
+        int cx = 160, cy = 82, cw = w - 320, ch = 556;
         Theme.drawMedievalPanel(g2, cx, cy, cw, ch, true);
 
+        String sub = Loc.endingSubtitle(ending);
+        String title = Loc.endingTitle(ending);
+        String epi = Loc.endingEpilogue(ending);
+
         g2.setFont(Theme.BODY_SM);
-        int sw = g2.getFontMetrics().stringWidth(ending.subtitle);
+        int sw = g2.getFontMetrics().stringWidth(sub);
         g2.setColor(Theme.GOLD);
-        g2.drawString(ending.subtitle, (w - sw) / 2, cy + 56);
+        g2.drawString(sub, (w - sw) / 2, cy + 54);
 
         g2.setFont(Theme.TITLE_LG);
-        int tw = g2.getFontMetrics().stringWidth(ending.title);
+        int tw = g2.getFontMetrics().stringWidth(title);
         g2.setColor(Theme.IVORY);
-        g2.drawString(ending.title, (w - tw) / 2, cy + 114);
-        Theme.drawOctoDivider(g2, cx + 80, cy + 138, cw - 160, Theme.GOLD);
+        g2.drawString(title, (w - tw) / 2, cy + 110);
+        Theme.drawOctoDivider(g2, cx + 80, cy + 134, cw - 160, Theme.GOLD);
 
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.PARCHMENT);
-        Theme.drawWrappedText(g2, ending.epilogue, cx + 72, cy + 194, cw - 144, 30);
+        Theme.drawWrappedText(g2, epi, cx + 68, cy + 186, cw - 136, 30);
 
-        Theme.drawOctoDivider(g2, cx + 80, cy + 412, cw - 160, Theme.HAIRLINE);
+        Theme.drawOctoDivider(g2, cx + 80, cy + 434, cw - 160, Theme.HAIRLINE);
         g2.setFont(Theme.NUM);
-        String stats = "Final Vocation: " + p.currentClassTitle() + "   ·   Calm: " + p.calm + "   ·   Lives Taken: " + p.killCount;
+        String stats = Loc.t("Final Vocation: ", "สายอาชีพสุดท้าย: ")
+            + Loc.classTierTitle(p.playerClass, p.classTier, p.isForceRoute())
+            + Loc.t("   ·   Calm: ", "   ·   ใจนิ่ง: ") + p.calm
+            + Loc.t("   ·   Lives Taken: ", "   ·   สังหาร: ") + p.killCount;
         int stw = g2.getFontMetrics().stringWidth(stats);
         g2.setColor(Theme.GOLD);
-        g2.drawString(stats, (w - stw) / 2, cy + 452);
+        g2.drawString(stats, (w - stw) / 2, cy + 474);
 
         g2.setFont(Theme.BODY_SM);
-        String cont = "[Z / ENTER / SPACE] Return to Title Screen";
+        String cont = Loc.t("[Z / ENTER / SPACE] Return to Title Screen", "[Z / ENTER / SPACE] กลับสู่หน้าหลัก");
         int cow = g2.getFontMetrics().stringWidth(cont);
         g2.setColor(Theme.IVORY);
-        g2.drawString(cont, (w - cow) / 2, cy + 502);
+        g2.drawString(cont, (w - cow) / 2, cy + 522);
     }
 }

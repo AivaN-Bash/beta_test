@@ -6,6 +6,7 @@
 
 # Runtime player save data, logs & local secrets
 /ledger_save.properties
+/ledger_settings.properties
 *.log
 .env
 .env.*

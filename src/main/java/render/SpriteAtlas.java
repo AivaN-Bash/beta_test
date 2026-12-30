@@ -1098,10 +1098,28 @@ public final class SpriteAtlas {
         Graphics2D g2 = out.createGraphics();
         int wallX = variant == 1 ? 480 : (variant == 2 ? 96 : 288);
         BufferedImage wallStrip = safeCrop(walls, wallX, 184, 96, 56);
-        if (wallStrip != null) g2.drawImage(wallStrip, 10, 74, 108, 60, null);
+        if (wallStrip != null) {
+            // Solid lower facade (y = 74..134)
+            g2.drawImage(wallStrip, 10, 74, 108, 60, null);
+            // Solid triangular attic gable wall behind the peaked roof (seals transparent gable hole 100%!)
+            BufferedImage gableSrc = safeCrop(wallStrip, 0, 4, 96, 26);
+            java.awt.Shape prevClip = g2.getClip();
+            java.awt.Polygon gableTri = new java.awt.Polygon(
+                new int[]{64, 118, 118, 10, 10},
+                new int[]{42, 74, 88, 88, 74}, 5);
+            g2.setClip(gableTri);
+            g2.drawImage(gableSrc != null ? gableSrc : wallStrip, 10, 42, 108, 46, null);
+            // Half-timbered attic center beam & warm eave underside shadow for crisp architectural depth
+            g2.setColor(variant == 2 ? new Color(46, 30, 20) : new Color(64, 46, 32));
+            g2.fillRect(62, 56, 4, 30);
+            g2.fillRect(10, 84, 108, 3);
+            g2.setColor(new Color(14, 12, 10, 62));
+            g2.fillPolygon(new java.awt.Polygon(new int[]{64, 118, 118, 64, 10, 10}, new int[]{56, 86, 92, 66, 92, 86}, 6));
+            g2.setClip(prevClip);
+        }
 
         BufferedImage door = safeCrop(props, variant == 2 ? 100 : 132, 24, 24, 40);
-        BufferedImage win = safeCrop(props, 128, 64, 32, 32);
+        BufferedImage win = recolorShutters(safeCrop(props, 128, 64, 32, 32), variant);
         BufferedImage chimney = safeCrop(props, 4, 72, 24, 56);
         if (door != null) g2.drawImage(door, 52, 94, 24, 40, null);
         if (win != null) {
@@ -1112,30 +1130,98 @@ public final class SpriteAtlas {
             g2.fillRect(24, 98, 16, 16);
             g2.fillRect(88, 98, 16, 16);
         }
-        if (chimney != null) g2.drawImage(chimney, variant == 1 ? 14 : 92, 10, 22, 52, null);
-        BufferedImage roof = safeCrop(roofs, variant == 1 ? 128 : 0, 0, 128, 96);
-        if (roof != null) g2.drawImage(roof, 0, 2, 128, 92, null);
+        if (chimney != null) g2.drawImage(chimney, variant == 1 ? 14 : 92, 8, 22, 52, null);
 
-        // Crisp alpine snow blanket settled naturally on roof slopes for Veyr!
-        if (snowRoof) {
-            for (int y = 4; y < 86; y++) {
-                for (int x = 4; x < 124; x++) {
-                    int argb = out.getRGB(x, y);
-                    if (((argb >>> 24) & 0xFF) < 200) continue;
-                    int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
-                    if (r < 42 && g < 42 && b < 42) continue; // preserve crisp dark outlines!
-                    boolean upper = y < 56 || ((x * 7 + y * 3) % 11 < 4 && y < 74);
-                    if (upper) {
-                        int sr = Math.min(242, (r + 224 * 2) / 3);
-                        int sg = Math.min(248, (g + 234 * 2) / 3);
-                        int sb = Math.min(254, (b + 246 * 2) / 3);
-                        out.setRGB(x, y, (0xFF << 24) | (sr << 16) | (sg << 8) | sb);
-                    }
-                }
-            }
+        // Extract ONLY top gabled roof (strips stray Roof #2 apex!) & recolor bright green roof -> weathered charcoal-slate!
+        BufferedImage roof = extractAndStyleRoof(roofs, variant);
+        if (roof != null) {
+            if (snowRoof) dustRoofWithSnow(roof);
+            g2.drawImage(roof, 0, 0, 128, 96, null);
         }
         g2.dispose();
         return out;
+    }
+
+    /** Isolates Roof #1 cleanly per column (zero bleed from Roof #2 below it) and replaces garish green with slate. */
+    private BufferedImage extractAndStyleRoof(BufferedImage roofs, int variant) {
+        if (roofs == null) return null;
+        int sx = (variant == 1) ? 128 : 0;
+        if (sx + 128 > roofs.getWidth() || 96 > roofs.getHeight()) return null;
+        BufferedImage out = new BufferedImage(128, 96, BufferedImage.TYPE_INT_ARGB);
+        for (int x = 0; x < 128; x++) {
+            boolean seenOpaque = false;
+            for (int y = 0; y < 96; y++) {
+                int argb = roofs.getRGB(sx + x, y);
+                int a = (argb >>> 24) & 0xFF;
+                if (a > 128) {
+                    seenOpaque = true;
+                    int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                    boolean darkLine = (r < 42 && g < 42 && b < 42);
+                    if (!darkLine && variant == 1) {
+                        // Recolor bright mint-green clinic/slate roof into weathered charcoal-slate shingles!
+                        int lum = (r * 299 + g * 587 + b * 114) / 1000;
+                        int nr = Math.min(255, Math.round(lum * 0.56f + 16));
+                        int ng = Math.min(255, Math.round(lum * 0.63f + 20));
+                        int nb = Math.min(255, Math.round(lum * 0.76f + 26));
+                        out.setRGB(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+                    } else if (!darkLine && variant == 2) {
+                        // Deepen Tavern roof into rich aged walnut cedar
+                        int nr = Math.max(0, Math.round(r * 0.80f));
+                        int ng = Math.max(0, Math.round(g * 0.72f));
+                        int nb = Math.max(0, Math.round(b * 0.68f));
+                        out.setRGB(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+                    } else {
+                        out.setRGB(x, y, argb);
+                    }
+                } else if (seenOpaque) {
+                    break; // Stop right at the bottom eaves of Roof #1!
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Recolors bright frog-green window shutters into natural dark walnut or weathered charcoal-slate wood. */
+    private BufferedImage recolorShutters(BufferedImage src, int variant) {
+        if (src == null) return null;
+        int w = src.getWidth(), h = src.getHeight();
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int argb = src.getRGB(x, y);
+                int a = (argb >>> 24) & 0xFF;
+                if (a < 100) continue;
+                int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                if (g > r + 8 && g > b + 12) {
+                    int lum = (r * 299 + g * 587 + b * 114) / 1000;
+                    int nr = (variant == 1) ? Math.min(255, Math.round(lum * 0.56f + 16)) : Math.min(255, Math.round(lum * 0.88f + 8));
+                    int ng = (variant == 1) ? Math.min(255, Math.round(lum * 0.62f + 20)) : Math.min(255, Math.round(lum * 0.60f + 4));
+                    int nb = (variant == 1) ? Math.min(255, Math.round(lum * 0.72f + 26)) : Math.min(255, Math.round(lum * 0.40f + 4));
+                    out.setRGB(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+                } else {
+                    out.setRGB(x, y, argb);
+                }
+            }
+        }
+        return out;
+    }
+
+    private void dustRoofWithSnow(BufferedImage roof) {
+        for (int y = 4; y < 86; y++) {
+            for (int x = 4; x < 124; x++) {
+                int argb = roof.getRGB(x, y);
+                if (((argb >>> 24) & 0xFF) < 200) continue;
+                int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                if (r < 42 && g < 42 && b < 42) continue;
+                boolean upper = y < 52 || ((x * 7 + y * 3) % 11 < 4 && y < 70);
+                if (upper) {
+                    int sr = Math.min(242, (r + 224 * 2) / 3);
+                    int sg = Math.min(248, (g + 234 * 2) / 3);
+                    int sb = Math.min(254, (b + 246 * 2) / 3);
+                    roof.setRGB(x, y, (0xFF << 24) | (sr << 16) | (sg << 8) | sb);
+                }
+            }
+        }
     }
 
     public BufferedImage getCutsceneImage(String path) {

@@ -5,6 +5,7 @@ import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import render.SpriteAtlas;
 import story.CutsceneData;
+import story.Loc;
 
 /**
  * Multi-Layered Octopath HD-2D Storybook Cutscene Stage for THE LEDGER OF VEYR:
@@ -47,20 +48,22 @@ public final class CutsceneUI {
         drawStoryFrameOverlay(g2, fx, fy, fw, fh);
 
         // Chapter Title Header
+        String title = Loc.cutsceneTitle(data.id, data.title);
         Theme.drawOctoDivider(g2, fx, 54, fw, Theme.GOLD_DIM);
         g2.setFont(Theme.HEADER);
-        int tw = g2.getFontMetrics().stringWidth(data.title);
+        int tw = g2.getFontMetrics().stringWidth(title);
         g2.setColor(Theme.IVORY);
-        g2.drawString(data.title, (w - tw) / 2, 42);
+        g2.drawString(title, (w - tw) / 2, 42);
 
         // Medieval Caption Bar below diorama
-        String cap = data.captions.get(Math.min(captionIndex, data.captions.size() - 1));
+        int idx = Math.min(captionIndex, data.captions.size() - 1);
+        String cap = Loc.cutsceneCaption(data.id, idx, data.captions.get(idx));
         int cy = fy + fh + 18;
         Theme.drawMedievalPanel(g2, fx, cy, fw, 144, true);
 
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.IVORY);
-        Theme.drawWrappedText(g2, cap, fx + 38, cy + 46, fw - 76, 28);
+        Theme.drawWrappedText(g2, cap, fx + 38, cy + 44, fw - 76, 28);
 
         // Page indicator dots + crisp control prompt
         int total = data.captions.size();
@@ -69,7 +72,9 @@ public final class CutsceneUI {
         }
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.PARCHMENT);
-        g2.drawString("[Z / ENTER / SPACE] Continue   |   [ESC] Skip", fx + fw - 318, cy + 124);
+        String prompt = Loc.t("[Z / ENTER / SPACE] Continue   |   [ESC] Skip", "[Z / ENTER / SPACE] ไปต่อ   |   [ESC] ข้าม");
+        int pw = g2.getFontMetrics().stringWidth(prompt);
+        g2.drawString(prompt, fx + fw - pw - 26, cy + 124);
     }
 
     private void drawStoryFrameOverlay(Graphics2D g2, int x, int y, int w, int h) {
@@ -175,7 +180,8 @@ public final class CutsceneUI {
             g2.fillRect(x + 92, y + 250, 184, 16);
             g2.drawImage(atlas.houseClinic, x + 84, y + 66, 198, 200, null);
         }
-        if (atlas.stoneWell != null) g2.drawImage(atlas.stoneWell, x + 292, y + 196, 62, 70, null);
+        BufferedImage cWell = atlas.stoneWellCobble != null ? atlas.stoneWellCobble : atlas.stoneWell;
+        if (cWell != null) g2.drawImage(cWell, x + 292, y + 196, 62, 70, null);
         if (atlas.houseTimber != null) {
             g2.setColor(new Color(10, 9, 8, 118));
             g2.fillRect(x + w - 284, y + 250, 184, 16);
