@@ -112,6 +112,7 @@ public final class SpriteAtlas {
     public BufferedImage treeBirch1, treeBirch2, treeFir1, treeWinterConifer1, treeWinterConifer2;
     public BufferedImage bushOlive, bushGold, bushRust;
     public BufferedImage bushLush1, bushLush2, bushBerry, bushFrost1, bushFrost2;
+    public BufferedImage floraGold, floraRose, floraHeather, floraRiverMoss, floraAmber, floraFrostStar, floraDeadBramble;
     public BufferedImage reedsGreen, reedsGold, reedsShort, wildFlower, wildFlowerAlt, fallenLeaves, frostPatch;
     public BufferedImage pebbleScatter, leafScatter;
     public BufferedImage tallGrassTuft, frostScrubTuft;
@@ -289,7 +290,7 @@ public final class SpriteAtlas {
         }
         if (minY >= maxY) return out;
 
-        // Lock head horizontal center strictly to the top 6 rows of skull skin (so outstretched arms NEVER pull hair off the head!)
+        // Lock head center strictly to top 6 rows of skull skin so arms never pull hair off the head
         int headMinX = w, headMaxX = 0;
         for (int y = minY; y <= Math.min(maxY, minY + 6); y++) {
             for (int x = minX; x <= maxX; x++) {
@@ -305,105 +306,189 @@ public final class SpriteAtlas {
         }
         int cx = (headMinX <= headMaxX) ? (headMinX + headMaxX) / 2 : (minX + maxX) / 2;
         int bodyH = Math.max(16, maxY - minY + 1);
-        int headBot = minY + Math.round(bodyH * 0.44f);
+        int headBot = minY + Math.round(bodyH * 0.41f);
         int neckY = headBot + 1;
-        int beltY = minY + Math.round(bodyH * 0.72f);
-        int bootY = minY + Math.round(bodyH * 0.86f);
+        int beltY = minY + Math.round(bodyH * 0.69f);
+        int bootY = minY + Math.round(bodyH * 0.85f);
         boolean fallenPose = bodyH < 19;
-
         int flutter = (frameIdx % 2 == 0) ? 0 : 1;
+
+        // 1. Weathered Heavy Pine-Charcoal Winter Cloak (Vinland Saga S2 / quiet ex-tactician ferryman!)
         if (!fallenPose && facing == 2) {
-            for (int y = neckY; y <= bootY + 1; y++) {
+            for (int y = neckY; y <= bootY + 2; y++) {
                 int prog = y - neckY;
-                int cloakLeft = cx - 6 - (prog / 4) - flutter;
-                int cloakRight = cx - 2;
+                int cloakLeft = cx - 7 - (prog / 4) - flutter;
+                int cloakRight = cx - 1;
                 for (int x = Math.max(1, cloakLeft); x <= Math.min(w - 2, cloakRight); x++) {
                     if (((out.getRGB(x, y) >>> 24) & 0xFF) < 120) {
-                        boolean edge = (x == cloakLeft || y == bootY + 1 || y == neckY);
-                        int col = edge ? 0xFF171412 : ((x == cloakLeft + 1) ? 0xFF3E454A : 0xFF2C3236);
+                        boolean edge = (x == cloakLeft || y == bootY + 2 || y == neckY);
+                        int col = edge ? 0xFF131618 : ((x == cloakLeft + 1) ? 0xFF3E4B4E : ((x == cloakLeft + 2) ? 0xFF2E383B : 0xFF222A2D));
                         out.setRGB(x, y, col);
                     }
                 }
             }
-        } else if (facing == 1) {
-            for (int y = neckY; y <= bootY + 1; y++) {
-                int half = 5 + (y - neckY) / 6;
+        } else if (!fallenPose && facing == 1) {
+            for (int y = neckY; y <= bootY + 2; y++) {
+                int half = 6 + (y - neckY) / 5;
                 for (int x = Math.max(1, cx - half); x <= Math.min(w - 2, cx + half); x++) {
-                    boolean edge = (x == cx - half || x == cx + half || y == bootY + 1);
-                    int col = edge ? 0xFF171412 : ((Math.abs(x - cx) <= 2) ? 0xFF3A4146 : 0xFF2A3034);
+                    boolean edge = (x == cx - half || x == cx + half || y == bootY + 2);
+                    boolean fold = (Math.abs(x - cx) == 2 || Math.abs(x - cx) == 4);
+                    int col = edge ? 0xFF131618 : (fold ? 0xFF232B2E : ((Math.abs(x - cx) <= 1) ? 0xFF3D4A4D : 0xFF2E383B));
                     out.setRGB(x, y, col);
+                }
+            }
+        } else if (!fallenPose && facing == 0) {
+            // Subtle back-cloak drape visible behind Bram's shoulders & legs on front view!
+            for (int y = neckY + 1; y <= bootY; y++) {
+                int half = 6 + (y - neckY) / 7;
+                for (int x = Math.max(1, cx - half); x <= Math.min(w - 2, cx + half); x++) {
+                    if (((out.getRGB(x, y) >>> 24) & 0xFF) < 120) {
+                        boolean edge = (x == cx - half || x == cx + half || y == bootY);
+                        out.setRGB(x, y, edge ? 0xFF131618 : 0xFF252E31);
+                    }
                 }
             }
         }
 
+        // 2. Muted hazel-slate eyes (replace bright neon green pixels) + weathered coat, oxblood scarf, leather strap & boots
         for (int y = minY; y <= maxY; y++) {
             for (int x = Math.max(0, minX - 1); x <= Math.min(w - 1, maxX + 1); x++) {
                 int argb = src.getRGB(x, y);
                 if (((argb >>> 24) & 0xFF) < 180) continue;
                 int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                // Tone bright lime Body_A eyes into grounded weary storm-hazel eyes!
+                if (y < neckY && g > r + 24 && g > b + 24) {
+                    out.setRGB(x, y, 0xFF425A52);
+                    continue;
+                }
                 if (!(r > 130 && g > 80 && b > 55 && r > b + 18)) continue;
 
                 boolean hi = r > 202;
                 int rep;
                 if (y < neckY) {
-                    continue;
+                    // Subtle mature jaw stubble shadow along lower chin (dy = +10) on front/side
+                    if (!fallenPose && facing != 1 && y >= headBot - 1 && Math.abs(x - cx) <= 3) {
+                        rep = 0xFFB88E6E;
+                    } else {
+                        continue;
+                    }
                 } else if (y <= neckY + 2) {
-                    rep = hi ? 0xFF964236 : 0xFF6B2D24;
+                    // Worn oxblood-rust traveler's wool scarf wrapped warmly around collar
+                    rep = hi ? 0xFF9C3E32 : 0xFF6B2620;
                 } else if (y < beltY) {
                     if (facing == 2 && x > cx + 4) continue;
-                    boolean strap = Math.abs((x - cx) - ((y - neckY) / 2 - 2)) <= 0;
-                    if (strap && facing != 1) rep = 0xFF7A5234;
-                    else rep = hi ? 0xFF4C5652 : 0xFF323938;
+                    // Draped shoulder mantle top + rugged slate-pine ferryman coat + leather cross-strap
+                    if (y <= neckY + 4 && Math.abs(x - cx) >= 3) {
+                        rep = hi ? 0xFF3E4B4E : 0xFF283235;
+                    } else {
+                        boolean strap = Math.abs((x - cx) - ((y - neckY) / 2 - 2)) <= 0;
+                        if (strap && facing != 1) rep = 0xFF7D5434;
+                        else rep = hi ? 0xFF485454 : 0xFF2F383A;
+                    }
                 } else if (y <= beltY + 1) {
-                    rep = (Math.abs(x - cx) <= 1 && facing != 1) ? 0xFFDAB768 : 0xFF543622;
+                    rep = (Math.abs(x - cx) <= 1 && facing != 1) ? 0xFFDFBC6C : 0xFF4D3220;
                 } else if (y < bootY) {
-                    rep = hi ? 0xFF3E3A38 : 0xFF282524;
+                    rep = hi ? 0xFF3B3836 : 0xFF262423;
                 } else {
-                    rep = hi ? 0xFF4D3424 : 0xFF2F1E14;
+                    rep = hi ? 0xFF523726 : 0xFF311F15;
                 }
                 out.setRGB(x, y, rep);
             }
         }
 
-        int hairTop = Math.max(1, minY - 1);
-        int hLeft = Math.max(1, cx - 5);
-        int hRight = Math.min(w - 2, cx + 5);
-        for (int y = hairTop; y <= headBot; y++) {
-            for (int x = hLeft; x <= hRight; x++) {
-                int dx = x - cx;
-                boolean inHair;
-                if (facing == 1) {
-                    boolean roundTop = !(y == hairTop && Math.abs(dx) >= 4);
-                    inHair = roundTop && Math.abs(dx) <= 5 && y <= headBot - 1;
-                } else if (facing == 2) {
-                    boolean crown = (y == hairTop && dx >= -3 && dx <= 3)
-                        || (y == minY && dx >= -4 && dx <= 4)
-                        || (y == minY + 1 && dx >= -5 && dx <= 4);
-                    boolean backLocks = (dx >= -5 && dx <= -1 && y >= minY + 2 && y <= headBot - 2);
-                    boolean browFringe = (y == minY + 2 && (dx == 0 || dx == 2 || dx == 3));
-                    inHair = crown || backLocks || browFringe;
-                } else {
-                    boolean crown = (y == hairTop && Math.abs(dx) <= 3)
-                        || (y == minY && Math.abs(dx) <= 4)
-                        || (y == minY + 1 && Math.abs(dx) <= 5);
-                    boolean sides = (Math.abs(dx) == 5 && y >= minY + 2 && y <= headBot - 3);
-                    boolean fringe = (y == minY + 2 && (dx == -4 || dx == -3 || dx == -1 || dx == 2 || dx == 3 || dx == 4));
-                    inHair = crown || sides || fringe;
-                }
-                if (!inHair) continue;
+        // 3. Full Shaggy Windswept Chestnut Hair (Thorfinn S2 / Pixel Crawler proportions — bangs cover dy=0..6 right to brow!)
+        final int H_OUT = 0xFF14100D;
+        final int H_SHD = 0xFF2D1E17;
+        final int H_MID = 0xFF4E3526;
+        final int H_HI  = 0xFF73523C;
 
-                boolean outline = (y == hairTop) || (y == minY && Math.abs(dx) == 4) || (Math.abs(dx) == 5 && y <= minY + 1);
-                int col = outline ? 0xFF1A1410
-                    : (y == minY && dx >= -2 && dx <= 2 ? 0xFF7D593D
-                    : (y <= minY + 2 ? 0xFF5A3D29 : 0xFF3E291C));
+        int hTop = Math.max(1, minY - 2);
+        int hBot = Math.min(h - 2, minY + (fallenPose ? 7 : 12));
+        for (int y = hTop; y <= hBot; y++) {
+            int dy = y - minY;
+            for (int x = Math.max(1, cx - 7); x <= Math.min(w - 2, cx + 6); x++) {
+                int dx = x - cx;
+                int col = 0;
+
+                if (facing == 0) {
+                    // FRONT VIEW: Organic rounded windswept crown + asymmetrical sweeping bangs to brow (dy=6) + jaw locks!
+                    boolean shape = false;
+                    if (dy == -2 && dx >= -3 && dx <= 2) shape = true;
+                    else if (dy == -1 && dx >= -5 && dx <= 4) shape = true;
+                    else if (dy == 0 && dx >= -6 && dx <= 5) shape = true;
+                    else if (dy >= 1 && dy <= 4 && dx >= -6 && dx <= 6) shape = true;
+                    else if (dy == 5 && dx >= -6 && dx <= 6 && dx != 1) shape = true;
+                    else if (dy == 6 && (dx <= -3 || dx == -1 || dx == 0 || dx >= 3) && dx >= -6 && dx <= 6) shape = true;
+                    else if (dy >= 7 && dy <= 9 && (dx == -6 || dx == -5 || dx == 5 || dx == 6)) shape = true;
+                    else if (dy == 10 && (dx == -6 || dx == 6 || dx == -5 || dx == 5)) shape = true;
+                    else if (dy == 11 && (dx == -5 || dx == 5)) shape = true;
+                    if (!shape) continue;
+
+                    boolean isEdge = (dy == -2) || (dy == -1 && (dx <= -4 || dx >= 3))
+                        || (dy == 0 && (dx == -6 || dx == 5))
+                        || (Math.abs(dx) == 6 && dy >= 1 && dy <= 10)
+                        || (dy == 11) || (dy == 6 && (dx == -3 || dx == 0 || dx == 3));
+                    // Smooth natural pixel-art hair highlight arc (ZERO checkerboard!) + dark vertical strand folds
+                    boolean hiBand = (dy == 0 && dx >= -3 && dx <= 2 && dx != 0) || (dy == 1 && (dx == -3 || dx == -2 || dx == 2));
+                    boolean fold = (dy >= 2 && dy <= 5 && (dx == -3 || dx == 1 || dx == 4));
+                    if (isEdge) col = H_OUT;
+                    else if (hiBand) col = H_HI;
+                    else if (dy >= 5 || Math.abs(dx) == 5 || fold) col = H_SHD;
+                    else col = H_MID;
+                } else if (facing == 1) {
+                    // BACK VIEW: Rounded shaggy chestnut hair down to shoulder cloak collar
+                    boolean shape = false;
+                    if (dy == -2 && dx >= -3 && dx <= 3) shape = true;
+                    else if (dy == -1 && dx >= -5 && dx <= 5) shape = true;
+                    else if (dy == 0 && dx >= -5 && dx <= 5) shape = true;
+                    else if (dy >= 1 && dy <= 9 && dx >= -6 && dx <= 6) shape = true;
+                    else if (dy == 10 && dx >= -5 && dx <= 5) shape = true;
+                    else if (dy == 11 && (dx == -4 || dx == -2 || dx == 0 || dx == 2 || dx == 4)) shape = true;
+                    if (!shape) continue;
+
+                    boolean isEdge = (dy == -2) || (dy == -1 && Math.abs(dx) >= 4)
+                        || (dy == 0 && Math.abs(dx) == 5) || Math.abs(dx) == 6 || dy == 11;
+                    boolean hiBand = (dy == 0 && dx >= -3 && dx <= 2 && dx != 0) || (dy == 1 && Math.abs(dx) <= 3 && dx != 0);
+                    if (isEdge) col = H_OUT;
+                    else if (hiBand) col = H_HI;
+                    else if (dy >= 8 || Math.abs(dx) == 5 || dx == -2 || dx == 2) col = H_SHD;
+                    else col = H_MID;
+                } else {
+                    // SIDE VIEW: Rounded organic windswept crown + swept brow bangs + tousled nape locks!
+                    boolean shape = false;
+                    if (dy == -2 && dx >= -4 && dx <= 1) shape = true;
+                    else if (dy == -1 && dx >= -6 && dx <= 3) shape = true; // subtle windswept back tuft!
+                    else if (dy == 0 && dx >= -6 && dx <= 4) shape = true;
+                    else if (dy >= 1 && dy <= 3 && dx >= -7 && dx <= 5) shape = true;
+                    else if (dy == 4 && dx >= -7 && dx <= 6) shape = true;
+                    else if (dy == 5 && dx >= -6 && dx <= 6) shape = true;
+                    else if (dy == 6 && ((dx >= -6 && dx <= -1) || dx == 1 || dx == 3 || dx == 4 || dx == 5)) shape = true;
+                    else if (dy >= 7 && dy <= 9 && dx >= -6 && dx <= -2) shape = true;
+                    else if (dy == 10 && dx >= -6 && dx <= -3) shape = true;
+                    else if (dy == 11 && dx >= -5 && dx <= -3) shape = true;
+                    if (!shape) continue;
+
+                    boolean isEdge = (dy == -2) || (dy == -1 && (dx == -6 || dx >= 2))
+                        || (dy == 0 && (dx == -6 || dx == 4))
+                        || (dx == -7) || (dx == -6 && dy >= 7)
+                        || (dx == 5 && dy >= 1 && dy <= 3) || (dx == 6 && dy >= 4) || (dy == 11);
+                    boolean hiBand = (dy == 0 && dx >= -3 && dx <= 1) || (dy == 1 && (dx == -3 || dx == -2 || dx == 1));
+                    boolean fold = (dy >= 2 && dy <= 5 && (dx == -4 || dx == 0 || dx == 3));
+                    if (isEdge) col = H_OUT;
+                    else if (hiBand) col = H_HI;
+                    else if (dy >= 6 || dx <= -5 || fold) col = H_SHD;
+                    else col = H_MID;
+                }
                 out.setRGB(x, y, col);
             }
         }
 
-        if (facing == 2 && cx - 7 >= 1 && neckY + 2 < h) {
-            out.setRGB(cx - 6, neckY + 1, 0xFF8C3A2E);
-            out.setRGB(cx - 7, neckY + 2, 0xFF6B2D24);
-            out.setRGB(cx - 7, neckY + 1, 0xFF171412);
+        // Flowing oxblood scarf tail trailing behind neck on side views
+        if (!fallenPose && facing == 2 && cx - 7 >= 1 && neckY + 3 < h) {
+            out.setRGB(cx - 6, neckY + 1, 0xFF9C3E32);
+            out.setRGB(cx - 7, neckY + 2, 0xFF6B2620);
+            out.setRGB(cx - 6, neckY + 2, 0xFF8C362C);
+            out.setRGB(cx - 7, neckY + 1, 0xFF14100D);
         }
         return out;
     }
@@ -416,7 +501,7 @@ public final class SpriteAtlas {
 
     /**
      * Hand-layers 17-year-old Soren (The Ledger's Heir) onto Body_A's pixel animations:
-     * Pale sleepless complexion, windswept obsidian-charcoal hair, high-collared dark navy-slate
+     * Pale sleepless complexion, sharp raven-black bangs falling to his brow, high-collared dark navy-slate
      * Kalt military greatcoat with silver trim, flowing coat tails, dark leather belt & boots.
      */
     private static BufferedImage dressSorenFrame(BufferedImage src, int frameIdx) {
@@ -441,7 +526,6 @@ public final class SpriteAtlas {
         }
         if (minY >= maxY) return out;
 
-        // Lock Soren's head horizontal center strictly to the top 6 rows of skull skin (ZERO hair drift on Pierce thrust!)
         int headMinX = w, headMaxX = 0;
         for (int y = minY; y <= Math.min(maxY, minY + 6); y++) {
             for (int x = minX; x <= maxX; x++) {
@@ -457,10 +541,10 @@ public final class SpriteAtlas {
         }
         int cx = (headMinX <= headMaxX) ? (headMinX + headMaxX) / 2 : (minX + maxX) / 2;
         int bodyH = Math.max(16, maxY - minY + 1);
-        int headBot = minY + Math.round(bodyH * 0.44f);
+        int headBot = minY + Math.round(bodyH * 0.41f);
         int neckY = headBot + 1;
-        int beltY = minY + Math.round(bodyH * 0.72f);
-        int bootY = minY + Math.round(bodyH * 0.87f);
+        int beltY = minY + Math.round(bodyH * 0.70f);
+        int bootY = minY + Math.round(bodyH * 0.86f);
         int flutter = (frameIdx % 2 == 0) ? 0 : 1;
         boolean fallenPose = bodyH < 19;
 
@@ -478,24 +562,26 @@ public final class SpriteAtlas {
             }
         }
 
-        // Pale winter skin + high-collared navy-charcoal officer coat + silver clasp + dark boots
+        // Pale winter skin + icy grey eyes + high-collared navy-charcoal Kalt officer coat + silver trim
         for (int y = minY; y <= maxY; y++) {
             for (int x = Math.max(0, minX - 1); x <= Math.min(w - 1, maxX + 1); x++) {
                 int argb = src.getRGB(x, y);
                 if (((argb >>> 24) & 0xFF) < 180) continue;
                 int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                if (y < neckY && g > r + 24 && g > b + 24) {
+                    out.setRGB(x, y, 0xFF5A7286); // cold steel-slate eyes
+                    continue;
+                }
                 if (!(r > 130 && g > 80 && b > 55 && r > b + 18)) continue;
 
                 boolean hi = r > 202;
                 int rep;
                 if (y < neckY) {
-                    // Pale sleepless winter complexion
                     rep = hi ? 0xFFECDED4 : 0xFFD2BEB2;
                 } else if (y <= neckY + 2) {
-                    // High frost-trimmed coat collar + pale silver gorget clasp
                     rep = (x >= cx + 1) ? 0xFFAEB8C4 : 0xFF263040;
                 } else if (y < beltY) {
-                    if (x > cx + 4) { rep = 0xFF22262E; } // black winter riding gloves
+                    if (x > cx + 4) { rep = 0xFF22262E; }
                     else {
                         boolean trim = (x == cx + 1 && (y == neckY + 4 || y == neckY + 7));
                         rep = trim ? 0xFFC8D2DC : (hi ? 0xFF344254 : 0xFF202A38);
@@ -511,21 +597,113 @@ public final class SpriteAtlas {
             }
         }
 
-        // Sharp windswept raven-black hair with long bangs framing pale brow
-        int hairTop = Math.max(1, minY - 1);
-        for (int y = hairTop; y <= headBot; y++) {
-            for (int x = Math.max(1, cx - 6); x <= Math.min(w - 2, cx + 5); x++) {
+        // Sharp windswept raven-black hair with smooth steel-slate highlight arc & angular brow bangs!
+        int hTop = Math.max(1, minY - 2);
+        int hBot = Math.min(h - 2, minY + (fallenPose ? 7 : 11));
+        for (int y = hTop; y <= hBot; y++) {
+            int dy = y - minY;
+            for (int x = Math.max(1, cx - 7); x <= Math.min(w - 2, cx + 6); x++) {
                 int dx = x - cx;
-                boolean crown = (y == hairTop && dx >= -4 && dx <= 3)
-                    || (y == minY && dx >= -5 && dx <= 4)
-                    || (y == minY + 1 && dx >= -6 && dx <= 4);
-                boolean backLocks = (dx >= -6 && dx <= -1 && y >= minY + 2 && y <= headBot - 1);
-                boolean bangs = (y == minY + 2 && dx >= -1 && dx <= 4) || (y == minY + 3 && (dx == 1 || dx == 3));
-                if (!(crown || backLocks || bangs)) continue;
-                boolean outline = (y == hairTop) || (dx == -6);
-                int col = outline ? 0xFF0D0F14
-                    : (y == minY && dx >= -2 && dx <= 2 ? 0xFF3A424E : (y <= minY + 2 ? 0xFF232832 : 0xFF161A22));
+                boolean shape = false;
+                if (dy == -2 && dx >= -4 && dx <= 1) shape = true;
+                else if (dy == -1 && dx >= -6 && dx <= 3) shape = true;
+                else if (dy == 0 && dx >= -6 && dx <= 4) shape = true;
+                else if (dy >= 1 && dy <= 3 && dx >= -7 && dx <= 5) shape = true;
+                else if (dy == 4 && dx >= -7 && dx <= 6) shape = true;
+                else if (dy == 5 && dx >= -6 && dx <= 6) shape = true;
+                else if (dy == 6 && ((dx >= -6 && dx <= -1) || dx == 1 || dx == 2 || dx == 4 || dx == 5)) shape = true;
+                else if (dy >= 7 && dy <= 9 && dx >= -6 && dx <= -2) shape = true;
+                else if (dy == 10 && dx >= -5 && dx <= -3) shape = true;
+                if (!shape) continue;
+
+                boolean outline = (dy == -2) || (dy == -1 && (dx == -6 || dx >= 2))
+                    || (dy == 0 && (dx == -6 || dx == 4))
+                    || (dx == -7) || (dx == 5 && dy >= 1 && dy <= 3) || (dx == 6 && dy >= 4) || (dy == 10);
+                boolean hiBand = (dy == 0 && dx >= -3 && dx <= 1) || (dy == 1 && (dx == -3 || dx == 0));
+                int col = outline ? 0xFF0B0D12
+                    : (hiBand ? 0xFF475468 : (dy <= 4 && dx >= -4 ? 0xFF232B38 : 0xFF141822));
                 out.setRGB(x, y, col);
+            }
+        }
+        return out;
+    }
+
+    /** Weathered male lowland/alpine villager sprite (warm knit winter cap, salt-and-pepper beard, cream wool sweater & leather vest!). */
+    private static BufferedImage[] dressMaleVillager(BufferedImage[] frames) {
+        BufferedImage[] out = new BufferedImage[frames.length];
+        for (int i = 0; i < frames.length; i++) out[i] = dressMaleVillagerFrame(frames[i]);
+        return out;
+    }
+
+    private static BufferedImage dressMaleVillagerFrame(BufferedImage src) {
+        int w = src.getWidth(), h = src.getHeight();
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        int minX = w, maxX = 0, minY = h, maxY = 0;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int argb = src.getRGB(x, y);
+                out.setRGB(x, y, argb);
+                if (((argb >>> 24) & 0xFF) > 160) {
+                    int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                    if (r > 130 && g > 80 && b > 55 && r > b + 18) {
+                        if (x < minX) minX = x; if (x > maxX) maxX = x;
+                        if (y < minY) minY = y; if (y > maxY) maxY = y;
+                    }
+                }
+            }
+        }
+        if (minY >= maxY) return out;
+        int cx = (minX + maxX) / 2;
+        int bodyH = Math.max(16, maxY - minY + 1);
+        int headBot = minY + Math.round(bodyH * 0.41f);
+        int neckY = headBot + 1;
+        int beltY = minY + Math.round(bodyH * 0.69f);
+        int bootY = minY + Math.round(bodyH * 0.85f);
+
+        for (int y = minY; y <= maxY; y++) {
+            for (int x = Math.max(0, minX - 1); x <= Math.min(w - 1, maxX + 1); x++) {
+                int argb = src.getRGB(x, y);
+                if (((argb >>> 24) & 0xFF) < 180) continue;
+                int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                if (y < neckY && g > r + 24 && g > b + 24) { out.setRGB(x, y, 0xFF3E464A); continue; }
+                if (!(r > 130 && g > 80 && b > 55 && r > b + 18)) continue;
+                boolean hi = r > 202;
+                int rep;
+                if (y < neckY) {
+                    // Warm weathered chin beard & sideburns (open upper cheek & mouth gap so it reads naturally as a beard!)
+                    if (y >= minY + 10 && Math.abs(x - cx) <= 3) rep = hi ? 0xFF8C8478 : 0xFF6B6359;
+                    else if (y == minY + 9 && (Math.abs(x - cx) == 3 || Math.abs(x - cx) == 4)) rep = 0xFF756D62;
+                    else continue;
+                } else if (y <= neckY + 1) {
+                    rep = hi ? 0xFFD8CEBC : 0xFFB2A694; // warm wool collar
+                } else if (y < beltY) {
+                    boolean sleeve = Math.abs(x - cx) >= 4;
+                    rep = sleeve ? (hi ? 0xFFD2C8B6 : 0xFFA89E8C) : (hi ? 0xFF6B4C35 : 0xFF4C3422); // leather work vest
+                } else if (y <= beltY + 1) {
+                    rep = 0xFF382418;
+                } else if (y < bootY) {
+                    rep = hi ? 0xFF484E54 : 0xFF30353B;
+                } else {
+                    rep = hi ? 0xFF463022 : 0xFF281B12;
+                }
+                out.setRGB(x, y, rep);
+            }
+        }
+        // Warm knitted river-ferryman wool cap + grey temple hair (ZERO bald forehead!)
+        for (int y = Math.max(1, minY - 2); y <= Math.min(h - 2, minY + 9); y++) {
+            int dy = y - minY;
+            for (int x = Math.max(1, cx - 6); x <= Math.min(w - 2, cx + 6); x++) {
+                int dx = x - cx;
+                if (dy >= -2 && dy <= 4 && Math.abs(dx) <= (dy == -2 ? 3 : (dy == -1 ? 5 : 6))) {
+                    boolean brim = (dy == 4);
+                    boolean outEdge = (dy == -2) || (Math.abs(dx) == 6) || (dy == -1 && Math.abs(dx) == 5);
+                    int col = outEdge ? 0xFF1A1614 : (brim ? 0xFF4A3A2C : (dy <= 1 ? 0xFF7B6348 : 0xFF5E4A36));
+                    out.setRGB(x, y, col);
+                } else if (dy == 5 && Math.abs(dx) <= 5) {
+                    out.setRGB(x, y, 0xFF7E7A72); // grey brow hair peeking under knit cap brim
+                } else if (dy >= 6 && dy <= 8 && (dx <= -4 || dx >= 5)) {
+                    out.setRGB(x, y, (dx == -6 || dx == 6) ? 0xFF242220 : 0xFF96928A);
+                }
             }
         }
         return out;
@@ -540,10 +718,13 @@ public final class SpriteAtlas {
         BufferedImage[] baseHit    = sliceHorizontal(p + "Hit_Side-Sheet.png", 64, 64);
         BufferedImage[] baseDeath  = sliceHorizontal(p + "Death_Side-Sheet.png", 64, 64);
 
-        // Bespoke Soren (17yo Kalt Prodigy — full 64x64 Idle + Run + Steel Pierce Thrust + Hit + Death!)
+        // Bespoke Soren (17yo Kalt Prodigy) & Weathered Male Villager (Aldric, Garrick, Rowan, Orin, Willem, Tomasz!)
+        BufferedImage[] baseDownIdle = sliceHorizontal(p + "Idle_Down-Sheet.png", 64, 64);
         actors.put("soren", new AnimSet(
             dressSoren(baseIdle), dressSoren(baseRun), dressSoren(basePierce),
             dressSoren(baseHit), dressSoren(baseDeath), true));
+        actors.put("villager_m", new AnimSet(
+            dressMaleVillager(baseDownIdle), dressMaleVillager(baseIdle), null, null, null, true));
 
         // Authentic Hand-Pixelled Pixel Crawler Bosses, Townspeople & Regional Monsters!
         actors.put("knight", new AnimSet(
@@ -683,12 +864,20 @@ public final class SpriteAtlas {
         treeWinterConifer1 = harmonizeSprite(loadRaw(NATURE + "trees/winter_conifer_1.png"), 0.72f, 0.86f, new Color(56, 72, 86, 52));
         treeWinterConifer2 = harmonizeSprite(loadRaw(NATURE + "trees/winter_conifer_2.png"), 0.72f, 0.86f, new Color(56, 72, 86, 52));
 
-        // Harmonized Craftpix Bushes (Lowland Lush, Autumn Berry & Alpine Frost Brush!)
+        // Harmonized Craftpix Bushes & Compact Ground Flora (real lush flowers, river moss & alpine tufts!)
         bushLush1  = harmonizeSprite(loadRaw(NATURE + "bushes/bush_lush1.png"), 0.80f, 0.92f, new Color(44, 54, 30, 34));
         bushLush2  = harmonizeSprite(loadRaw(NATURE + "bushes/bush_lush2.png"), 0.80f, 0.92f, new Color(44, 54, 30, 34));
         bushBerry  = harmonizeSprite(loadRaw(NATURE + "bushes/bush_berry.png"), 0.82f, 0.92f, new Color(52, 44, 28, 30));
         bushFrost1 = harmonizeSprite(loadRaw(NATURE + "bushes/bush_frost1.png"), 0.68f, 0.88f, new Color(68, 86, 102, 54));
         bushFrost2 = harmonizeSprite(loadRaw(NATURE + "bushes/bush_frost2.png"), 0.68f, 0.88f, new Color(68, 86, 102, 54));
+
+        floraGold        = harmonizeSprite(loadRaw(NATURE + "flora/flora_gold.png"), 0.84f, 0.94f, new Color(48, 42, 24, 22));
+        floraRose        = harmonizeSprite(loadRaw(NATURE + "flora/flora_rose.png"), 0.82f, 0.92f, new Color(44, 46, 30, 26));
+        floraHeather     = harmonizeSprite(loadRaw(NATURE + "flora/flora_heather.png"), 0.78f, 0.90f, new Color(42, 44, 36, 28));
+        floraRiverMoss   = harmonizeSprite(loadRaw(NATURE + "flora/flora_river_moss.png"), 0.82f, 0.92f, new Color(36, 48, 26, 26));
+        floraAmber       = harmonizeSprite(loadRaw(NATURE + "flora/flora_amber.png"), 0.84f, 0.92f, new Color(48, 42, 26, 24));
+        floraFrostStar   = harmonizeSprite(loadRaw(NATURE + "flora/flora_frost_star.png"), 0.70f, 0.88f, new Color(66, 86, 104, 48));
+        floraDeadBramble = harmonizeSprite(loadRaw(NATURE + "flora/flora_dead_bramble.png"), 0.74f, 0.88f, new Color(52, 62, 74, 46));
 
         // Harmonized Craftpix Rocks & Natural Ground Details (muted alpine snow & earthy slate!)
         rockSnow1     = harmonizeSprite(loadRaw(NATURE + "rocks/snowy_rock1.png"), 0.62f, 0.84f, new Color(62, 74, 88, 62));

@@ -275,27 +275,54 @@ public final class HD2DRenderer {
                     if (c > 0 && (map.tiles[c - 1][r] == 8 || map.tiles[c - 1][r] == 2)) g2.fillRect(sx, sy, 5, tile);
                     if (c < map.cols - 1 && (map.tiles[c + 1][r] == 8 || map.tiles[c + 1][r] == 2)) g2.fillRect(sx + tile - 5, sy, 5, tile);
                 }
-                // Organic Lowland ground decals — NEVER drawn on tiles occupied by props, bollards, rocks, or trees!
+                // Lush Craftpix Meadow Flora & Shoreline Moss (ZERO brown corn-dog sticks or half-cropped dots!)
                 if (tid == 0 && !map.id.alpine && !map.isDecalBlocked(c, r)) {
                     int h12 = (c * 19 + r * 37) % 12;
                     boolean nearWater = (r < map.rows - 1 && map.tiles[c][r + 1] == 2);
-                    if (nearWater && atlas.reedsGold != null) {
-                        // Irregular organic shoreline reed spacing rooted cleanly on grass ABOVE the water rim!
+                    if (nearWater && atlas.floraRiverMoss != null) {
                         int rh = (c * 7 + r * 13) % 5;
                         if (rh == 0) {
-                            g2.drawImage(atlas.reedsGold, sx + 10, sy + 6, 22, 32, null);
-                        } else if (rh == 2 && atlas.reedsShort != null) {
-                            g2.drawImage(atlas.reedsShort, sx + 16, sy + 18, 20, 20, null);
+                            g2.setColor(new Color(18, 36, 14, 72));
+                            g2.fillOval(sx + 4, sy + 28, 40, 10);
+                            g2.drawImage(atlas.floraRiverMoss, sx + 2, sy + 14, 44, 20, null);
+                        } else if (rh == 2 && atlas.floraAmber != null) {
+                            g2.setColor(new Color(18, 36, 14, 72));
+                            g2.fillOval(sx + 8, sy + 28, 32, 10);
+                            g2.drawImage(atlas.floraAmber, sx + 6, sy + 12, 36, 22, null);
                         }
                     } else if (!nearWater && h12 == 0 && atlas.leafScatter != null) {
                         g2.drawImage(atlas.leafScatter, sx + 6, sy + 10, 32, 24, null);
-                    } else if (!nearWater && h12 == 4 && atlas.wildFlower != null && map.id == MapId.LOWLAND_PIER) {
-                        BufferedImage fl = (c % 2 == 0 && atlas.wildFlowerAlt != null) ? atlas.wildFlowerAlt : atlas.wildFlower;
-                        g2.setColor(new Color(22, 38, 16, 68));
-                        g2.fillOval(sx + 12, sy + 24, 22, 8);
-                        g2.drawImage(fl, sx + 12, sy + 10, 22, 22, null);
+                    } else if (!nearWater && h12 == 4 && atlas.floraGold != null && map.id == MapId.LOWLAND_PIER) {
+                        int fv = (c * 3 + r) % 3;
+                        BufferedImage fl = (fv == 0) ? atlas.floraGold
+                            : (fv == 1 && atlas.floraRose != null ? atlas.floraRose : atlas.floraHeather);
+                        if (fl != null) {
+                            int fw = (fv == 1) ? 38 : 36;
+                            int fh = (fv == 1) ? 18 : 22;
+                            int ox = (tile - fw) / 2;
+                            int oy = (tile - fh) / 2 + 2;
+                            g2.setColor(new Color(20, 38, 14, 76));
+                            g2.fillOval(sx + ox + 2, sy + oy + fh - 6, fw - 4, 8);
+                            g2.drawImage(fl, sx + ox, sy + oy, fw, fh, null);
+                        }
                     } else if (!nearWater && h12 == 9 && atlas.pebbleScatter != null) {
                         g2.drawImage(atlas.pebbleScatter, sx + 10, sy + 14, 24, 22, null);
+                    }
+                }
+                // Sparse Alpine Frost-Star tufts & winter bramble on open snow plains (never on prop tiles!)
+                if (tid == 10 && map.id.alpine && !map.interior && !map.isDecalBlocked(c, r) && map.id != MapId.SLUICE_BRIDGE) {
+                    int h29 = (c * 17 + r * 31) % 29;
+                    boolean nearEdge = (r <= 1 || r >= map.rows - 2 || c <= 1 || c >= map.cols - 2)
+                        || (r < map.rows - 1 && map.tiles[c][r + 1] != 10)
+                        || (r > 0 && map.tiles[c][r - 1] != 10);
+                    if (!nearEdge && h29 == 3 && atlas.floraFrostStar != null) {
+                        g2.setColor(new Color(72, 94, 114, 58));
+                        g2.fillOval(sx + 8, sy + 28, 30, 9);
+                        g2.drawImage(atlas.floraFrostStar, sx + 7, sy + 11, 32, 23, null);
+                    } else if (!nearEdge && h29 == 19 && atlas.floraDeadBramble != null) {
+                        g2.setColor(new Color(72, 86, 102, 52));
+                        g2.fillOval(sx + 10, sy + 29, 26, 8);
+                        g2.drawImage(atlas.floraDeadBramble, sx + 9, sy + 8, 28, 24, null);
                     }
                 }
                 // Subtle natural stone pebbles along dirt pass road (skip prop tiles!)

@@ -141,9 +141,9 @@ public final class MapFactory {
 
         // Calm, lived-in village cast (more NPCs wait INSIDE the Tavern & Clinic!)
         m.npcs.add(new NPC("courier_npc", "Courier", "FROSTBITTEN", "tavern_b", 14, 17, TILE, false, false, null));
-        m.npcs.add(new NPC("aldric", "Aldric", "OLD FERRYMAN", "peasant", 15, 11, TILE, false, false, null));
+        m.npcs.add(new NPC("aldric", "Aldric", "OLD FERRYMAN", "villager_m", 15, 11, TILE, false, false, null));
         m.npcs.add(new NPC("pier_peddler", "Nora", "MARKET STALL", "tavern_a", 21, 10, TILE, true, false, null));
-        m.npcs.add(new NPC("pier_angler", "Garrick", "RIVER ANGLER", "peasant", 6, 15, TILE, false, false, null));
+        m.npcs.add(new NPC("pier_angler", "Garrick", "RIVER ANGLER", "villager_m", 6, 15, TILE, false, false, null));
 
         // Enterable Building Doorways + Solid Road Travel Signposts!
         m.addWaypoint(new Waypoint(5, 6, "HANA'S CLINIC (ENTER)", MapId.HANA_CLINIC, 7, 9, false));
@@ -205,9 +205,9 @@ public final class MapFactory {
         m.addProp(16, 11, PropKind.POTTED_FLOWERS);
 
         // Tavern Cast: Barkeep Rowan (talkable across bar counter!), Alpine Trader Henrik (clear of stool!), Bargeman Orin!
-        m.npcs.add(new NPC("tavern_barkeep", "Rowan", "BARKEEP", "peasant", 4, 5, TILE, false, false, null));
+        m.npcs.add(new NPC("tavern_barkeep", "Rowan", "BARKEEP", "villager_m", 4, 5, TILE, false, false, null));
         m.npcs.add(new NPC("tavern_trader", "Henrik", "ALPINE TRADER", "tavern_b", 11, 9, TILE, false, false, null));
-        m.npcs.add(new NPC("tavern_bargeman", "Orin", "BARGEMAN", "peasant", 5, 9, TILE, false, false, null));
+        m.npcs.add(new NPC("tavern_bargeman", "Orin", "BARGEMAN", "villager_m", 5, 9, TILE, false, false, null));
 
         m.addWaypoint(new Waypoint(9, 12, "LOWLAND PIER (EXIT)", MapId.LOWLAND_PIER, 4, 13, false));
         return m;
@@ -257,7 +257,7 @@ public final class MapFactory {
         m.addProp(5, 9, PropKind.POTTED_FLOWERS);
 
         // Recovering Patient inside Hana's Clinic (clear of bedside lamp!)
-        m.npcs.add(new NPC("clinic_patient", "Old Willem", "PATIENT", "peasant", 5, 6, TILE, false, false, null));
+        m.npcs.add(new NPC("clinic_patient", "Old Willem", "PATIENT", "villager_m", 5, 6, TILE, false, false, null));
 
         // Story Bible Act I Clues anchored DIRECTLY ON Hana's Clinic Desk (zero floating floor crosshairs!)
         m.clues.add(new GameMap.WorldClue("hana_satchel", 10, 6, "Hana's Open Satchel",
@@ -478,7 +478,7 @@ public final class MapFactory {
 
         // Reactive Veyr townsfolk + Patrol + Boss #2 Marta (classic Pixel Crawler silhouettes!)
         m.npcs.add(new NPC("veyr_villager", "Edith", "VEYR RESIDENT", "peasant", 9, 12, TILE, true, false, null));
-        m.npcs.add(new NPC("veyr_shoveler", "Tomasz", "TOWNSPERSON", "peasant", 16, 14, TILE, false, false, null));
+        m.npcs.add(new NPC("veyr_shoveler", "Tomasz", "TOWNSPERSON", "villager_m", 16, 14, TILE, false, false, null));
         m.npcs.add(new NPC("ration_lookout", "Ration Lookout", "MILITIA", "orc_rogue", 18, 13, TILE, false, true, "ration_lookout"));
         m.npcs.add(new NPC("marta_npc", "Marta", "GRANARY WARDEN", "marta", 13, 7, TILE, true, true, "marta"));
 

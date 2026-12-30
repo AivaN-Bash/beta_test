@@ -131,10 +131,13 @@ public final class DialogueUI {
         if (s.contains("hana") || s.contains("nora") || s.contains("ฮานะ") || s.contains("โนรา")) {
             return atlas.actors.get("tavern_a").idleRight[f % 4];
         }
-        if (s.contains("aldric") || s.contains("edith") || s.contains("garrick") || s.contains("tomasz")
-            || s.contains("rowan") || s.contains("orin") || s.contains("willem") || s.contains("resident")
-            || s.contains("อัลดริก") || s.contains("อีดิธ") || s.contains("การ์ริก") || s.contains("โทมัสซ์")
-            || s.contains("โรแวน") || s.contains("อริน") || s.contains("วิลเล็ม") || s.contains("ชาวเมือง")) {
+        if (s.contains("aldric") || s.contains("garrick") || s.contains("tomasz")
+            || s.contains("rowan") || s.contains("orin") || s.contains("willem")
+            || s.contains("อัลดริก") || s.contains("การ์ริก") || s.contains("โทมัสซ์")
+            || s.contains("โรแวน") || s.contains("อริน") || s.contains("วิลเล็ม")) {
+            return atlas.actors.get("villager_m").idleRight[f % 4];
+        }
+        if (s.contains("edith") || s.contains("resident") || s.contains("อีดิธ") || s.contains("ชาวเมือง")) {
             return atlas.actors.get("peasant").idleRight[f % 4];
         }
         if (s.contains("courier") || s.contains("henrik") || s.contains("คนส่งสาร") || s.contains("เฮนริก")) {
