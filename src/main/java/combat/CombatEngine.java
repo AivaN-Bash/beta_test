@@ -218,6 +218,7 @@ public final class CombatEngine {
                     turnNumber++;
                     playerEnduring = false;
                     enemy.softenedThisTurn = false;
+                    enemy.deepSoftenedThisTurn = false;
                     if (enemy.crackedTurns > 0) enemy.crackedTurns--;
                     EnemyAI.prepareNextIntent(enemy, player, difficulty, turnNumber);
                     maybeTriggerMidFightBeat();
@@ -376,6 +377,10 @@ public final class CombatEngine {
                         eName + "'s shoulders drop as the steady tone cuts through the wind.",
                         "ไหล่ของ" + eName + "ตกลงเมื่อน้ำเสียงสงบแทรกผ่านลมหนาว"), false);
                 }
+                // Non-lethal pacify skills soften incoming hits and build hidden Trust (up to final Talk breakthrough on bosses!)
+                enemy.softenedThisTurn = true;
+                int cap = enemy.humanBoss ? Math.max(0, enemy.trustGoal - 1) : enemy.trustGoal;
+                if (enemy.trust < cap) enemy.trust++;
                 if (enemy.hp - raw <= 0) raw = Math.max(0, enemy.hp - 1);
             }
 
@@ -516,8 +521,12 @@ public final class CombatEngine {
             if (opt.hiddenDelta >= 2) {
                 player.adjustCalm(+9);
                 player.honestyScore += 2;
+                int hpRec = Math.min(player.stats.maxHp - player.stats.hp, 6);
+                player.stats.hp += hpRec;
+                player.stats.sp = UtilityTool.clamp(player.stats.sp + 6, 0, player.stats.maxSp);
                 enemy.enraged = false;
                 enemy.softenedThisTurn = true;
+                enemy.deepSoftenedThisTurn = true;
                 lastFloatingText = enemy.canLayArms() ? Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว") : Loc.t("LISTENING...", "กำลังตั้งใจฟัง...");
                 lastFloatingHeal = true;
                 activePlayerVfx = "talk_warm";
@@ -526,6 +535,9 @@ public final class CombatEngine {
             } else if (opt.hiddenDelta == 1) {
                 player.adjustCalm(+5);
                 player.honestyScore += 1;
+                int hpRec = Math.min(player.stats.maxHp - player.stats.hp, 5);
+                player.stats.hp += hpRec;
+                player.stats.sp = UtilityTool.clamp(player.stats.sp + 4, 0, player.stats.maxSp);
                 enemy.enraged = false;
                 enemy.softenedThisTurn = true;
                 lastFloatingText = enemy.canLayArms() ? Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว") : Loc.t("HESITATES...", "เริ่มลังเล...");
@@ -542,7 +554,8 @@ public final class CombatEngine {
                 sfxToPlay = "denied";
             }
         }
-        pendingEnemyTurn = true;
+        // Once the enemy lowers their guard completely, they stop swinging — no unfair parting blow before Offer Mercy!
+        pendingEnemyTurn = !enemy.canLayArms();
         phase = Phase.PLAYER_ANIM;
     }
 
@@ -554,7 +567,9 @@ public final class CombatEngine {
         enemy.consecutiveGuardTurns++;
         enemy.lastPlayerMove = "ENDURE";
         int spGain = Math.min(player.stats.maxSp - player.stats.sp, 12);
+        int hpGain = Math.min(player.stats.maxHp - player.stats.hp, 12);
         player.stats.sp += spGain;
+        player.stats.hp += hpGain;
         player.adjustCalm(+5);
         currentPlayerAnim = Skill.AnimAction.ENDURE;
         activePlayerVfx = "block_guard";
@@ -569,10 +584,12 @@ public final class CombatEngine {
         pendingImpactSfx = null;
         animTimer = 0f;
         animDuration = 0.52f;
-        lastFloatingText = Loc.t("GUARD  +", "ตั้งการ์ด  +") + spGain + " SP";
+        lastFloatingText = hpGain > 0
+            ? Loc.t("GUARD  +", "ตั้งการ์ด  +") + hpGain + " HP  +" + spGain + " SP"
+            : Loc.t("GUARD  +", "ตั้งการ์ด  +") + spGain + " SP";
         lastFloatingHeal = true;
-        battleLog = Loc.t("Braced with open hands — incoming hit reduced & +12 SP recovered.",
-                          "ตั้งการ์ดมือเปล่า — ลดดาเมจที่เข้ามาพร้อมฟื้น +12 SP");
+        battleLog = Loc.t("Braced with open hands — incoming blow cut by 65%, +" + hpGain + " HP & +" + spGain + " SP.",
+                          "ตั้งการ์ดมือเปล่า — ลดดาเมจที่เข้ามา 65% พร้อมฟื้น +" + hpGain + " HP และ +" + spGain + " SP");
         sfxToPlay = "buff";
         pendingEnemyTurn = true;
         phase = Phase.PLAYER_ANIM;
@@ -692,8 +709,10 @@ public final class CombatEngine {
             return;
         }
         if (dec.dmgMultiplier <= 0f) {
-            lastFloatingText = dec.kind == EnemyAI.ActionKind.COUNTER_READY
-                ? Loc.t("COUNTER READY", "พร้อมสวนกลับ") : Loc.t("IRON GUARD", "การ์ดเหล็ก");
+            lastFloatingText = enemy.canLayArms()
+                ? Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว")
+                : (dec.kind == EnemyAI.ActionKind.COUNTER_READY
+                    ? Loc.t("COUNTER READY", "พร้อมสวนกลับ") : Loc.t("IRON GUARD", "การ์ดเหล็ก"));
             activeEnemyVfx = dec.vfxOverride != null ? dec.vfxOverride : "block_guard";
             activeEnemyVfxOnSelf = true;
             animDuration = 0.56f;
@@ -708,8 +727,8 @@ public final class CombatEngine {
         activeEnemyDamagedPlayer = true;
 
         float rageMult = enemy.enraged ? 1.24f : 1.0f;
-        float softMult = enemy.softenedThisTurn ? 0.65f : 1.0f;
-        float endureMult = playerEnduring ? (dec.piercesGuard ? 0.78f : 0.35f) : 1.0f;
+        float softMult = enemy.deepSoftenedThisTurn ? 0.84f : (enemy.softenedThisTurn ? 0.56f : 1.0f);
+        float endureMult = playerEnduring ? (dec.piercesGuard ? 0.72f : 0.35f) : 1.0f;
         int dmg = Math.max(3, Math.round((enemy.atk * 1.46f * dec.dmgMultiplier * rageMult * softMult - player.stats.def * 0.54f) * endureMult));
         player.stats.hp = Math.max(0, player.stats.hp - dmg);
 

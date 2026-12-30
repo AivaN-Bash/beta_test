@@ -667,8 +667,8 @@ public final class BattleUI {
             int count = eng.canFlee ? 3 : 2;
             String[][] items = {
                 {Loc.t("Guard", "ตั้งการ์ด"), "shield",
-                    Loc.t("Cut next blow by 60% & recover +12 SP (best before Heavy Blows!).",
-                          "ลดดาเมจเทิร์นหน้า 60% พร้อมฟื้น +12 SP (กดดักก่อนโดนท่าหนักดีที่สุด!)")},
+                    Loc.t("Cut next blow by 65%, recover +12 HP & +12 SP (best before Heavy Blows!).",
+                          "ลดดาเมจเทิร์นหน้า 65% พร้อมฟื้น +12 HP และ +12 SP (กดดักก่อนโดนท่าหนักดีที่สุด!)")},
                 {Loc.t("Fever-Bark", "ยาต้มเปลือกหลิว"), "salve",
                     Loc.t("Heal +52 HP and +14 SP (" + eng.player.salves + " tonics left).",
                           "ฟื้น +52 HP และ +14 SP (เหลือ " + eng.player.salves + " ขวด)")},

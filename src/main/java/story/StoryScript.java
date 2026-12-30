@@ -984,7 +984,7 @@ public final class StoryScript {
                 210, 22, 13, 15, 160,
                 EnumSet.of(DamageType.CHIME, DamageType.BLUNT, DamageType.EMBER),
                 EnumSet.of(DamageType.SLASH, DamageType.PIERCE),
-                7,
+                6,
                 List.of(
                     new CombatTell(
                         CombatTell.VisualCue.WIDE_STANCE,

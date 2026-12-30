@@ -112,7 +112,7 @@ public final class SpriteAtlas {
     public BufferedImage treeBirch1, treeBirch2, treeFir1, treeWinterConifer1, treeWinterConifer2;
     public BufferedImage bushOlive, bushGold, bushRust;
     public BufferedImage bushLush1, bushLush2, bushBerry, bushFrost1, bushFrost2;
-    public BufferedImage reedsGreen, reedsGold, wildFlower, wildFlowerAlt, fallenLeaves, frostPatch;
+    public BufferedImage reedsGreen, reedsGold, reedsShort, wildFlower, wildFlowerAlt, fallenLeaves, frostPatch;
     public BufferedImage pebbleScatter, leafScatter;
     public BufferedImage tallGrassTuft, frostScrubTuft;
 
@@ -719,9 +719,11 @@ public final class SpriteAtlas {
         bushRust      = safeCrop(veg, 144, 0, 32, 32);
         reedsGreen    = safeCrop(veg, 124, 160, 20, 32);
         reedsGold     = safeCrop(veg, 124, 256, 20, 32);
+        reedsShort    = safeCrop(veg, 160, 272, 16, 16);
         fallenLeaves  = safeCrop(veg, 64, 352, 64, 16);
-        wildFlower    = safeCrop(homeExt, 158, 760, 20, 24);
-        wildFlowerAlt = safeCrop(homeExt, 178, 774, 20, 24);
+        // Clean complete autumn wildflower clusters (golden marigolds & crimson meadow blooms — ZERO half-cut grass chunks!)
+        wildFlower    = harmonizeSprite(safeCrop(homeExt, 224, 672, 16, 16), 0.86f, 0.94f, new Color(46, 42, 26, 24));
+        wildFlowerAlt = harmonizeSprite(safeCrop(homeExt, 160, 768, 16, 16), 0.86f, 0.94f, new Color(46, 42, 26, 24));
         pebbleScatter = safeCrop(groundDet, 2, 96, 28, 26);
         leafScatter   = safeCrop(groundDet, 58, 138, 34, 26);
         frostPatch    = safeCrop(farm, 352, 128, 48, 16);

@@ -163,7 +163,7 @@ public final class EnemyAI {
                 }
             }
             case "soren" -> {
-                if (turn % 3 == 0 || (playerHpRatio < 0.48f && !easy)) {
+                if (turn % 3 == 0 || (playerHpRatio < 0.38f && turn % 2 == 1 && !easy)) {
                     plan(e, ActionKind.HEAVY_CLEAVE, "KALT EXECUTION",
                         "Lethal finisher — MUST Guard or hit WEAK to cancel!", true, false, 0);
                     return;
@@ -275,9 +275,16 @@ public final class EnemyAI {
         }
 
         if (e.canLayArms()) {
-            return new Decision(ActionKind.STRIKE, 0.28f, false, 0, 0f, false, "hit_spark",
-                Loc.t(eName + " lets the weapon dip. \"Say it plainly, then.\"",
-                      eName + " ค่อยๆ ลดอาวุธลง \"มีอะไรก็พูดมาตรงๆ เหอะ\""));
+            return new Decision(ActionKind.STRIKE, 0f, false, 0, 0f, false, "talk_warm",
+                Loc.t(eName + " lowers the weapon completely. \"Say it plainly, then.\"",
+                      eName + " ลดอาวุธลงจนหมดแล้ว \"มีอะไรก็พูดมาตรงๆ เหอะ\""));
+        }
+
+        // Deep Empathy Read (+2/+3 Talk): genuinely shakes enemy focus — cancels lethal heavy/SP/blind windup into a hesitant half-swing!
+        if (e.deepSoftenedThisTurn) {
+            return new Decision(ActionKind.STRIKE, 0.58f, false, 0, 0f, false, "hit_spark",
+                Loc.t(eName + " hesitates mid-step, thrown off by your words!",
+                      eName + " ชะงักจังหวะลงเพราะคำพูดของคุณ แรงฟันแผ่วลงมาก!"));
         }
 
         switch (e.plannedKind) {
@@ -391,6 +398,7 @@ public final class EnemyAI {
                     default -> "heavy_cleave";
                 };
                 float mult = diff == Difficulty.HARD ? 1.54f : (diff == Difficulty.EASY ? 1.24f : 1.40f);
+                if (e.softenedThisTurn) mult = Math.min(mult, 1.05f);
                 return new Decision(ActionKind.HEAVY_CLEAVE, mult, false, 0, 0f, false, vfx, line);
             }
 

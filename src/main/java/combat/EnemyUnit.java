@@ -31,6 +31,7 @@ public final class EnemyUnit {
     public boolean enraged = false;
     public boolean spared = false;
     public boolean softenedThisTurn = false;
+    public boolean deepSoftenedThisTurn = false; // Deep empathy read (+2/+3 Talk) breaks enemy windup momentum!
     public boolean intentDisrupted = false; // WEAK hit cancelled enemy's telegraphed special!
     public boolean baitOpening = false;     // Capt. Dain intentionally leaves ribs open!
     public boolean blindedPlayer = false;   // Marta's Flour Cloud dims next basic Attack!

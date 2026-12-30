@@ -232,9 +232,15 @@ public final class HD2DRenderer {
                         g2.setColor(bankMid); g2.fillRect(sx + tile - 5, sy, 5, tile);
                         g2.setColor(rimTop);  g2.fillRect(sx + tile - 2, sy, 2, tile);
                     }
-                    // Soften 90-degree inner shoreline corners organically!
-                    if (landN && landW) { g2.setColor(bankMid); g2.fillOval(sx - 4, sy - 4, 16, 16); }
-                    if (landN && landE) { g2.setColor(bankMid); g2.fillOval(sx + tile - 12, sy - 4, 16, 16); }
+                    // Clean crisp inner shoreline corner caps (ZERO blurry translucent dark circle blobs!)
+                    if (landN && landW) {
+                        g2.setColor(bankMid); g2.fillRect(sx, sy, 6, 6);
+                        g2.setColor(rimTop);  g2.fillRect(sx, sy, 3, 3);
+                    }
+                    if (landN && landE) {
+                        g2.setColor(bankMid); g2.fillRect(sx + tile - 6, sy, 6, 6);
+                        g2.setColor(rimTop);  g2.fillRect(sx + tile - 3, sy, 3, 3);
+                    }
                     int wave = ((int) (timeSec * 2.1) + c + r) % 4;
                     if (wave == 0) {
                         int drift = Math.round((float) Math.sin(timeSec * 1.9 + c * 0.9 + r * 0.5) * 4f);
@@ -273,13 +279,21 @@ public final class HD2DRenderer {
                 if (tid == 0 && !map.id.alpine && !map.isDecalBlocked(c, r)) {
                     int h12 = (c * 19 + r * 37) % 12;
                     boolean nearWater = (r < map.rows - 1 && map.tiles[c][r + 1] == 2);
-                    if (nearWater && (c % 2 == 0) && atlas.reedsGold != null) {
-                        g2.drawImage(atlas.reedsGold, sx + 12, sy + 14, 24, 34, null);
+                    if (nearWater && atlas.reedsGold != null) {
+                        // Irregular organic shoreline reed spacing rooted cleanly on grass ABOVE the water rim!
+                        int rh = (c * 7 + r * 13) % 5;
+                        if (rh == 0) {
+                            g2.drawImage(atlas.reedsGold, sx + 10, sy + 6, 22, 32, null);
+                        } else if (rh == 2 && atlas.reedsShort != null) {
+                            g2.drawImage(atlas.reedsShort, sx + 16, sy + 18, 20, 20, null);
+                        }
                     } else if (!nearWater && h12 == 0 && atlas.leafScatter != null) {
                         g2.drawImage(atlas.leafScatter, sx + 6, sy + 10, 32, 24, null);
                     } else if (!nearWater && h12 == 4 && atlas.wildFlower != null && map.id == MapId.LOWLAND_PIER) {
-                        BufferedImage fl = ((c + r) % 2 == 0 && atlas.wildFlowerAlt != null) ? atlas.wildFlowerAlt : atlas.wildFlower;
-                        g2.drawImage(fl, sx + 14, sy + 12, 20, 24, null);
+                        BufferedImage fl = (c % 2 == 0 && atlas.wildFlowerAlt != null) ? atlas.wildFlowerAlt : atlas.wildFlower;
+                        g2.setColor(new Color(22, 38, 16, 68));
+                        g2.fillOval(sx + 12, sy + 24, 22, 8);
+                        g2.drawImage(fl, sx + 12, sy + 10, 22, 22, null);
                     } else if (!nearWater && h12 == 9 && atlas.pebbleScatter != null) {
                         g2.drawImage(atlas.pebbleScatter, sx + 10, sy + 14, 24, 22, null);
                     }
