@@ -2,7 +2,9 @@ package combat;
 
 import entity.Player;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import story.Loc;
 import util.UtilityTool;
 
@@ -30,10 +32,19 @@ public final class CombatEngine {
     public final Difficulty difficulty;
     public final boolean canFlee;
     public final boolean wildEncounter;
+    public final Set<String> discoveredClues;
 
     public Phase phase = Phase.PLAYER_MENU;
     public int turnNumber = 1;
     public boolean playerEnduring = false;
+    public boolean braceWindowActive = false;
+    public boolean perfectBraceTriggered = false;
+    private boolean braceAttempted = false;
+    private boolean enemyDamageDeferred = false;
+    private int pendingEnemyDmg = 0;
+    private int pendingSpDrain = 0;
+    private boolean pendingBlinds = false;
+    private boolean pendingPiercesGuard = false;
     public boolean enemyKilledByForce = false;
     private boolean midFightBeatShown = false;
 
@@ -41,7 +52,8 @@ public final class CombatEngine {
 
     public String battleLog = "";
     public String enemyBark = "";
-    public float barkPulseTimer = 0f; // Gentle highlight glow when enemy speaks back (zero pause!)
+    public float barkPulseTimer = 0f; // Scales dynamically with EN/TH sentence length (zero pause!)
+    public float cinematicTimer = 0f; // Subtle 1.07x push-in & letterbox framing on key boss psychological shifts!
     public String lastFloatingText = "";
     public boolean lastFloatingWeak = false;
     public boolean lastFloatingHeal = false;
@@ -96,15 +108,21 @@ public final class CombatEngine {
     public String talkAudioToPlay = null; // dedicated non-blocking audio cue whenever enemy talks back!
 
     public CombatEngine(Player player, EnemyUnit enemy, Difficulty difficulty, boolean canFlee) {
-        this(player, enemy, difficulty, canFlee, !enemy.humanBoss);
+        this(player, enemy, difficulty, canFlee, !enemy.humanBoss, Collections.emptySet());
     }
 
     public CombatEngine(Player player, EnemyUnit enemy, Difficulty difficulty, boolean canFlee, boolean wildEncounter) {
+        this(player, enemy, difficulty, canFlee, wildEncounter, Collections.emptySet());
+    }
+
+    public CombatEngine(Player player, EnemyUnit enemy, Difficulty difficulty, boolean canFlee,
+                        boolean wildEncounter, Set<String> discoveredClues) {
         this.player = player;
         this.enemy = enemy;
         this.difficulty = difficulty;
         this.canFlee = canFlee;
         this.wildEncounter = wildEncounter;
+        this.discoveredClues = (discoveredClues == null) ? Collections.emptySet() : discoveredClues;
         this.enemy.scaleTo(player.stats.level, difficulty);
         EnemyAI.prepareNextIntent(enemy, player, difficulty, turnNumber);
         String enName = Loc.enemyName(enemy.id, enemy.name);
@@ -120,9 +138,51 @@ public final class CombatEngine {
         if (text == null || text.isBlank()) return;
         if (!text.equals(this.enemyBark)) {
             this.enemyBark = text;
-            this.barkPulseTimer = 0.95f;
+            // Dynamic Thai/EN dwell-time so stacked Thai vowel lines stay highlighted long enough to read!
+            float perChar = Loc.isThai() ? 0.052f : 0.032f;
+            this.barkPulseTimer = Math.min(4.2f, Math.max(1.25f, text.length() * perChar));
             this.talkAudioToPlay = sharp ? "talk_sharp" : "talk_reply";
         }
+    }
+
+    /** Returns true if Bram uncovered world evidence matching this boss's deep-truth Talk option! */
+    public boolean hasClueInsight(int choiceIndex) {
+        CombatTell tell = enemy.currentTell();
+        if (tell == null || choiceIndex < 0 || choiceIndex >= tell.options.length) return false;
+        if (tell.options[choiceIndex].hiddenDelta < 2 || discoveredClues.isEmpty()) return false;
+        return switch (enemy.id) {
+            case "voss"  -> discoveredClues.contains("rule_one_post") || discoveredClues.contains("hana_bandage_trace");
+            case "marta" -> discoveredClues.contains("hayloft_cough") || discoveredClues.contains("kalt_supply_manifest") || discoveredClues.contains("hana_fever_tin");
+            case "dain"  -> discoveredClues.contains("kalt_manual_page") || discoveredClues.contains("ledger_page_two");
+            case "soren" -> discoveredClues.contains("torn_spine") || discoveredClues.contains("ledger_page_two");
+            default      -> false;
+        };
+    }
+
+    /** Optional skill-expressive manual Guard Brace: press Space/Z inside the 0.22s pre-impact window! */
+    public boolean attemptManualBrace() {
+        if (phase != Phase.ENEMY_ANIM || !playerEnduring || !activeEnemyDamagedPlayer
+            || impactOccurredThisAnim || braceAttempted || animTimer < 0.06f) {
+            return false;
+        }
+        braceAttempted = true;
+        if (braceWindowActive) {
+            perfectBraceTriggered = true;
+            return true;
+        }
+        return false;
+    }
+
+    /** Continuous 0.0..1.0 combat tension signal driving the adaptive low-string/heartbeat audio stem. */
+    public float tensionLevel() {
+        if (phase == Phase.VICTORY_MERCY || phase == Phase.VICTORY_KILL || phase == Phase.FLED || enemy.canLayArms()) {
+            return 0f;
+        }
+        float hpLow = (player.stats.hp < player.stats.maxHp * 0.36f) ? 0.95f : 0f;
+        float cracked = (enemy.crackedTurns > 0) ? 0.72f : 0f;
+        float heavy = (enemy.heavyTelegraph || enemy.pierceGuardTelegraph) ? 0.65f : 0f;
+        float bossBase = enemy.humanBoss ? 0.30f : 0.12f;
+        return Math.min(1f, Math.max(bossBase, Math.max(hpLow, Math.max(cracked, heavy))));
     }
 
     public List<Skill> getPlayerSkills() {
@@ -132,6 +192,7 @@ public final class CombatEngine {
     public void update(float dt) {
         if (breakFlashTimer > 0f) breakFlashTimer = Math.max(0f, breakFlashTimer - dt);
         if (barkPulseTimer > 0f) barkPulseTimer = Math.max(0f, barkPulseTimer - dt);
+        if (cinematicTimer > 0f) cinematicTimer = Math.max(0f, cinematicTimer - dt);
         if (shakeTimer > 0f) shakeTimer = Math.max(0f, shakeTimer - dt);
         if (hitFlashTimer > 0f) hitFlashTimer = Math.max(0f, hitFlashTimer - dt);
 
@@ -192,6 +253,8 @@ public final class CombatEngine {
             boolean isProj = "fireball".equals(activeEnemyVfx) && !activeEnemyVfxOnSelf;
             float vfxFrac = activeEnemyVfxOnSelf ? 0.18f : (isProj ? 0.22f : (activeEnemyRanged ? 0.28f : 0.42f));
             float impFrac = activeEnemyVfxOnSelf ? 0.22f : (isProj ? 0.46f : (activeEnemyRanged ? 0.42f : 0.44f));
+            braceWindowActive = playerEnduring && activeEnemyDamagedPlayer && !impactOccurredThisAnim
+                && pFrac >= Math.max(0.12f, impFrac - 0.30f) && pFrac < impFrac;
 
             if (!vfxTriggeredThisAnim && pFrac >= vfxFrac) {
                 vfxTriggeredThisAnim = true;
@@ -207,16 +270,28 @@ public final class CombatEngine {
             }
             if (!impactOccurredThisAnim && pFrac >= impFrac) {
                 impactOccurredThisAnim = true;
+                braceWindowActive = false;
+                if (enemyDamageDeferred) {
+                    applyDeferredEnemyImpact();
+                    enemyDamageDeferred = false;
+                }
                 if (pendingShake > 0f) { shakeTimer = pendingShake; pendingShake = 0f; }
                 if (pendingImpactSfx != null) { sfxToPlay = pendingImpactSfx; pendingImpactSfx = null; }
                 if (activeEnemyDamagedPlayer) hitFlashTimer = 0.12f;
             }
             if (animTimer >= animDuration) {
+                if (enemyDamageDeferred) {
+                    applyDeferredEnemyImpact();
+                    enemyDamageDeferred = false;
+                }
+                braceWindowActive = false;
                 if (player.stats.hp <= 0) {
                     phase = Phase.DEFEAT;
                 } else {
                     turnNumber++;
                     playerEnduring = false;
+                    perfectBraceTriggered = false;
+                    braceAttempted = false;
                     enemy.softenedThisTurn = false;
                     enemy.deepSoftenedThisTurn = false;
                     if (enemy.crackedTurns > 0) enemy.crackedTurns--;
@@ -243,7 +318,10 @@ public final class CombatEngine {
                                       "\"ผมอ่านสมุดคุณจนหมึกจาง ทุกกระบวนท่าของคุณอยู่ในนั้นหมด—ยกเว้นเหตุผลเดียว ว่าคืนนั้นคุณวิ่งหนีไปทำไม\"");
                 default -> null;
             };
-            if (beat != null) setEnemyBark(beat, false);
+            if (beat != null) {
+                setEnemyBark(beat, false);
+                cinematicTimer = 1.45f;
+            }
         }
     }
 
@@ -514,22 +592,27 @@ public final class CombatEngine {
             if (opt.butterflyTag != null && !opt.butterflyTag.isEmpty()) {
                 triggeredButterflyTags.add(opt.butterflyTag);
             }
-            int trustGain = opt.hiddenDelta + (enemy.baitOpening && opt.hiddenDelta > 0 ? 1 : 0);
+            boolean clueBoost = hasClueInsight(choiceIndex);
+            int trustGain = opt.hiddenDelta + (enemy.baitOpening && opt.hiddenDelta > 0 ? 1 : 0) + (clueBoost ? 1 : 0);
             enemy.trust = Math.max(0, Math.min(enemy.trustGoal, enemy.trust + trustGain));
             enemy.blindedPlayer = false;
-            battleLog = opt.bodyCue;
+            battleLog = clueBoost
+                ? (opt.bodyCue + Loc.t(" (Your journal clue hit home!)", " (เบาะแสที่สืบมาแทงใจดำเข้าเต็มๆ!)"))
+                : opt.bodyCue;
             setEnemyBark(opt.enemyReply, opt.hiddenDelta < 0);
 
             if (opt.hiddenDelta >= 2) {
                 player.adjustCalm(+9);
                 player.honestyScore += 2;
-                int hpRec = Math.min(player.stats.maxHp - player.stats.hp, 6);
+                int hpRec = Math.min(player.stats.maxHp - player.stats.hp, clueBoost ? 10 : 6);
                 player.stats.hp += hpRec;
                 player.stats.sp = UtilityTool.clamp(player.stats.sp + 6, 0, player.stats.maxSp);
                 enemy.enraged = false;
                 enemy.softenedThisTurn = true;
                 enemy.deepSoftenedThisTurn = true;
-                lastFloatingText = enemy.canLayArms() ? Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว") : Loc.t("LISTENING...", "กำลังตั้งใจฟัง...");
+                if (enemy.humanBoss) cinematicTimer = 1.45f;
+                lastFloatingText = enemy.canLayArms() ? Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว")
+                    : (clueBoost ? Loc.t("CLUE HIT HOME!", "เบาะแสตรงจุด!") : Loc.t("LISTENING...", "กำลังตั้งใจฟัง..."));
                 lastFloatingHeal = true;
                 activePlayerVfx = "talk_warm";
                 enemy.advanceTell();
@@ -542,6 +625,7 @@ public final class CombatEngine {
                 player.stats.sp = UtilityTool.clamp(player.stats.sp + 4, 0, player.stats.maxSp);
                 enemy.enraged = false;
                 enemy.softenedThisTurn = true;
+                if (enemy.humanBoss && enemy.canLayArms()) cinematicTimer = 1.45f;
                 lastFloatingText = enemy.canLayArms() ? Loc.t("GUARD LOWERED", "ลดอาวุธลงแล้ว") : Loc.t("HESITATES...", "เริ่มลังเล...");
                 lastFloatingHeal = true;
                 activePlayerVfx = "talk_hesitate";
@@ -550,6 +634,7 @@ public final class CombatEngine {
             } else {
                 player.adjustCalm(-3);
                 enemy.enraged = true;
+                EnemyAI.onWrongTalkShift(enemy, difficulty);
                 lastFloatingText = Loc.t("BRISTLES!", "เดือดดาล!");
                 lastFloatingWeak = true;
                 activePlayerVfx = "talk_bristle";
@@ -729,41 +814,81 @@ public final class CombatEngine {
         activeEnemyRanged = "fireball".equals(activeEnemyVfx) || "frost_nova".equals(activeEnemyVfx)
             || "chimney_smoke".equals(activeEnemyVfx);
         activeEnemyDamagedPlayer = true;
+        braceAttempted = false;
+        perfectBraceTriggered = false;
+        braceWindowActive = false;
 
         float rageMult = enemy.enraged ? 1.24f : 1.0f;
         float softMult = enemy.deepSoftenedThisTurn ? 0.84f : (enemy.softenedThisTurn ? 0.56f : 1.0f);
-        float endureMult = playerEnduring ? (dec.piercesGuard ? 0.72f : 0.35f) : 1.0f;
-        int dmg = Math.max(3, Math.round((enemy.atk * 1.46f * dec.dmgMultiplier * rageMult * softMult - player.stats.def * 0.54f) * endureMult));
+        float baseRaw = Math.max(3f, enemy.atk * 1.46f * dec.dmgMultiplier * rageMult * softMult - player.stats.def * 0.54f);
+        pendingEnemyDmg = Math.max(3, Math.round(baseRaw));
+        pendingSpDrain = dec.spDrain;
+        pendingBlinds = dec.blindsNextBasic;
+        pendingPiercesGuard = dec.piercesGuard;
+        enemyDamageDeferred = true;
+
+        String eName = Loc.enemyName(enemy.id, enemy.name);
+        battleLog = playerEnduring
+            ? Loc.t(eName + " closes in — press [SPACE / Z] right before impact for a Perfect Brace!",
+                    eName + " พุ่งเข้ามา — กด [SPACE / Z] จังหวะก่อนปะทะเพื่อตั้งรับสมบูรณ์แบบ!")
+            : Loc.t(eName + " presses the attack!", eName + " พุ่งโจมตีเข้ามา!");
+    }
+
+    private void applyDeferredEnemyImpact() {
+        float endureMult;
+        if (perfectBraceTriggered) {
+            endureMult = pendingPiercesGuard ? 0.35f : 0.15f;
+        } else if (playerEnduring) {
+            endureMult = pendingPiercesGuard ? 0.72f : 0.35f;
+        } else {
+            endureMult = 1.0f;
+        }
+        int dmg = Math.max(1, Math.round(pendingEnemyDmg * endureMult));
         player.stats.hp = Math.max(0, player.stats.hp - dmg);
 
         int spLost = 0;
-        if (dec.spDrain > 0 && !playerEnduring) {
-            spLost = Math.min(player.stats.sp, dec.spDrain);
+        if (pendingSpDrain > 0 && !playerEnduring) {
+            spLost = Math.min(player.stats.sp, pendingSpDrain);
             player.stats.sp -= spLost;
         }
-        if (dec.blindsNextBasic && !playerEnduring) {
+        if (pendingBlinds && !playerEnduring) {
             enemy.blindedPlayer = true;
+        }
+
+        String eName = Loc.enemyName(enemy.id, enemy.name);
+        if (perfectBraceTriggered) {
+            enemy.crackedTurns = Math.max(enemy.crackedTurns, 1);
+            int cap = enemy.humanBoss ? Math.max(0, enemy.trustGoal - 1) : enemy.trustGoal;
+            if (enemy.trust < cap) enemy.trust++;
+            player.adjustCalm(+4);
+            pendingVfx.add(new VfxTrigger("parry", true, 2.35f, true, false, false, false, true));
+            lastFloatingWeak = true;
+            lastFloatingText = Loc.t("PERFECT BRACE! -", "ตั้งรับสมบูรณ์! -") + dmg;
+            pendingShake = 0.05f;
+            pendingImpactSfx = "chime";
+            battleLog = Loc.t("Perfect Brace! Turned " + eName + "'s blow aside (-" + dmg + " HP) & created an opening!",
+                              "ตั้งรับสมบูรณ์แบบ! ปัดแรงฟาดของ" + eName + " (-" + dmg + " HP) จนเปิดช่องว่าง!");
+            return;
         }
 
         String extra = "";
         if (playerEnduring) {
-            extra = dec.piercesGuard ? Loc.t(" (PIERCED!)", " (ทะลุการ์ด!)") : Loc.t(" (GUARD)", " (กันไว้ได้)");
+            extra = pendingPiercesGuard ? Loc.t(" (PIERCED!)", " (ทะลุการ์ด!)") : Loc.t(" (GUARD)", " (กันไว้ได้)");
         } else if (spLost > 0) {
             extra = "  -" + spLost + " SP";
-        } else if (dec.blindsNextBasic) {
+        } else if (pendingBlinds) {
             extra = Loc.t(" (BLIND)", " (ตาพร่า)");
         }
         lastFloatingText = "-" + dmg + extra;
         pendingShake = playerEnduring ? 0.06f : 0.17f;
-        pendingImpactSfx = playerEnduring && !dec.piercesGuard ? "cancel"
+        pendingImpactSfx = playerEnduring && !pendingPiercesGuard ? "cancel"
             : ("fireball".equals(activeEnemyVfx) ? "fire" : "hit");
-        String eName = Loc.enemyName(enemy.id, enemy.name);
         battleLog = Loc.t(
             eName + " hits for " + dmg + " damage"
-                + (playerEnduring ? (dec.piercesGuard ? " (cut through Guard!)." : " (blocked!).")
-                : (spLost > 0 ? " & drained " + spLost + " SP!" : (dec.blindsNextBasic ? " & clouded your eyes!" : "."))),
+                + (playerEnduring ? (pendingPiercesGuard ? " (cut through Guard!)." : " (blocked!).")
+                : (spLost > 0 ? " & drained " + spLost + " SP!" : (pendingBlinds ? " & clouded your eyes!" : "."))),
             eName + " โจมตีโดน " + dmg + " ดาเมจ"
-                + (playerEnduring ? (dec.piercesGuard ? " (ฟันทะลุการ์ด!)" : " (ตั้งการ์ดรับไว้ได้)")
-                : (spLost > 0 ? " พร้อมดูด SP ไป " + spLost + "!" : (dec.blindsNextBasic ? " พร้อมสาดฝุ่นบังตา!" : ""))));
+                + (playerEnduring ? (pendingPiercesGuard ? " (ฟันทะลุการ์ด!)" : " (ตั้งการ์ดรับไว้ได้)")
+                : (spLost > 0 ? " พร้อมดูด SP ไป " + spLost + "!" : (pendingBlinds ? " พร้อมสาดฝุ่นบังตา!" : ""))));
     }
 }

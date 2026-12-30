@@ -102,12 +102,13 @@ public final class DialogueUI {
         g2.setColor(Theme.GOLD);
         g2.drawString(n.speaker, px + 36, py + 2);
 
-        // Prose text
+        // Prose text (generous Thai vertical line-height so stacked tone marks never clip!)
         String visible = n.text.substring(0, Math.min(n.text.length(), (int) revealChars));
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.IVORY);
         int textWidth = (px + pw - 34) - textLeft;
-        Theme.drawWrappedText(g2, visible, textLeft, py + 48, textWidth, 27);
+        int lineH = story.Loc.isThai() ? 31 : 27;
+        Theme.drawWrappedText(g2, visible, textLeft, py + (story.Loc.isThai() ? 50 : 48), textWidth, lineH);
 
         if (n.choices != null && isFullyRevealed()) {
             for (int i = 0; i < n.choices.length; i++) {

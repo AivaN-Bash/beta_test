@@ -148,6 +148,14 @@ public final class SoundManager {
         ost.playTrack(track);
     }
 
+    public void playAmbience(String envKey) {
+        ost.playAmbience(envKey);
+    }
+
+    public void setBattleTension(float level) {
+        ost.setBattleTension(level);
+    }
+
     public void playSfx(String key) {
         if (muted || key == null) return;
         if ("click".equals(key) || "confirm".equals(key) || "cancel".equals(key) || "denied".equals(key) || "page".equals(key)) {

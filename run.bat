@@ -17,5 +17,5 @@ if errorlevel 1 (
     exit /b 1
 )
 
-java -cp out main.Main
+java -Dsun.java2d.uiScale=1 -cp out main.Main
 endlocal

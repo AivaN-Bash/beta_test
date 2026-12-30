@@ -267,6 +267,32 @@ public final class EnemyAI {
         plan(e, ActionKind.STRIKE, "STRIKE", "Direct strike", false, false, 0);
     }
 
+    /**
+     * Chess-like dynamic stance shift when the player picks a harsh/wrong Talk read (-1):
+     * Immediately punishes misread tempo by shifting passive plans into an aggressive stance (respecting anti-repeat!).
+     */
+    public static void onWrongTalkShift(EnemyUnit e, Difficulty diff) {
+        if (e == null || e.canLayArms() || diff == Difficulty.EASY) return;
+        ActionKind prev = e.lastExecutedKind;
+        if ("soren".equals(e.id)) {
+            if (prev != ActionKind.GUARD_PIERCE && e.plannedKind != ActionKind.HEAVY_CLEAVE) {
+                plan(e, ActionKind.GUARD_PIERCE, "SEAM RIP (CH. IV)",
+                    "Cuts through Guard — hit WEAK to disrupt or Heal!", false, true, 0);
+            }
+        } else if (e.plannedKind == ActionKind.STRIKE || e.plannedKind == ActionKind.IRON_GUARD || e.plannedKind == ActionKind.BAIT_OPENING) {
+            if (prev != ActionKind.HEAVY_CLEAVE) {
+                String lbl = switch (e.id) {
+                    case "voss"  -> "HALBERD SWEEP";
+                    case "marta" -> "IRON BAR SMASH";
+                    case "dain"  -> "GARRISON CLEAVE";
+                    default      -> "HEAVY BLOW";
+                };
+                plan(e, ActionKind.HEAVY_CLEAVE, lbl,
+                    "Angered by harsh words — Guard (or Brace!) or hit WEAK!", true, false, 0);
+            }
+        }
+    }
+
     public static Decision executeTurn(EnemyUnit e, Player p, Difficulty diff, int turn) {
         Decision dec = resolveDecision(e, p, diff, turn);
         e.lastExecutedKind = dec.kind;

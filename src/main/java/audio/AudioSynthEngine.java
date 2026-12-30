@@ -3,6 +3,7 @@ package audio;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javax.sound.sampled.*;
 
 /**
@@ -16,25 +17,34 @@ public final class AudioSynthEngine {
     private static final AudioFormat STEREO_16 = new AudioFormat(SR, 16, 2, true, false);
     private static final float BASE_GAIN_DB = -8.5f;
     private static final float DUCKED_GAIN_DB = -13.0f;
+    private static final float AMB_GAIN_DB = -23.5f;
+    private static final float TENSION_MAX_DB = -13.5f;
     private static final float MUTE_GAIN_DB = -80.0f;
 
     private final Map<String, byte[]> pcmCache = new ConcurrentHashMap<>();
     private final Thread duckerThread;
     private volatile Clip activeClip;
+    private volatile Clip ambienceClip;
+    private volatile Clip tensionClip;
     private volatile String currentTrack = "";
+    private volatile String currentAmbience = "";
+    private volatile float targetTension = 0f;
     private volatile boolean muted = false;
     private volatile boolean running = true;
     private volatile int requestToken = 0;
+    private volatile int ambToken = 0;
     private volatile long duckUntilMs = 0L;
+    private final AtomicBoolean tensionLoading = new AtomicBoolean(false);
 
     public AudioSynthEngine() {
         duckerThread = new Thread(() -> {
             float curGain = BASE_GAIN_DB;
+            float curAmbGain = MUTE_GAIN_DB;
+            float curTensionGain = MUTE_GAIN_DB;
             while (running) {
-                Clip c = activeClip;
                 boolean ramping = false;
+                Clip c = activeClip;
                 if (c != null && c.isOpen()) {
-                    // Never c.stop() on mute: keep the OST clip looping continuously and fade gain smoothly (~10ms) to avoid pops!
                     if (!c.isRunning()) {
                         applyGain(c, MUTE_GAIN_DB);
                         curGain = MUTE_GAIN_DB;
@@ -44,7 +54,6 @@ public final class AudioSynthEngine {
                         : ((System.currentTimeMillis() < duckUntilMs) ? DUCKED_GAIN_DB : BASE_GAIN_DB);
                     float diff = target - curGain;
                     if (Math.abs(diff) > 0.25f) {
-                        // Fast smooth ~8-10ms anti-pop slew for mute/unmute; gentle slew for speech ducking
                         float maxStep = (muted || curGain < -24f) ? 14.5f : 1.8f;
                         curGain += Math.max(-maxStep, Math.min(maxStep, diff));
                         ramping = true;
@@ -52,6 +61,48 @@ public final class AudioSynthEngine {
                         curGain = target;
                     }
                     applyGain(c, curGain);
+                }
+
+                // Smooth non-fatiguing Room Ambience layer (hearth crackle / gorge wind / river flow)
+                Clip ac = ambienceClip;
+                if (ac != null && ac.isOpen()) {
+                    if (!ac.isRunning()) {
+                        applyGain(ac, MUTE_GAIN_DB);
+                        curAmbGain = MUTE_GAIN_DB;
+                        ac.loop(Clip.LOOP_CONTINUOUSLY);
+                    }
+                    float aTarget = (muted || currentAmbience.isEmpty()) ? MUTE_GAIN_DB : AMB_GAIN_DB;
+                    float aDiff = aTarget - curAmbGain;
+                    if (Math.abs(aDiff) > 0.3f) {
+                        float step = muted ? 14.5f : 2.8f;
+                        curAmbGain += Math.max(-step, Math.min(step, aDiff));
+                        ramping = true;
+                    } else {
+                        curAmbGain = aTarget;
+                    }
+                    applyGain(ac, curAmbGain);
+                }
+
+                // Adaptive Battle Low-String / Heartbeat Tension stem
+                Clip tc = tensionClip;
+                if (tc != null && tc.isOpen()) {
+                    if (!tc.isRunning()) {
+                        applyGain(tc, MUTE_GAIN_DB);
+                        curTensionGain = MUTE_GAIN_DB;
+                        tc.loop(Clip.LOOP_CONTINUOUSLY);
+                    }
+                    float tLevel = muted ? 0f : Math.max(0f, Math.min(1f, targetTension));
+                    float tTarget = (tLevel <= 0.05f) ? MUTE_GAIN_DB
+                        : (MUTE_GAIN_DB + (TENSION_MAX_DB - MUTE_GAIN_DB) * (0.48f + 0.52f * tLevel));
+                    float tDiff = tTarget - curTensionGain;
+                    if (Math.abs(tDiff) > 0.35f) {
+                        float step = muted ? 14.5f : 2.4f;
+                        curTensionGain += Math.max(-step, Math.min(step, tDiff));
+                        ramping = true;
+                    } else {
+                        curTensionGain = tTarget;
+                    }
+                    applyGain(tc, curTensionGain);
                 }
                 try { Thread.sleep(ramping ? 2 : 28); } catch (InterruptedException e) { break; }
             }
@@ -62,6 +113,59 @@ public final class AudioSynthEngine {
 
     public boolean isDuckerAlive() {
         return running && duckerThread.isAlive();
+    }
+
+    public void setBattleTension(float level) {
+        this.targetTension = Math.max(0f, Math.min(1f, level));
+        if (this.targetTension > 0.08f && tensionClip == null && tensionLoading.compareAndSet(false, true)) {
+            Thread tLoader = new Thread(() -> {
+                try {
+                    byte[] pcm = pcmCache.computeIfAbsent("amb_tension", k -> renderTensionStem());
+                    synchronized (this) {
+                        if (!running || tensionClip != null || pcm == null) return;
+                        try {
+                            Clip clip = AudioSystem.getClip();
+                            clip.open(STEREO_16, pcm, 0, pcm.length);
+                            applyGain(clip, MUTE_GAIN_DB);
+                            clip.loop(Clip.LOOP_CONTINUOUSLY);
+                            tensionClip = clip;
+                        } catch (Exception ignored) {}
+                    }
+                } finally {
+                    tensionLoading.set(false);
+                }
+            }, "OST-TensionStem");
+            tLoader.setDaemon(true);
+            tLoader.start();
+        }
+    }
+
+    public void playAmbience(String envKey) {
+        String key = (envKey == null) ? "" : envKey;
+        if (key.equals(currentAmbience)) return;
+        currentAmbience = key;
+        final int token = ++ambToken;
+        if (key.isEmpty()) return;
+
+        Thread aLoader = new Thread(() -> {
+            byte[] pcm = pcmCache.computeIfAbsent("amb_" + key, k -> renderAmbience(key));
+            if (token != ambToken || !running || pcm == null) return;
+            synchronized (this) {
+                if (token != ambToken || !running) return;
+                Clip old = ambienceClip;
+                ambienceClip = null;
+                if (old != null) fadeOutAndClose(old);
+                try {
+                    Clip clip = AudioSystem.getClip();
+                    clip.open(STEREO_16, pcm, 0, pcm.length);
+                    applyGain(clip, MUTE_GAIN_DB);
+                    clip.loop(Clip.LOOP_CONTINUOUSLY);
+                    ambienceClip = clip;
+                } catch (Exception ignored) {}
+            }
+        }, "AMB-" + key);
+        aLoader.setDaemon(true);
+        aLoader.start();
     }
 
     public void duckFor(int millis) {
@@ -129,10 +233,93 @@ public final class AudioSynthEngine {
     public synchronized void close() {
         running = false;
         requestToken++;
+        ambToken++;
         if (activeClip != null) {
             try { activeClip.stop(); activeClip.close(); } catch (Exception ignored) {}
             activeClip = null;
         }
+        if (ambienceClip != null) {
+            try { ambienceClip.stop(); ambienceClip.close(); } catch (Exception ignored) {}
+            ambienceClip = null;
+        }
+        if (tensionClip != null) {
+            try { tensionClip.stop(); tensionClip.close(); } catch (Exception ignored) {}
+            tensionClip = null;
+        }
+        tensionLoading.set(false);
+    }
+
+    /** Soft non-fatiguing room & pass ambience loops (hearth crackle, alpine wind swells, lowland river flow). */
+    private byte[] renderAmbience(String envKey) {
+        double sec = 8.0;
+        MixBuffer mix = new MixBuffer(sec);
+        Random rng = new Random(envKey.hashCode() * 31L + 7);
+        int n = mix.len;
+        if ("hearth".equals(envKey)) {
+            float lpL = 0f, lpR = 0f;
+            for (int i = 0; i < n; i++) {
+                float rumble = (rng.nextFloat() * 2f - 1f) * 0.14f;
+                lpL = lpL * 0.965f + rumble * 0.035f;
+                lpR = lpR * 0.965f + ((rng.nextFloat() * 2f - 1f) * 0.14f) * 0.035f;
+                mix.left[i] = lpL;
+                mix.right[i] = lpR;
+            }
+            // Gentle sparse warm wood crackles
+            for (int c = 0; c < 18; c++) {
+                int pos = rng.nextInt(Math.max(1, n - 400));
+                float pan = rng.nextFloat() * 0.6f - 0.3f;
+                float amp = 0.08f + rng.nextFloat() * 0.10f;
+                for (int k = 0; k < 220; k++) {
+                    float env = (float) Math.exp(-k / 36.0);
+                    float pop = (rng.nextFloat() * 2f - 1f) * env * amp;
+                    mix.addWrapped(pos + k, pop, pan);
+                }
+            }
+        } else if ("wind".equals(envKey)) {
+            float lpL = 0f, lpR = 0f;
+            for (int i = 0; i < n; i++) {
+                double t = i / (double) SR;
+                float gust = 0.38f + 0.62f * (float) (0.5 + 0.5 * Math.sin(2 * Math.PI * (t / 4.0)));
+                float nL = (rng.nextFloat() * 2f - 1f) * 0.32f * gust;
+                float nR = (rng.nextFloat() * 2f - 1f) * 0.32f * gust;
+                lpL = lpL * 0.955f + nL * 0.045f;
+                lpR = lpR * 0.955f + nR * 0.045f;
+                float howl = (float) Math.sin(2 * Math.PI * (168.0 + 26.0 * gust) * t) * 0.028f * gust;
+                mix.left[i] = lpL + howl;
+                mix.right[i] = lpR + howl * 0.85f;
+            }
+        } else { // "river" — soft lowland stream bed
+            float lpL = 0f, lpR = 0f;
+            for (int i = 0; i < n; i++) {
+                double t = i / (double) SR;
+                float swell = 0.78f + 0.22f * (float) Math.sin(2 * Math.PI * (t / 2.666));
+                lpL = lpL * 0.92f + (rng.nextFloat() * 2f - 1f) * 0.16f * swell * 0.08f;
+                lpR = lpR * 0.92f + (rng.nextFloat() * 2f - 1f) * 0.16f * swell * 0.08f;
+                mix.left[i] = lpL;
+                mix.right[i] = lpR;
+            }
+        }
+        return mix.toPcm16();
+    }
+
+    /** Dynamic combat tension stem: deep cello D2 pulse + muted double-thump heartbeat ostinato. */
+    private byte[] renderTensionStem() {
+        double beat = 60.0 / 92.0;
+        double sec = 4 * 4 * beat;
+        MixBuffer mix = new MixBuffer(sec);
+        int[] bass = {38, 38, 36, 33}; // D2 -> D2 -> C2 -> A1
+        for (int bar = 0; bar < 4; bar++) {
+            double bt = bar * 4 * beat;
+            addWarmCello(mix, midiToHz(bass[bar]), bt, 4.05 * beat, 0.26f, -0.14f);
+            addWarmCello(mix, midiToHz(bass[bar] + 7), bt + 2.0 * beat, 2.0 * beat, 0.14f, 0.14f);
+            // Quiet heartbeat double-thump on beats 1 and 3
+            addFrameDrum(mix, bt, 0.20f);
+            addFrameDrum(mix, bt + 0.36 * beat, 0.12f);
+            addFrameDrum(mix, bt + 2.0 * beat, 0.18f);
+            addFrameDrum(mix, bt + 2.36 * beat, 0.11f);
+        }
+        applyWarmHall(mix, 0.24f);
+        return mix.toPcm16();
     }
 
     private byte[] renderTrack(String name) {

@@ -263,21 +263,35 @@ public final class Theme {
             g2.drawLine(x + 8, y + h, x + w - 8, y + h);
         }
 
+        int rightW = 0;
+        if (right != null && !right.isEmpty()) {
+            g2.setFont(NUM_SM);
+            rightW = g2.getFontMetrics().stringWidth(right);
+            g2.setColor(disabled ? new Color(110, 105, 98) : (selected ? IVORY : GOLD));
+            g2.drawString(right, x + w - rightW - 14, y + h / 2 + 5);
+        }
+
         int tx = x + 16;
         if (iconKind != null) {
             drawIcon(g2, x + 14, y + h / 2 - 7, iconKind, disabled ? TAUPE : (selected ? IVORY : GOLD));
             tx = x + 38;
         }
-        g2.setFont(BODY);
+        int maxLeftW = Math.max(80, w - (tx - x) - (rightW > 0 ? rightW + 28 : 16));
+        Font rowFont = BODY;
+        g2.setFont(rowFont);
+        int leftW = g2.getFontMetrics().stringWidth(left);
+        if (leftW > maxLeftW) {
+            rowFont = BODY_SM;
+            g2.setFont(rowFont);
+            leftW = g2.getFontMetrics().stringWidth(left);
+            if (leftW > maxLeftW) {
+                float scaled = Math.max(12.5f, rowFont.getSize2D() * (maxLeftW / (float) leftW));
+                rowFont = rowFont.deriveFont(scaled);
+                g2.setFont(rowFont);
+            }
+        }
         g2.setColor(disabled ? new Color(125, 118, 108) : (selected ? IVORY : PARCHMENT));
         g2.drawString(left, tx, y + h / 2 + 6);
-
-        if (right != null && !right.isEmpty()) {
-            g2.setFont(NUM_SM);
-            int rw = g2.getFontMetrics().stringWidth(right);
-            g2.setColor(disabled ? new Color(110, 105, 98) : (selected ? IVORY : GOLD));
-            g2.drawString(right, x + w - rw - 14, y + h / 2 + 5);
-        }
     }
 
     /**

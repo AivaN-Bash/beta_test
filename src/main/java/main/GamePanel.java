@@ -55,6 +55,9 @@ public final class GamePanel extends JPanel implements Runnable {
     private final SpriteAtlas atlas = new SpriteAtlas();
     private final HD2DRenderer hd2d = new HD2DRenderer(atlas);
     private final ParticleSystem particles = new ParticleSystem(SCREEN_W, SCREEN_H);
+    // Dedicated native 1280x720 pixel buffer for crisp integer / clean HiDPI scaling with zero uneven mixels!
+    private final java.awt.image.BufferedImage frameBuffer =
+        new java.awt.image.BufferedImage(SCREEN_W, SCREEN_H, java.awt.image.BufferedImage.TYPE_INT_RGB);
 
     private final TitleUI titleUI = new TitleUI();
     private final WorldMapUI worldMapUI = new WorldMapUI();
@@ -130,7 +133,20 @@ public final class GamePanel extends JPanel implements Runnable {
         titleUI.titleCursor = 0;
         titleUI.resetAnim();
         state = GameState.TITLE;
+        sound.setBattleTension(0f);
         sound.playMusic("pastoral");
+        syncAmbienceForMap(MapId.LOWLAND_PIER);
+    }
+
+    private void syncAmbienceForMap(MapId mapId) {
+        if (mapId == null) { sound.playAmbience(""); return; }
+        String amb = switch (mapId) {
+            case RIVERSIDE_TAVERN, HANA_CLINIC, BRAM_HOME -> "hearth";
+            case LOWLAND_PIER -> "river";
+            case VEYR_KEEP -> "";
+            default -> "wind";
+        };
+        sound.playAmbience(amb);
     }
 
     private boolean loadSavedJourney(int slot) {
@@ -154,7 +170,9 @@ public final class GamePanel extends JPanel implements Runnable {
         transition.start(Loc.mapTitle(currentMapId), () -> {
             state = GameState.PLAY;
             showToast(Loc.t("Ledger Slot " + slotTag + " Restored — ", "โหลดสมุดช่อง " + slotTag + " แล้ว — ") + Loc.mapTitle(currentMapId));
+            sound.setBattleTension(0f);
             sound.playMusic(currentMapId.bgmTrack);
+            syncAmbienceForMap(currentMapId);
         });
         return true;
     }
@@ -536,6 +554,7 @@ public final class GamePanel extends JPanel implements Runnable {
         player.direction = target.interiorRoom ? Direction.UP : Direction.DOWN;
         warpCooldown = 0.40f;
         keyH.clearEdgeTriggers();
+        syncAmbienceForMap(target);
     }
 
     private void startDialogue(NPC npc) {
@@ -644,7 +663,7 @@ public final class GamePanel extends JPanel implements Runnable {
 
     private void startBattle(String enemyId, boolean wildBrush) {
         EnemyUnit enemy = StoryScript.createEnemy(enemyId);
-        combat = new CombatEngine(player, enemy, difficulty, !enemy.humanBoss, wildBrush);
+        combat = new CombatEngine(player, enemy, difficulty, !enemy.humanBoss, wildBrush, story.journalClues.keySet());
         atlas.vfx.clearActive();
         battleUI.resetForBattle();
         String track = ("soren".equals(enemyId) || "marta".equals(enemyId) || "dain".equals(enemyId))
@@ -652,6 +671,7 @@ public final class GamePanel extends JPanel implements Runnable {
         transition.start(Loc.enemyName(enemy.id, enemy.name) + " — " + Loc.enemyTitle(enemy.id, enemy.title), () -> {
             state = GameState.BATTLE;
             sound.playMusic(track);
+            sound.setBattleTension(combat.tensionLevel());
             sound.playSfx("whoosh");
         });
     }
@@ -660,6 +680,7 @@ public final class GamePanel extends JPanel implements Runnable {
         battleUI.update(dt);
         combat.update(dt);
         atlas.vfx.update(dt);
+        sound.setBattleTension(combat.tensionLevel());
 
         for (CombatEngine.VfxTrigger vt : combat.consumePendingVfx()) {
             int cx = vt.shieldFront ? (vt.onSelf ? 726 : 390) : (vt.onSelf ? 780 : 316);
@@ -691,6 +712,7 @@ public final class GamePanel extends JPanel implements Runnable {
             if (keyH.consumeConfirm()) {
                 wildGraceTimer = 2.6f;
                 wildStepPixels = 0;
+                sound.setBattleTension(0f);
                 transition.start(Loc.mapTitle(currentMapId), () -> {
                     state = GameState.PLAY;
                     sound.playMusic(currentMapId.bgmTrack);
@@ -701,6 +723,7 @@ public final class GamePanel extends JPanel implements Runnable {
         if (combat.phase == CombatEngine.Phase.DEFEAT) {
             if (keyH.consumeConfirm()) {
                 player.stats.fullRestore();
+                sound.setBattleTension(0f);
                 GameMap pier = maps.get(MapId.LOWLAND_PIER);
                 travelToMap(MapId.LOWLAND_PIER, pier.spawnCol, pier.spawnRow);
             }
@@ -726,8 +749,12 @@ public final class GamePanel extends JPanel implements Runnable {
         }
 
         if (combat.phase != CombatEngine.Phase.PLAYER_MENU) {
-            // Drain stray non-battle / premature keys during combat animations so nothing leaks into overworld!
-            keyH.clearEdgeTriggers();
+            // Allow manual Perfect Brace timing input during Guard when enemy closes in!
+            if (combat.phase == CombatEngine.Phase.ENEMY_ANIM && combat.playerEnduring && keyH.consumeConfirm()) {
+                if (combat.attemptManualBrace()) sound.playSfx("chime");
+            } else {
+                keyH.clearEdgeTriggers();
+            }
             return;
         }
 
@@ -808,6 +835,7 @@ public final class GamePanel extends JPanel implements Runnable {
 
     private void concludeBattleVictory(boolean mercy) {
         sound.stopVoice();
+        sound.setBattleTension(0f);
         story.spokenMemories.addAll(combat.triggeredButterflyTags);
         EnemyUnit e = combat.enemy;
         boolean leveled = player.stats.addXp(e.xpReward);
@@ -1002,17 +1030,14 @@ public final class GamePanel extends JPanel implements Runnable {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        Graphics2D g2 = (Graphics2D) g;
+        Graphics2D screen = (Graphics2D) g;
+        screen.setColor(Theme.INK_BG);
+        screen.fillRect(0, 0, getWidth(), getHeight());
+
+        // 1. Render crisp native 1280x720 game frame into offscreen integer pixel buffer
+        Graphics2D g2 = frameBuffer.createGraphics();
         g2.setColor(Theme.INK_BG);
-        g2.fillRect(0, 0, getWidth(), getHeight());
-
-        double scale = Math.min(getWidth() / (double) SCREEN_W, getHeight() / (double) SCREEN_H);
-        int ox = (int) Math.round((getWidth() - SCREEN_W * scale) / 2.0);
-        int oy = (int) Math.round((getHeight() - SCREEN_H * scale) / 2.0);
-        g2.translate(ox, oy);
-        g2.scale(scale, scale);
-        g2.setClip(0, 0, SCREEN_W, SCREEN_H);
-
+        g2.fillRect(0, 0, SCREEN_W, SCREEN_H);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 
@@ -1058,5 +1083,19 @@ public final class GamePanel extends JPanel implements Runnable {
         }
 
         transition.draw(g2, SCREEN_W, SCREEN_H);
+        g2.dispose();
+
+        // 2. Integer-snapped HiDPI blit: exact 1x/2x nearest-neighbor on 720p/1440p/4K; smooth uniform fit on fractional sizes (zero mixels!)
+        double rawScale = Math.min(getWidth() / (double) SCREEN_W, getHeight() / (double) SCREEN_H);
+        double nearestInt = Math.floor(rawScale);
+        boolean exactInteger = (nearestInt >= 1.0 && Math.abs(rawScale - nearestInt) < 0.04);
+        double finalScale = exactInteger ? nearestInt : rawScale;
+        int dw = (int) Math.round(SCREEN_W * finalScale);
+        int dh = (int) Math.round(SCREEN_H * finalScale);
+        int ox = (getWidth() - dw) / 2;
+        int oy = (getHeight() - dh) / 2;
+        screen.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+            exactInteger ? RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR : RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        screen.drawImage(frameBuffer, ox, oy, dw, dh, null);
     }
 }

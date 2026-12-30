@@ -554,6 +554,50 @@ public final class HD2DRenderer {
             g2.drawImage(glowImg, px - 108, py - 108, 216, 216, null);
         }
 
+        // Distinct Veyr Alpine Zone Visual Silhouettes (so every winter zone reads immediately distinct!)
+        if (map.id == MapId.VEYR_GRANARY) {
+            // Warm amber straw & frozen grain-dust sunlight slant across snowbound granary terrace
+            Composite oldC = g2.getComposite();
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.09f));
+            g2.setColor(new Color(242, 202, 128));
+            g2.fillPolygon(new Polygon(new int[]{240, 390, 620, 440}, new int[]{0, 0, screenH, screenH}, 4));
+            g2.setComposite(oldC);
+            for (int m = 0; m < 18; m++) {
+                float mx = ((m * 163 + timeSec * (14 + (m % 3) * 4)) % (screenW - 80)) + 40;
+                float my = 90 + (m * 47) % (screenH - 180) + (float) Math.sin(timeSec * 1.6 + m) * 10f;
+                g2.setColor(new Color(246, 214, 146, 72));
+                g2.fillRect(Math.round(mx), Math.round(my), 2, 2);
+            }
+        } else if (map.id == MapId.VEYR_BARRACKS) {
+            // Soot-darkened garrison courtyard perimeter + smooth feathered iron-brazier ember wash (ZERO hard oval seam!)
+            g2.setPaint(new GradientPaint(0, 0, new Color(24, 18, 16, 48), 0, screenH, new Color(18, 14, 14, 62)));
+            g2.fillRect(0, 0, screenW, screenH);
+            Paint oldP = g2.getPaint();
+            g2.setPaint(new RadialGradientPaint(
+                new Point2D.Float(screenW * 0.5f, screenH * 0.52f), 340f,
+                new float[]{0f, 0.45f, 1f},
+                new Color[]{new Color(238, 128, 60, 48), new Color(214, 102, 46, 20), new Color(214, 102, 46, 0)}));
+            g2.fillRect(screenW / 2 - 340, screenH / 2 - 320, 680, 680);
+            g2.setPaint(oldP);
+        } else if (map.id == MapId.VEYR_KEEP) {
+            // Stark cold blue winter moonlight shafts pouring diagonally across flagstones & war table!
+            Composite oldC = g2.getComposite();
+            g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.11f));
+            g2.setColor(new Color(148, 198, 250));
+            g2.fillPolygon(new Polygon(new int[]{220, 320, 490, 360}, new int[]{0, 0, screenH, screenH}, 4));
+            g2.fillPolygon(new Polygon(new int[]{740, 860, 1050, 910}, new int[]{0, 0, screenH, screenH}, 4));
+            g2.setComposite(oldC);
+        } else if (map.id == MapId.SLUICE_BRIDGE) {
+            // Visible abyssal glacier gorge depth along left & right flanks + rising frost mist
+            g2.setPaint(new GradientPaint(0, 0, new Color(8, 16, 30, 112), 260, 0, new Color(8, 16, 30, 0)));
+            g2.fillRect(0, 0, 260, screenH);
+            g2.setPaint(new GradientPaint(screenW - 260, 0, new Color(8, 16, 30, 0), screenW, 0, new Color(8, 16, 30, 112)));
+            g2.fillRect(screenW - 260, 0, 260, screenH);
+            float mistShift = (float) Math.sin(timeSec * 0.65) * 40f;
+            g2.setPaint(new GradientPaint(0, screenH - 160, new Color(168, 212, 246, 0), 0, screenH, new Color(152, 200, 238, 56)));
+            g2.fillRect(Math.round(-40 + mistShift), screenH - 160, screenW + 80, 160);
+        }
+
         // Map ambient grade + subtle coldness wash from violence (Story Bible Sec. 6!)
         g2.setColor(map.ambientTint);
         g2.fillRect(0, 0, screenW, screenH);

@@ -52,6 +52,25 @@ public final class BattleUI {
         }
         g2.translate(sx, sy);
 
+        // Subtle 1.07x cinematic camera push-in during major boss psychological breakthroughs!
+        float cineAmt = 0f;
+        if (eng.cinematicTimer > 0f && !SpringValue.reducedMotion) {
+            float elapsed = 1.45f - eng.cinematicTimer;
+            float inF = Math.min(1f, Math.max(0f, elapsed / 0.22f));
+            float outF = Math.min(1f, Math.max(0f, eng.cinematicTimer / 0.30f));
+            cineAmt = Math.min(inF, outF);
+        }
+
+        java.awt.geom.AffineTransform baseTx = g2.getTransform();
+        if (cineAmt > 0.005f) {
+            double zoom = 1.0 + 0.065 * cineAmt;
+            double pivotX = w * 0.42;
+            double pivotY = h * 0.46;
+            g2.translate(pivotX, pivotY);
+            g2.scale(zoom, zoom);
+            g2.translate(-pivotX, -pivotY);
+        }
+
         hd2d.renderBattleBackdrop(g2, mapId, particles, w, h, timeSec, eng.player.coldness());
 
         if (eng.phase == CombatEngine.Phase.SPEAK_CHOICE) {
@@ -64,9 +83,19 @@ public final class BattleUI {
             g2.fillRect(0, 0, w, h);
         }
 
+        drawBattleActors(g2, w, h, eng, atlas, timeSec);
+        g2.setTransform(baseTx);
+
+        // Thin 24px cinema letterbox bars during boss breakthroughs (above stage, clean behind UI!)
+        if (cineAmt > 0.005f) {
+            int barH = Math.round(24f * cineAmt);
+            g2.setColor(new Color(8, 8, 9, Math.round(225f * cineAmt)));
+            g2.fillRect(0, 0, w, barH);
+            g2.fillRect(0, h - barH, w, barH);
+        }
+
         drawPortraitTimeline(g2, eng, atlas);
         drawTopRightVitals(g2, w, eng);
-        drawBattleActors(g2, w, h, eng, atlas, timeSec);
 
         if (eng.breakFlashTimer > 0f && !SpringValue.reducedMotion) {
             int fa = Math.min(82, Math.round((eng.breakFlashTimer / 0.24f) * 82));
@@ -322,23 +351,26 @@ public final class BattleUI {
         }
         g2.setComposite(oldComp);
 
-        // Non-Blocking Enemy Talk-Back Speech Bubble (pulses softly when they reply — auto-wraps cleanly!)
+        // Non-Blocking Enemy Talk-Back Speech Bubble (dynamic Thai dwell-time + generous Thai vowel-stack padding!)
         if (eng.enemyBark != null && !eng.enemyBark.isEmpty() && eng.phase != CombatEngine.Phase.SPEAK_CHOICE) {
             g2.setFont(Theme.BODY_SM);
             FontMetrics bfm = g2.getFontMetrics();
+            boolean thai = Loc.isThai();
+            int lineH = thai ? 27 : 21;
+            int padV = thai ? 14 : 10;
             List<String> bLines = Theme.wrapLines(eng.enemyBark, bfm, 540);
             int maxW = 0;
             for (String bl : bLines) maxW = Math.max(maxW, bfm.stringWidth(bl));
-            int bw = Math.min(588, maxW + 44);
-            int bh = 18 + bLines.size() * 21;
+            int bw = Math.min(596, maxW + 48);
+            int bh = padV * 2 + bLines.size() * lineH;
             int bx = Math.max(36, Math.min(w - bw - 36, enemyAnchorX - bw / 2));
-            int by = 180 - Math.max(0, (bLines.size() - 1) * 14);
+            int by = 176 - Math.max(0, (bLines.size() - 1) * (thai ? 18 : 14));
             boolean fresh = eng.barkPulseTimer > 0f;
             Theme.drawMedievalPanel(g2, bx, by, bw, bh, fresh);
             Theme.drawDiamond(g2, Math.max(bx + 28, Math.min(bx + bw - 28, enemyAnchorX)), by + bh + 2, 4, fresh ? Theme.GOLD : Theme.GOLD_DIM);
             g2.setColor(fresh ? Theme.IVORY : Theme.PARCHMENT);
             for (int i = 0; i < bLines.size(); i++) {
-                g2.drawString(bLines.get(i), bx + 22, by + 24 + i * 21);
+                g2.drawString(bLines.get(i), bx + 24, by + padV + (thai ? 18 : 15) + i * lineH);
             }
         }
 
@@ -354,11 +386,11 @@ public final class BattleUI {
             : (e.counterStance || e.ironGuard ? Theme.WEAK_RED
             : (e.baitOpening ? Theme.GOLD : Theme.TAUPE)));
         String statusTag = e.crackedTurns > 0
-            ? Loc.t("  CRACKED (" + e.crackedTurns + "t)", "  การ์ดแตก (" + e.crackedTurns + " เทิร์น)")
-            : (e.counterStance ? Loc.t("  COUNTER READY", "  พร้อมสวนกลับ!")
-            : (e.ironGuard ? Loc.t("  IRON GUARD", "  การ์ดเหล็ก")
-            : (e.baitOpening ? Loc.t("  RIBS OPEN!", "  เปิดช่อง!") : ("  Lv." + e.level))));
-        g2.drawString(statusTag, vx + nameW, vy);
+            ? Loc.t("CRACKED (" + e.crackedTurns + "t)", "การ์ดแตก (" + e.crackedTurns + " เทิร์น)")
+            : (e.counterStance ? Loc.t("COUNTER READY", "พร้อมสวนกลับ!")
+            : (e.ironGuard ? Loc.t("IRON GUARD", "การ์ดเหล็ก")
+            : (e.baitOpening ? Loc.t("RIBS OPEN!", "เปิดช่อง!") : ("Lv." + e.level))));
+        g2.drawString(statusTag, vx + nameW + 12, vy);
 
         Theme.drawSleekBar(g2, vx, vy + 8, 240, 6, e.hp, e.maxHp, Theme.WEAK_RED);
 
@@ -501,6 +533,18 @@ public final class BattleUI {
             drawPixelFlash(g2, bramFrame, bramX, bramY, 192, 192, new Color(255, 218, 204), fa);
         }
 
+        // Optional Manual Guard Brace timing prompt directly above Bram right before impact!
+        if (eng.braceWindowActive && !eng.perfectBraceTriggered) {
+            String cue = Loc.t("[SPACE] BRACE!", "[SPACE] ตั้งรับ!");
+            g2.setFont(Theme.SUBHEADER);
+            int cw = g2.getFontMetrics().stringWidth(cue) + 32;
+            int bx = bramBaseX + 96 - cw / 2;
+            int by = floorY - 178;
+            Theme.drawMedievalPanel(g2, bx, by, cw, 34, true);
+            g2.setColor(Theme.BREAK_GOLD);
+            g2.drawString(cue, bx + 16, by + 23);
+        }
+
         // Subtle thinking-dots emote above Bram while observing enemy posture in Talk mode
         if (eng.phase == CombatEngine.Phase.SPEAK_CHOICE) {
             atlas.vfx.drawLooping(g2, "talk_think", bramX + 96, floorY - 134, 1.55f, timeSec);
@@ -607,25 +651,30 @@ public final class BattleUI {
 
         if (eng.phase == CombatEngine.Phase.SPEAK_CHOICE) {
             CombatTell tell = eng.enemy.currentTell();
-            int px = 76, pw = w - 152, py = h - 246;
-            Theme.drawMedievalPanel(g2, px, py, pw, 218, true);
+            boolean thai = Loc.isThai();
+            int rowStep = thai ? 50 : 48;
+            int rowH = thai ? 45 : 42;
+            int ph = thai ? 236 : 220;
+            int px = 76, pw = w - 152, py = h - ph - 26;
+            Theme.drawMedievalPanel(g2, px, py, pw, ph, true);
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.GOLD);
             String obs = tell != null ? tell.observation
                 : Loc.t("You watch closely before speaking.", "คุณสังเกตท่าทีอีกฝ่ายเงียบๆ ก่อนเอ่ยปาก");
-            g2.drawString(obs, px + 26, py + 28);
-            Theme.drawOctoDivider(g2, px + 20, py + 42, pw - 40, Theme.HAIRLINE);
+            g2.drawString(obs, px + 26, py + (thai ? 32 : 28));
+            Theme.drawOctoDivider(g2, px + 20, py + (thai ? 46 : 42), pw - 40, Theme.HAIRLINE);
 
             if (tell != null) {
                 for (int i = 0; i < tell.options.length; i++) {
-                    Theme.drawListRow(g2, px + 26, py + 52 + i * 48, pw - 52, 42,
-                        tell.options[i].spokenLine, "", "hand", i == speakCursor, false, false);
+                    String badge = eng.hasClueInsight(i) ? Loc.t("CLUE INSIGHT", "เบาะแสตรงจุด") : "";
+                    Theme.drawListRow(g2, px + 26, py + (thai ? 56 : 52) + i * rowStep, pw - 52, rowH,
+                        tell.options[i].spokenLine, badge, "hand", i == speakCursor, false, false);
                 }
             }
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.TAUPE);
             g2.drawString(Loc.t("[W/S] Choose Words   [Z / ENTER] Speak   [X / ESC] Back",
-                                "[W/S] เลือกคำพูด   [Z / ENTER] พูดออกไป   [X / ESC] กลับ"), px + 26, py + 206);
+                                "[W/S] เลือกคำพูด   [Z / ENTER] พูดออกไป   [X / ESC] กลับ"), px + 26, py + ph - 12);
             return;
         }
 
