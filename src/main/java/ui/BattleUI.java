@@ -463,9 +463,9 @@ public final class BattleUI {
                 {Loc.t("Guard / Item", "ตั้งการ์ด / ยา"), "shield",
                     eng.canFlee
                         ? Loc.t("Block heavy blows (+12 SP), drink Tonic, or Flee wild fight.",
-                                "ตั้งการ์ดรับท่าหนัก (+12 SP), ดื่มยาแก้ไข้ หรือหนีจากการปะทะในพงหญ้า")
+                                "ตั้งการ์ดรับท่าหนัก (+12 SP), ดื่มยาต้มลดไข้ หรือหนีจากการปะทะในพงหญ้า")
                         : Loc.t("Block heavy blows (+12 SP) or drink Hana's Fever-Bark Tonic.",
-                                "ตั้งการ์ดรับท่าหนัก (+12 SP) หรือดื่มยาเปลือกไม้ลดไข้ของฮานะ")}
+                                "ตั้งการ์ดรับท่าหนัก (+12 SP) หรือดื่มยาต้มเปลือกหลิวของฮานะ")}
             };
             Theme.drawMedievalPanel(g2, mx, my, mw, 172, true);
             for (int i = 0; i < items.length; i++) {
@@ -482,7 +482,7 @@ public final class BattleUI {
                 {Loc.t("Guard", "ตั้งการ์ด"), "shield",
                     Loc.t("Cut next blow by 60% & recover +12 SP (best before Heavy Blows!).",
                           "ลดดาเมจเทิร์นหน้า 60% พร้อมฟื้น +12 SP (กดดักก่อนโดนท่าหนักดีที่สุด!)")},
-                {Loc.t("Fever-Bark", "ยาเปลือกไม้ลดไข้"), "salve",
+                {Loc.t("Fever-Bark", "ยาต้มเปลือกหลิว"), "salve",
                     Loc.t("Heal +52 HP and +14 SP (" + eng.player.salves + " tonics left).",
                           "ฟื้น +52 HP และ +14 SP (เหลือ " + eng.player.salves + " ขวด)")},
                 {Loc.t("Flee", "หนี"), "spd",

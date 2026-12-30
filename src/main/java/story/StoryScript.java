@@ -29,16 +29,16 @@ public final class StoryScript {
             case "courier_npc" -> {
                 lines.add(new DialogueNode(t("Frostbitten Courier", "คนส่งสารตัวแข็ง"),
                     t("Don't bother taking my boots off... fingers are already stiff. Here—catch this before I drop it in the river.",
-                      "ไม่ต้องถอดรองเท้าให้ข้าหรอก... นิ้วแข็งไปหมดแล้ว เอ้านี่—รับไว้ที เดี๋ยวข้าทำหล่นลงน้ำซะก่อน"), "m_grunt"));
+                      "ไม่ต้องมาถอดบู๊ตให้ข้าหรอก... นิ้วมันชาจนขยับไม่ได้แล้ว เอ้านี่—รับไว้ที เดี๋ยวข้าทำหลุดมือตกน้ำซะก่อน"), "m_grunt"));
                 lines.add(new DialogueNode(t("Bram", "บราม"),
                     t("(A black iron coin stamped with three tiny ink dots. Rule One: Close the road. Nobody south of the glacier should know that mark.)",
-                      "(เหรียญเหล็กดำตอกจุดหมึกเล็กๆ สามจุด... กฎข้อหนึ่ง: ปิดเส้นทาง ไม่ควรมีใครทางใต้ธารน้ำแข็งรู้จักสัญลักษณ์นี้)"), null));
+                      "(เหรียญเหล็กดำตอกจุดหมึกสามจุด... กฎข้อหนึ่ง: ปิดเส้นทาง ไม่ควรมีใครทางใต้ธารน้ำแข็งรู้จักสัญลักษณ์นี้)"), null));
                 lines.add(new DialogueNode(t("Frostbitten Courier", "คนส่งสารตัวแข็ง"),
                     t("Veyr's frozen solid. Some pale kid up in the Keep locked the Frost-Weir with three iron ward keys. Your doctor woman—Hana—saw the coin at dawn and marched straight up the pass alone.",
-                      "เวียร์โดนแช่แข็งทั้งเมืองแล้ว มีไอ้เด็กหน้าซีดอยู่บนป้อมล็อกประตูน้ำแข็งด้วยกุญแจเหล็กสามดอก หมอผู้หญิงของแก—ฮานะน่ะ—เห็นเหรียญนี้ตอนเช้ามืดก็เดินดุ่มๆ ขึ้นเขาไปคนเดียวเลย"), "m_confirm"));
+                      "เวียร์โดนแช่แข็งตายทั้งเมืองแล้ว มีไอ้เด็กหน้าซีดอยู่บนป้อมล็อกเขื่อนผนึกเหมันต์ด้วยกุญแจสามดอก หมอผู้หญิงของเอ็ง—ฮานะน่ะ—พอเห็นเหรียญนี้ตอนเช้ามืดก็เดินดุ่มๆ ขึ้นเขาไปคนเดียวเลย"), "m_confirm"));
                 lines.add(new DialogueNode(t("Frostbitten Courier", "คนส่งสารตัวแข็ง"),
                     t("Told me to keep my coat dry and stay off the ice. If you're going after her, take the extra fever-bark tonic she dropped by the pier.",
-                      "แกสั่งให้ข้าทำตัวให้อุ่นแล้วอย่าเฉียดน้ำแข็ง ถ้าเอ็งจะตามแกขึ้นไป ก็เอาขวดยาเปลือกไม้ลดไข้สำรองที่แกวางทิ้งไว้ตรงท่าเรือไปด้วยเหอะ"), "m_farewell",
+                      "แกกำชับให้ข้าทำตัวให้อุ่นแล้วห้ามเฉียดน้ำแข็ง ถ้าเอ็งจะตามขึ้นไป ก็เอาขวดยาต้มเปลือกหลิวสำรองที่แกวางทิ้งไว้ตรงท่าเรือติดตัวไปด้วยเหอะ"), "m_farewell",
                     null, null, false, true, false, false, false));
             }
 
@@ -49,12 +49,12 @@ public final class StoryScript {
                     String nextTitle = Loc.classTierTitle(p.playerClass, targetTier, p.isForceRoute());
                     lines.add(new DialogueNode(t("Aldric (Old Ferryman)", "อัลดริก (คนแจวเรือเฒ่า)"),
                         t("Snow on your shoulders and iron grease under your nails again. Been up past the gorge, haven't you?",
-                          "หิมะเกาะไหล่ แถมคราบน้ำมันเหล็กติดซอกเล็บกลับมาอีกแล้ว ไปลุยข้างบนช่องเขามาแล้วสินะ"), "m_greet"));
+                          "หิมะติดไหล่ คราบน้ำมันเหล็กเกาะซอกเล็บกลับมาอีกแล้ว... ขึ้นไปพ้นโกรกธารมาแล้วสินะเอ็ง"), "m_greet"));
                     lines.add(new DialogueNode(t("Aldric (Old Ferryman)", "อัลดริก (คนแจวเรือเฒ่า)"),
                         cold ? t("Hard jaw, quick wrist. You're falling right back into old Kalt habits. I won't preach—just keep your gear oiled.",
-                                 "กรามแข็ง ข้อมือไว... เอ็งเริ่มหลุดกลับไปติดนิสัยเก่าตอนคาลท์อีกแล้วนะ ข้าไม่เทศน์หรอก แค่เอาน้ำมันเช็ดของให้ดีแล้วกัน")
+                                 "กรามแข็ง ข้อมือไว... เอ็งชักจะหลุดกลับไปติดสันดานเก่าตอนคาลท์แล้วนะ ข้าไม่เทศน์หรอก แค่เช็ดของให้มันลื่นมือไว้ก็พอ")
                              : t("Bruises on your forearms, yet you still look folk in the eye. Takes twice the nerve to hold still under a blade. Let's fit your kit.",
-                                 "แขนช้ำไปหมดแต่ยังสบตาคนอื่นได้เต็มตา การยืนนิ่งๆ รับคมดาบมันต้องใจถึงกว่าการฟันตั้งสองเท่า มา—ข้าจัดของให้ใหม่"),
+                                 "แขนช้ำม่วงไปหมดแต่ยังสบตาคนอื่นได้เต็มตา การยืนนิ่งๆ รับคมดาบมันต้องใจถึงกว่าการฟันตั้งสองเท่า มานี่—ข้าแต่งเครื่องมือให้ใหม่"),
                         "m_confirm"));
                     lines.add(new DialogueNode(t("Vocation Deepened", "เลื่อนขั้นสายอาชีพ"),
                         curTitle + " -> " + nextTitle + t(". New technique unlocked and stats raised.", " — ปลดล็อกทักษะใหม่และค่าพลังเพิ่มขึ้น!"),
@@ -62,10 +62,10 @@ public final class StoryScript {
                 } else {
                     lines.add(new DialogueNode(t("Aldric (Old Ferryman)", "อัลดริก (คนแจวเรือเฒ่า)"),
                         t("Hana left her clinic door unlatched before sunup. Check her porch bench if you haven't—she packed light.",
-                          "ฮานะเปิดประตูคลินิกทิ้งไว้ไม่ได้ลงกลอนตั้งแต่ก่อนฟ้าสาง ลองเข้าไปดูโต๊ะยาแกก่อนสิ—แกจัดกระเป๋าไปนิดเดียวเอง"), "m_greet"));
+                          "ฮานะเปิดประตูคลินิกทิ้งไว้ไม่ได้ลงกลอนตั้งแต่ยังไม่สาง แวะเข้าไปดูโต๊ะยาแกก่อนสิ—แกจัดย่ามไปเบาหวิวเชียว"), "m_greet"));
                     lines.add(new DialogueNode(t("Aldric (Old Ferryman)", "อัลดริก (คนแจวเรือเฒ่า)"),
                         t("Pass road starts at the north signpost. Press Z or SPACE to travel—or X anytime for your Menu and Journal.",
-                          "ทางขึ้นเขาอยู่ตรงป้ายทางเหนือ กด Z หรือ SPACE เพื่อเดินทาง—หรือกด X เปิดเมนูกับสมุดบันทึกเมื่อไหร่ก็ได้"), "m_confirm",
+                          "ทางขึ้นเขาอยู่ตรงป้ายทางเหนือ กด Z หรือ SPACE เดินทางได้เลย—ส่วนปุ่ม X เอาไว้เปิดเมนูกับสมุดบันทึกเมื่อไหร่ก็ได้"), "m_confirm",
                         null, null, true, false, false, false, false));
                 }
             }
@@ -80,7 +80,7 @@ public final class StoryScript {
                                 : t("You've got Ward Key One. Granary yard's up the north road—watch your step on the shoveled cobbles.",
                                     "นายได้กุญแจดอกแรกไปแล้ว ลานยุ้งฉางอยู่ทางเหนือขึ้นไป ระวังลื่นบนหินที่มีหิมะละลายด้วยล่ะ"), "m_greet"));
                     } else {
-                        lines.add(new DialogueNode(t("Frozen Gorge Bridge", "สะพานหุบเขาน้ำแข็ง"),
+                        lines.add(new DialogueNode(t("Frozen Gorge Bridge", "สะพานโกรกธารน้ำแข็ง"),
                             t("Voss's coal brazier sputters low beside an overturned crate of black coal. The pass north to Veyr Granary is open.",
                               "เตาถ่านของวอสส์มอดลงข้างลังถ่านหินดำที่ล้มคว่ำ เส้นทางขึ้นเหนือไปลานยุ้งฉางเวียร์เปิดออกแล้ว"), null));
                     }
@@ -113,10 +113,10 @@ public final class StoryScript {
                 } else {
                     lines.add(new DialogueNode(t("Edith (Veyr Resident)", "อีดิธ (ชาวเมืองเวียร์)"),
                         t("You're the quiet lowland man Voss let across? Thank God—thought the kid in the Keep sent more soldiers.",
-                          "คุณคือคนเมืองล่างที่วอสส์ปล่อยข้ามมาใช่ไหม? ค่อยยังชั่วหน่อย—นึกว่าไอ้เด็กบนป้อมส่งทหารมาเพิ่มซะอีก"), "f_greet"));
+                          "เดี๋ยวนะ... นี่คุณคือคนเมืองล่างที่วอสส์ยอมปล่อยข้ามสะพานมาใช่ไหม? โธ่ ค่อยยังชั่ว... นึกว่าเด็กบนป้อมส่งทหารลงมาเพิ่มซะอีก"), "f_greet"));
                     lines.add(new DialogueNode(t("Edith (Veyr Resident)", "อีดิธ (ชาวเมืองเวียร์)"),
                         t("Don't hate Marta for locking the granary. Her little girl's burning with fever up in the hayloft, and the commander promised medicine only if she enforces Rule Two.",
-                          "อย่าไปโกรธมาร์ตาที่ล็อกยุ้งฉางเลยนะ ลูกสาวตัวเล็กของแกไข้ขึ้นสูงอยู่บนโรงฟาง แล้วผู้บัญชาการมันสัญญาจะให้ยาก็ต่อเมื่อแกยอมทำตามกฎข้อสองเท่านั้น"), "f_confirm"));
+                          "อย่าไปโกรธมาร์ตาที่ล็อกยุ้งฉางเลยนะ ลูกสาวตัวนิดเดียวของแกไข้ขึ้นสูงอยู่บนโรงฟาง แล้วผู้บัญชาการมันยื่นคำขาดว่าจะส่งยามาให้ก็ต่อเมื่อแกยอมทำตามกฎข้อสองเท่านั้น"), "f_confirm"));
                 }
             }
 
@@ -157,7 +157,7 @@ public final class StoryScript {
                     lines.add(new DialogueNode(t("Marta (Granary Warden)", "มาร์ตา (ผู้คุมยุ้งฉาง)"), opener, "f_refusal"));
                     lines.add(new DialogueNode(t("Bram", "บราม"),
                         t("I'm not here for your flour, Marta. I need the second ward key—and I'm looking for a lowland healer who came through this morning.",
-                          "ฉันไม่ได้มาแย่งแป้งเธอ มาร์ตา ฉันแค่ต้องใช้กุญแจเขตแดนดอกที่สอง—แล้วก็กำลังตามหาหมอผู้หญิงจากเมืองล่างที่เดินผ่านมาเมื่อเช้า"), "m_confirm"));
+                          "ฉันไม่ได้มาแย่งแป้งเธอ มาร์ตา ฉันแค่ต้องใช้กุญแจผนึกดอกที่สอง—แล้วก็กำลังตามหาหมอผู้หญิงจากเมืองล่างที่เดินผ่านมาเมื่อเช้า"), "m_confirm"));
                     lines.add(new DialogueNode(t("Marta (Granary Warden)", "มาร์ตา (ผู้คุมยุ้งฉาง)"),
                         t("Doctor woman went straight up toward the Keep. And if I hand over this key, the commander cuts off my medicine delivery—so step back!",
                           "แม่หมอคนนั้นเดินดิ่งขึ้นป้อมไปแล้ว! แล้วถ้าฉันยกกุญแจนี้ให้แก ผู้บัญชาการมันก็จะตัดยารักษาของฉันทิ้งทันที—เพราะงั้นถอยออกไป!"),
@@ -190,7 +190,7 @@ public final class StoryScript {
                     } else {
                         lines.add(new DialogueNode(t("Barracks Gate", "ประตูค่ายทหาร"),
                             t("Dain's iron ward key and a half-empty flask rest in the trampled snow. The path to Veyr Keep stands unbarred.",
-                              "กุญแจเขตแดนของเดนกับกระติกเหล้าเหลือครึ่งขวดตกอยู่บนหิมะที่ถูกย่ำ ทางสู่ป้อมปราการเวียร์เปิดโล่งแล้ว"), null));
+                              "กุญแจผนึกของเดนกับกระติกเหล้าเหลือครึ่งขวดตกอยู่บนหิมะที่ถูกย่ำ ทางสู่ป้อมปราการเวียร์เปิดโล่งแล้ว"), null));
                     }
                 } else {
                     String opener = st.spokenMemories.contains("marta_tonic")
@@ -216,19 +216,19 @@ public final class StoryScript {
                 st.spokeToHanaInKeep = true;
                 lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
                     t("Honestly, Bram. I leave for twelve hours and you climb a glacier with your old sword tucked under your coat. Let me see your hands.",
-                      "ให้ตายเหอะ บราม ฉันไม่อยู่แค่ครึ่งวัน นายก็ปีนธารน้ำแข็งพกดาบเก่าซ่อนไว้ใต้เสื้อขึ้นมาเลยนะ ขอดูมือหน่อยสิ"), "f_greet"));
+                      "ให้ตายสิบราม ฉันไม่อยู่แค่ครึ่งวัน นายก็แบกดาบเก่าซ่อนใต้เสื้อปีนธารน้ำแข็งตามขึ้นมาเลยเนี่ยนะ... ยื่นมือมาดูหน่อยสิ"), "f_greet"));
                 lines.add(new DialogueNode(t("Bram", "บราม"),
                     t("Are you hurt? He locked you behind iron bars in the cold.",
                       "เจ็บตรงไหนหรือเปล่า เขาขังเธอไว้หลังลูกกรงเหล็กกลางอากาศหนาวขนาดนี้"), "m_confirm"));
                 lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
                     t("He wouldn't touch a healer—even brought me two wool blankets before turning the bolt. He's seventeen, half-starved for sleep, and reciting your old siege rules like scripture.",
-                      "เขาไม่กล้าทำร้ายหมอหรอก—ก่อนลงกลอนยังหอบผ้าห่มขนสัตว์มาให้ตั้งสองผืนแน่ะ เด็กอายุแค่สิบเจ็ด อดนอนจนขอบตาดำ แล้วก็เอาแต่ท่องกฎล้อมเมืองเก่าของนายเหมือนคัมภีร์ศักดิ์สิทธิ์"), "f_confirm"));
+                      "เขาไม่กล้าแตะตัวหมอหรอก—ก่อนลงกลอนยังหอบผ้าห่มขนสัตว์มาให้ตั้งสองผืนแน่ะ เด็กอายุแค่สิบเจ็ด อดนอนจนขอบตาดำ แล้วก็เอาแต่ท่องกฎล้อมเมืองเก่าของนายเหมือนคัมภีร์ศักดิ์สิทธิ์"), "f_confirm"));
                 lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
                     t("Stop hiding behind that ferryman guilt, Bram. Leaving a twelve-year-old alive beside his dead father with a siege manual on the floor wasn't mercy—it was running away.",
-                      "เลิกเอาความรู้สึกผิดคนแจวเรือมาบังหน้าได้แล้วนะบราม ทิ้งเด็กสิบสองขวบไว้ข้างศพพ่อพร้อมสมุดแผนศึกตกอยู่บนพื้น มันไม่ใช่ความเมตตาหรอก—นั่นมันหนีปัญหาชัดๆ"), "f_refusal"));
+                      "พอเถอะบราม เลิกเอาคราบคนแจวเรือมาหลบหลังความรู้สึกผิดได้แล้ว ทิ้งเด็กสิบสองขวบไว้ข้างศพพ่อพร้อมสมุดแผนศึกตกอยู่บนพื้น มันไม่เรียกว่าเมตตาหรอก—นั่นมันวิ่งหนีชัดๆ"), "f_refusal"));
                 lines.add(new DialogueNode(t("Hana (Lowland Doctor)", "ฮานะ (หมอเมืองล่าง)"),
                     t("Soren isn't hunting blind revenge. He's trying to pass your test. Walk across the hall and sit at his table—and don't lie to him.",
-                      "โซเรนไม่ได้แค้นแบบคนบ้าหรอก เขากำลังพยายามสอบให้ผ่านบททดสอบของนายอยู่ เดินข้ามโถงไปนั่งคุยกับเขาที่โต๊ะซะ—แล้วห้ามโกหกเขาเด็ดขาดนะ"), "f_farewell",
+                      "โซเรนไม่ได้แค้นแบบคนเสียสติหรอก เขากำลังพยายามสอบให้ผ่านบททดสอบของนายอยู่ เดินข้ามโถงไปนั่งคุยกับเขาที่โต๊ะซะ—แล้วห้ามโกหกเขาเด็ดขาดนะ"), "f_farewell",
                     null, null, true, true, false, false, false));
             }
 
@@ -236,28 +236,28 @@ public final class StoryScript {
                 st.spokeToSorenInKeep = true;
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
                     t("Three iron ward keys. You came up faster than the ledger estimated—though you always were neat about timing, Ledger.",
-                      "กุญแจเขตแดนครบสามดอก มาถึงไวกว่าที่ตารางคำนวณไว้เยอะเลยนะ... สมกับเป็น 'เดอะเล็ดเจอร์' ที่เป๊ะเรื่องเวลาเสมอ"), "m_greet"));
+                      "กุญแจผนึกครบสามดอก... ขึ้นมาถึงเร็วกว่าที่ผมคำนวณไว้เยอะเลยนะ สมกับเป็น 'เดอะเล็ดเจอร์' ที่ไม่เคยพลาดเรื่องเวลา"), "m_greet"));
                 lines.add(new DialogueNode(t("Bram", "บราม"),
                     t("You moved the wooden vanguard markers two inches north. Royal scouts are already past the lowland bend.",
-                      "นายขยับหมากทัพหน้าขึ้นเหนือไปสองนิ้ว หน่วยลาดตระเวนของทัพหลวงพ้นโค้งน้ำเมืองล่างมาแล้วสินะ"), "m_confirm"));
+                      "นายขยับหมากทัพหน้าขึ้นเหนือไปสองนิ้ว หน่วยลาดตระเวนทัพหลวงพ้นโค้งน้ำเมืองล่างมาแล้วสินะ"), "m_confirm"));
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
                     t("Good. You haven't lost your eyes. Eight hundred royal spears marching up the pass before dusk—and a valley town sealed solid under ten feet of frost.",
-                      "ดี ตาคุณยังไม่ทื่อลง หอกกองทัพหลวงแปดร้อยเล่มกำลังเดินทัพขึ้นมาถึงช่องเขาก่อนพลบค่ำ—ส่วนเมืองในหุบเขาก็ถูกปิดตายใต้น้ำแข็งหนาสิบฟุต"), "m_confirm"));
+                      "ดี ตาคุณยังไม่ทื่อลง หอกทัพหลวงแปดร้อยเล่มกำลังเดินทัพขึ้นมาถึงช่องเขาก่อนพลบค่ำ—ส่วนเมืองในหุบเขาก็ถูกผนึกตายใต้น้ำแข็งหนาสิบฟุต"), "m_confirm"));
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
                     cold ? t("Word reached the Keep about the blood you left behind on the stairs. My father died believing men like you had limits. You just proved your own notebook right.",
-                             "ข่าวเลือดที่คุณทิ้งไว้ตามขั้นบันไดขึ้นมาถึงป้อมแล้ว พ่อผมตายโดยเชื่อว่าคนอย่างคุณยังมีขีดจำกัด... คุณเพิ่งพิสูจน์เองว่าสมุดของคุณมันถูกทุกคำ")
+                             "ข่าวรอยเลือดที่คุณทิ้งไว้ตามขั้นบันไดขึ้นมาถึงป้อมแล้ว พ่อผมตายโดยเชื่อว่าคนอย่างคุณยังมีขีดจำกัด... คุณเพิ่งพิสูจน์เองว่าสมุดของคุณมันถูกทุกบรรทัด")
                          : t("You kept your hands open on the way up. Interesting move. Let's see how long patience holds when the Frost-Weir drops.",
-                             "คุณแบมือเปล่าเดินขึ้นมาตลอดทางเลยนะ... หมากตานี้น่าสนใจดี มาดูกันว่าความอดทนจะทนอยู่ได้นานแค่ไหน ตอนที่ประตูน้ำแข็งร่วงลงมา"),
+                             "คุณแบมือเปล่าเดินขึ้นมาตลอดทางเลยนะ... หมากตานี้น่าสนใจดี มาดูกันว่าความอดทนจะยืนระยะได้แค่ไหน ตอนที่เขื่อนผนึกเหมันต์ถล่มลงมา"),
                     "m_refusal"));
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
                     t("When those horns sound, I drop the sluice—burying the vanguard, Veyr, and myself under glacier ice. Because in your notebook, there is no exit except mutual ruin. Meet me on the Sluice Bridge.",
-                      "ทันทีที่เสียงแตรดังขึ้น ผมจะปล่อยประตูน้ำแข็ง—ฝังทั้งทัพหลวง เมืองเวียร์ และตัวผมเองไว้ใต้ธารน้ำแข็ง เพราะในสมุดของคุณ มันไม่มีทางออกอื่นนอกจากพินาศไปด้วยกัน เจอกันที่สะพานประตูน้ำแข็ง"),
+                      "ทันทีที่เสียงแตรดังขึ้น ผมจะปล่อยเขื่อนเหมันต์—ฝังทั้งทัพหลวง เมืองเวียร์ และตัวผมเองไว้ใต้ธารน้ำแข็ง เพราะในสมุดของคุณ มันไม่มีทางออกอื่นนอกจากพินาศไปด้วยกัน เจอกันที่สะพานเขื่อนเหมันต์"),
                     "m_farewell", null, null, false, false, false, true, false));
             }
 
             case "soren_final" -> {
                 if (st.isBossResolved("soren")) {
-                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานประตูน้ำแข็ง"),
+                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานเขื่อนเหมันต์"),
                         t("Wind rattles the frozen winch chains above the gorge. The valley holds its breath.",
                           "ลมหนาวพัดโซ่กว้านน้ำแข็งสั่นสะท้านเหนือหุบเขา ทั้งหุบเขาราวกับกลั้นลมหายใจ"), null,
                         null, null, false, false, false, false, true));
@@ -302,28 +302,28 @@ public final class StoryScript {
             case "pier_peddler" -> {
                 lines.add(new DialogueNode(t("Nora (Market Stall)", "โนรา (แม่ค้าลานตลาด)"),
                     t("Hana stopped by my stall at first light asking for dried fever-bark. Didn't buy a single bandage.",
-                      "อ้าว พ่อคุณ~ แม่หมอฮานะเพิ่งแวะมาเหมาเปลือกไม้ลดไข้แห้งไปตั้งแต่เช้ามืดเลยจ้า แต่ไม่หยิบผ้าพันแผลไปสักม้วนเดียว ทรงนี้เริ่ดอยู่นะ แปลว่าแกไม่ได้ขึ้นเขาไปตีกับใครหรอก"), "f_greet"));
+                      "อ้าว พ่อคุณ~ แม่หมอฮานะเพิ่งแวะมาเหมาเปลือกหลิวลดไข้ตั้งแต่ฟ้ายังไม่สางเลยจ้า แปลกตรงที่ไม่แตะผ้าพันแผลสักม้วนเดียว... ทรงนี้เริ่ดอยู่นะ แปลว่าแกไม่ได้ขึ้นเขาไปตีกับใครหรอก"), "f_greet"));
                 lines.add(new DialogueNode(t("Nora (Market Stall)", "โนรา (แม่ค้าลานตลาด)"),
                     t("If you need breath before heading north, touch the open Ledger stone right beside the town square—it rests your wounds and records your journey.",
-                      "ก่อนขึ้นเหนือแวะแตะแท่นสมุดบันทึกตรงลานกลางหมู่บ้านก่อนนะจ๊ะ พักแผลหายเกลี้ยงแถมเซฟทางไว้ได้ด้วย เริ่ดจะตายไป"), "f_confirm"));
+                      "เอ้อ ก่อนขึ้นเหนือแวะแตะแท่นสมุดบันทึกตรงลานกลางหมู่บ้านก่อนนะจ๊ะ เจ๊บอกเลยว่าเริ่ด—พักแผลหายเกลี้ยงแถมเซฟทางไว้ได้ด้วย"), "f_confirm"));
             }
 
             case "tavern_barkeep" -> {
                 lines.add(new DialogueNode(t("Rowan (Driftwood Barkeep)", "โรแวน (เจ้าของโรงเตี๊ยม)"),
                     t("Quiet morning, Bram. Kept the hearth banked since dawn—that mountain draft's already creeping downriver.",
-                      "เช้านี้เงียบดีนะบราม ข้าสุมไฟในเตาไว้ตั้งแต่เช้ามืดแล้ว ลมหนาวจากเขามันเริ่มไหลตามน้ำลงมาถึงนี่แล้วเนี่ย"), "m_greet"));
+                      "เช้านี้เงียบดีนะบราม ข้าสุมไฟรอไว้ตั้งแต่เช้ามืดแล้ว ลมหนาวจากเขามันเริ่มไล่ตามน้ำลงมาถึงท่าน้ำแล้วเนี่ย"), "m_greet"));
                 lines.add(new DialogueNode(t("Rowan (Driftwood Barkeep)", "โรแวน (เจ้าของโรงเตี๊ยม)"),
                     cold ? t("Your eyes look different today, ferryman. Hard as river slate. Have some warm broth before you head back into that cold.",
-                             "วันนี้แววตาเอ็งเปลี่ยนไปนะพ่อคนแจวเรือ เย็นแข็งอย่างกับหินแม่น้ำ กินซุปร้อนๆ สักชามก่อนกลับออกไปลุยหนาวเถอะ")
+                             "วันนี้แววตาเอ็งเปลี่ยนไปนะพ่อคนเรือ แข็งเย็นอย่างกับหินแม่น้ำ ซดซุปร้อนๆ สักชามก่อนกลับออกไปลุยหนาวเถอะ")
                          : t("Hana ran past my window an hour ago with her wool scarf half-tied. Sit a minute and catch your breath—stew's on the house.",
-                             "เมื่อชั่วโมงก่อนฮานะเพิ่งวิ่งผ่านหน้าต่างร้านไปทั้งที่ผ้าพันคอยังผูกไม่เสร็จ นั่งพักหายใจสักครู่ก่อนสิ—สตูว์มื้อนี้ข้าเลี้ยงเอง"),
+                             "เมื่อชั่วโมงก่อนฮานะเพิ่งวิ่งผ่านหน้าต่างร้านไปทั้งที่ผ้าพันคอยังพันไม่เสร็จ นั่งพักหายใจสักครู่ก่อนสิ—สตูว์ชามนี้ข้าเลี้ยงเอง"),
                     "m_confirm", null, null, true, false, false, false, false));
             }
 
             case "tavern_trader" -> {
                 lines.add(new DialogueNode(t("Henrik (Alpine Trader)", "เฮนริก (พ่อค้าทางเขา)"),
                     t("Made it down from Veyr with my cart half-empty just before the gorge froze solid. That kid up in the Keep isn't yelling or burning houses—he's rationing everything by the book.",
-                      "เกือบเอาเกวียนหนีลงมาจากเวียร์ไม่ทันก่อนช่องเขาจะเป็นน้ำแข็งว่ะ ไอ้เด็กข้างบนป้อมมันไม่ได้โวยวายเผาบ้านใครนะ แต่มันปันส่วนทุกอย่างเป๊ะตามตำรา... โคตรน่าขนลุกเลย"), "m_greet"));
+                      "เกือบเข็นเกวียนหนีลงมาจากเวียร์ไม่ทันก่อนโกรกธารจะเป็นน้ำแข็งว่ะ ไอ้เด็กข้างบนป้อมมันไม่ได้อาละวาดเผาบ้านใครนะ แต่มันคำนวณปันส่วนทุกอย่างเป๊ะตามตำรา... โคตรน่าขนลุกเลย"), "m_greet"));
                 lines.add(new DialogueNode(t("Henrik (Alpine Trader)", "เฮนริก (พ่อค้าทางเขา)"),
                     t("Heard him hammer an iron spike with three ink dots straight into the bridge timber. Even Voss looked terrified guarding his last crate of dry coal.",
                       "ได้ยินว่ามันตอกหมุดเหล็กมีจุดหมึกสามจุดลงเสาสะพานเลยนะ แม้แต่วอสส์ยังหน้าซีดสั่นงกๆ ยืนกอดลังถ่านหินแห้งลังสุดท้ายอยู่เลย"), "m_confirm"));
@@ -332,19 +332,19 @@ public final class StoryScript {
             case "tavern_bargeman" -> {
                 lines.add(new DialogueNode(t("Orin (River Bargeman)", "อริน (คนเรือลุ่มน้ำ)"),
                     t("Five winters watching you mend ferry locks without raising your voice once, Bram. Funny how fast old iron finds a man.",
-                      "ห้าปีเต็มที่เห็นเอ็งซ่อมประตูน้ำเงียบๆ ไม่เคยขึ้นเสียงกับใครสักคำ... แม่งเอ๊ย เหล็กเก่ามันตามกลิ่นคนไวจริงๆ ว่ะบราม"), "m_greet"));
+                      "ห้าปีเต็มที่เห็นเอ็งซ่อมประตูน้ำเงียบๆ ไม่เคยขึ้นเสียงกับใครสักคำ... แม่งเอ๊ย กลิ่นเหล็กเก่านี่มันตามคนไวฉิบหายเลยว่ะบราม"), "m_greet"));
                 lines.add(new DialogueNode(t("Orin (River Bargeman)", "อริน (คนเรือลุ่มน้ำ)"),
                     t("If you want to shake the rust off before crossing the gorge, scavengers have been hiding out in the lush tall grass past the east lane.",
-                      "ถ้าอยากยืดเส้นยืดสายไล่สนิมก่อนข้ามสะพานช่องเขา พวกโจรลุ่มน้ำมันซุ่มกันอยู่ในพงหญ้าสูงเลยตรอกตะวันออกไปนั่นแหละ"), "m_confirm"));
+                      "ถ้าอยากยืดเส้นยืดสายไล่สนิมก่อนข้ามสะพานโกรกธาร พวกโจรลุ่มน้ำมันซุ่มกันอยู่ในพงหญ้าสูงเลยตรอกตะวันออกไปนั่นแหละ"), "m_confirm"));
             }
 
             case "clinic_patient" -> {
                 lines.add(new DialogueNode(t("Old Willem (Recovering Patient)", "ตาวิลเล็ม (คนไข้พักฟื้น)"),
                     t("Bram? Thank goodness... Hana left before sunrise after that frostbitten courier knocked on the shutters.",
-                      "บรามเหรอ? ค่อยยังชั่วหน่อย... ฮานะรีบออกไปตั้งแต่ก่อนพระอาทิตย์ขึ้น หลังคนส่งสารตัวแข็งมาเคาะหน้าต่าง"), "m_greet"));
+                      "บรามเหรอเอ็ง? โธ่ ค่อยยังชั่วหน่อย... แม่หมอฮานะรีบออกไปตั้งแต่ยังไม่สาง หลังคนส่งสารตัวแข็งมาเคาะหน้าต่าง"), "m_greet"));
                 lines.add(new DialogueNode(t("Old Willem (Recovering Patient)", "ตาวิลเล็ม (คนไข้พักฟื้น)"),
                     t("Look on her desk over there. She grabbed her fever-bark and sedatives, left every single roll of bandages behind, and whispered your name once before shutting the door.",
-                      "ลองดูที่โต๊ะยาแกสิ แกคว้าไปแค่เปลือกไม้ลดไข้กับยาระงับประสาท ทิ้งผ้าพันแผลไว้ครบทุกม้วน แล้วพึมพำชื่อเอ็งเบาๆ ทีหนึ่งก่อนปิดประตูออกไป"), "m_confirm"));
+                      "ลองไปดูที่โต๊ะยาแกสิ แกคว้าไปแค่เปลือกหลิวลดไข้กับยาระงับประสาท ทิ้งผ้าพันแผลไว้ครบทุกม้วน แล้วพึมพำชื่อเอ็งเบาๆ ทีหนึ่งก่อนปิดประตูออกไป"), "m_confirm"));
             }
 
             case "veyr_shoveler" -> {
@@ -380,15 +380,15 @@ public final class StoryScript {
                     lines.add(new DialogueNode(t("Voss (Bridge Guard)", "วอสส์ (ยามเฝ้าสะพาน)"),
                         st.spokenMemories.contains("voss_coal")
                             ? t("\"...Nobody up here asked if my kids had coal left. Just shouted rules. Here—take Iron Ward Key One.\"",
-                                "\"...ไม่เคยมีใครข้างบนนี้ถามสักคำว่าลูกฉันมีถ่านผิงไฟมั้ย มีแต่ตะโกนสั่งกฎเหี้ยๆ นั่น เอานี่—กุญแจเขตแดนดอกที่หนึ่ง เอาไปเหอะ\"")
+                                "\"...ไม่เคยมีใครข้างบนนี้ถามสักคำว่าลูกฉันมีถ่านผิงไฟมั้ย มีแต่ตะโกนสั่งกฎเหี้ยๆ นั่น เอานี่—กุญแจผนึกดอกแรก เอาไปเหอะ\"")
                             : t("\"You could've snapped my wrist in two seconds and didn't. Take Ward Key One, ferryman.\"",
-                                "\"นายหักข้อมือฉันได้ในสองวินาทีด้วยซ้ำ แต่ก็ไม่ทำ เอากุญแจดอกแรกไปเถอะ พ่อคนแจวเรือ\""), "m_greet"));
+                                "\"นายหักข้อมือฉันได้ในสองวินาทีด้วยซ้ำ แต่ก็ไม่ทำ เอากุญแจผนึกดอกแรกไปเถอะ พ่อคนเรือ\""), "m_greet"));
                     lines.add(new DialogueNode(t("Voss (Bridge Guard)", "วอสส์ (ยามเฝ้าสะพาน)"),
                         t("\"Veyr's granary is up the switchback. Go easy on Marta—she's not a soldier, she's just terrified for her girl.\"",
-                          "\"ยุ้งฉางเวียร์อยู่ขึ้นทางโค้งไปข้างบน ใจเย็นกับมาร์ตาหน่อยนะ—แกไม่ใช่ทหาร แค่เป็นแม่ที่กลัวจนสติจะแตกเพราะลูกสาว\""), "m_farewell"));
-                    lines.add(new DialogueNode(t("Frozen Gorge Bridge", "สะพานหุบเขาน้ำแข็ง"),
+                          "\"ยุ้งฉางเวียร์อยู่ขึ้นทางโค้งไปข้างบน ใจเย็นกับมาร์ตาหน่อยนะ—แกไม่ใช่ทหาร แค่เป็นแม่ที่ขวัญเสียเพราะลูกสาวป่วย\""), "m_farewell"));
+                    lines.add(new DialogueNode(t("Frozen Gorge Bridge", "สะพานโกรกธารน้ำแข็ง"),
                         t("Obtained Iron Ward Key #1. The pass north to Veyr Granary Yard is open.",
-                          "ได้รับกุญแจเขตแดนเหล็กดอกที่ 1 เส้นทางขึ้นเหนือสู่ลานยุ้งฉางเวียร์เปิดออกแล้ว") + xpTag, null));
+                          "ได้รับกุญแจผนึกดอกที่ 1 เส้นทางขึ้นเหนือสู่ลานยุ้งฉางเวียร์เปิดออกแล้ว") + xpTag, null));
                 } else {
                     lines.add(new DialogueNode(t("Voss (Bridge Guard)", "วอสส์ (ยามเฝ้าสะพาน)"),
                         t("\"...Don't... touch the coal crate... my wife's stove went out yesterday...\"",
@@ -396,9 +396,9 @@ public final class StoryScript {
                     lines.add(new DialogueNode(t("Bram", "บราม"),
                         t("Bram pulls the cold iron Ward Key off Voss's belt. His hands don't even shake—muscle memory doing clean, ugly work.",
                           "บรามปลดกุญแจเหล็กเย็นเฉียบออกจากเข็มขัดของวอสส์ มือของเขาไม่สั่นเลยสักนิด—ความจำของกล้ามเนื้อทำงานได้สะอาดและน่าเกลียดเหมือนเดิม"), null));
-                    lines.add(new DialogueNode(t("Frozen Gorge Bridge", "สะพานหุบเขาน้ำแข็ง"),
+                    lines.add(new DialogueNode(t("Frozen Gorge Bridge", "สะพานโกรกธารน้ำแข็ง"),
                         t("Obtained Iron Ward Key #1. Word of bloodshed travels fast up the mountain.",
-                          "ได้รับกุญแจเขตแดนเหล็กดอกที่ 1 ข่าวการนองเลือดกำลังแพร่ขึ้นเขาไปอย่างรวดเร็ว") + xpTag, null));
+                          "ได้รับกุญแจผนึกดอกที่ 1 ข่าวการนองเลือดกำลังแพร่ขึ้นเขาไปอย่างรวดเร็ว") + xpTag, null));
                 }
             }
 
@@ -421,29 +421,29 @@ public final class StoryScript {
                 if (spared) {
                     lines.add(new DialogueNode(t("Marta (Granary Warden)", "มาร์ตา (ผู้คุมยุ้งฉาง)"),
                         t("Marta lets the iron bar slip onto the grain sacks, her hands shaking as she catches the stoppered bottle of Hana's fever-bark tonic.",
-                          "มาร์ตาปล่อยท่อนเหล็กร่วงลงบนกระสอบข้าว สองมือสั่นเทารีบประคองขวดยาเปลือกไม้ลดไข้ของฮานะไว้แน่น"), "f_confirm"));
+                          "มาร์ตาปล่อยท่อนเหล็กร่วงลงบนกระสอบข้าว สองมือสั่นเทารีบประคองขวดยาต้มเปลือกหลิวของฮานะไว้แน่น"), "f_confirm"));
                     lines.add(new DialogueNode(t("Marta (Granary Warden)", "มาร์ตา (ผู้คุมยุ้งฉาง)"),
                         st.spokenMemories.contains("marta_tonic")
                             ? t("\"Real lowland fever-bark... Hana packed this? God bless both of you. Here—Ward Key Two. Take it.\"",
-                                "\"เปลือกไม้ลดไข้แท้จากเมืองล่าง... ฮานะเป็นคนจัดไว้เหรอ? ขอพระเจ้าคุ้มครองพวกคุณสองคนนะ เอานี่—กุญแจดอกที่สอง เอาไปเลย\"")
+                                "\"เปลือกหลิวลดไข้สดจากเมืองล่าง... ฮานะจัดไว้ให้เหรอ? ขอพระเจ้าคุ้มครองพวกคุณสองคนนะ เอานี่—กุญแจผนึกดอกที่สอง รับไปเลย\"")
                             : t("\"You actually listened instead of kicking the loft ladder down. Take Ward Key Two—just leave the child out of this.\"",
-                                "\"คุณยอมฟังฉันจริงๆ แทนที่จะถีบบันไดโรงฟางลงมา เอากุญแจดอกที่สองไปเถอะ—แค่อย่าดึงลูกฉันเข้าไปเกี่ยวก็พอ\""), "f_greet"));
+                                "\"คุณยอมฟังฉันจริงๆ แทนที่จะถีบบันไดโรงฟางลงมา เอากุญแจผนึกดอกที่สองไปเถอะ—แค่อย่าดึงลูกฉันเข้าไปเกี่ยวก็พอ\""), "f_greet"));
                     lines.add(new DialogueNode(t("Marta (Granary Warden)", "มาร์ตา (ผู้คุมยุ้งฉาง)"),
                         t("\"Barracks yard is east past the stone steps. Watch Captain Dain—he's been drinking since dusk and looking for someone to finish him.\"",
-                          "\"ค่ายทหารอยู่ทางตะวันออกพ้นบันไดหินไป ระวังกัปตันเดนด้วยนะ—แกซดเหล้ามาตั้งแต่หัวค่ำเหมือนรอให้ใครสักคนมาจบชีวิตให้\""), "f_farewell"));
+                          "\"ค่ายทหารอยู่ทางตะวันออกพ้นบันไดหินไป ระวังกัปตันเดนด้วยนะ—แกซดเหล้ามาตั้งแต่หัวค่ำเหมือนรอให้ใครสักคนมาปลิดชีพให้\""), "f_farewell"));
                     lines.add(new DialogueNode(t("Veyr Granary Yard", "ลานยุ้งฉางเวียร์"),
                         t("Obtained Iron Ward Key #2. Veyr Old Barracks is open. Check Menu [X] -> Promotion for Tier 2!",
-                          "ได้รับกุญแจเขตแดนเหล็กดอกที่ 2 ค่ายทหารเก่าเวียร์เปิดออกแล้ว เปิดเมนู [X] -> เลื่อนขั้น เพื่ออัปเกรดขั้น 2 ได้เลย!") + xpTag, null));
+                          "ได้รับกุญแจผนึกดอกที่ 2 ค่ายทหารเก่าเวียร์เปิดออกแล้ว เปิดเมนู [X] -> เลื่อนขั้น เพื่ออัปเกรดขั้น 2 ได้เลย!") + xpTag, null));
                 } else {
                     lines.add(new DialogueNode(t("Marta (Granary Warden)", "มาร์ตา (ผู้คุมยุ้งฉาง)"),
                         t("\"...Please... don't look in the hayloft... she's only seven...\"",
                           "\"...ได้โปรด... อย่าขึ้นไปบนโรงฟางเลยนะ... แกเพิ่งเจ็ดขวบเอง...\""), "f_death"));
                     lines.add(new DialogueNode(t("Bram", "บราม"),
                         t("Bram takes Iron Ward Key #2 from the snow and leaves the untouched bottle of fever-bark on the bottom rung of the loft ladder.",
-                          "บรามหยิบกุญแจดอกที่สองขึ้นมาจากหิมะ แล้ววางขวดยาเปลือกไม้ลดไข้ที่ยังไม่ได้เปิดทิ้งไว้บนขั้นล่างสุดของบันไดโรงฟาง"), null));
+                          "บรามหยิบกุญแจดอกที่สองขึ้นมาจากหิมะ แล้ววางขวดยาต้มเปลือกหลิวที่ยังไม่ได้เปิดทิ้งไว้บนขั้นล่างสุดของบันไดโรงฟาง"), null));
                     lines.add(new DialogueNode(t("Veyr Granary Yard", "ลานยุ้งฉางเวียร์"),
                         t("Obtained Iron Ward Key #2. The east steps to Veyr Old Barracks stand open.",
-                          "ได้รับกุญแจเขตแดนเหล็กดอกที่ 2 บันไดฝั่งตะวันออกสู่ค่ายทหารเก่าเปิดออกแล้ว") + xpTag, null));
+                          "ได้รับกุญแจผนึกดอกที่ 2 บันไดฝั่งตะวันออกสู่ค่ายทหารเก่าเปิดออกแล้ว") + xpTag, null));
                 }
             }
 
@@ -476,7 +476,7 @@ public final class StoryScript {
                           "\"ประตูป้อมไม่ได้ลงกลอนแล้ว หมอของมึงปลอดภัยดีอยู่ในห้องพยาบาลฝั่งตะวันตก—ส่วนลูกชายนายกองนั่งรออยู่คนเดียวในห้องยุทธการ\""), "m_farewell"));
                     lines.add(new DialogueNode(t("Veyr Old Barracks", "ค่ายทหารเก่าเวียร์"),
                         t("Obtained Iron Ward Key #3. Veyr Keep is open! Tier 3 Promotion is ready in Menu [X].",
-                          "ได้รับกุญแจเขตแดนเหล็กดอกที่ 3 ป้อมปราการเวียร์เปิดออกแล้ว! เลื่อนขั้นระดับ 3 พร้อมใช้งานในเมนู [X]") + xpTag, null));
+                          "ได้รับกุญแจผนึกดอกที่ 3 ป้อมปราการเวียร์เปิดออกแล้ว! เลื่อนขั้นระดับ 3 พร้อมใช้งานในเมนู [X]") + xpTag, null));
                 } else {
                     lines.add(new DialogueNode(t("Capt. Dain", "กัปตันเดน"),
                         t("\"...Good... clean cut... just like Kalt... Go see what the boy made of your book, Bram...\"",
@@ -486,14 +486,14 @@ public final class StoryScript {
                           "นิ้วของเดนคลายออกจากกุญแจเหล็กดอกที่สาม หิมะเริ่มกลบรอยเท้าหน้าประตูป้อมปราการ"), null));
                     lines.add(new DialogueNode(t("Veyr Old Barracks", "ค่ายทหารเก่าเวียร์"),
                         t("Obtained Iron Ward Key #3. The heavy doors of Veyr Keep stand open.",
-                          "ได้รับกุญแจเขตแดนเหล็กดอกที่ 3 ประตูใหญ่แห่งป้อมปราการเวียร์เปิดออกแล้ว") + xpTag, null));
+                          "ได้รับกุญแจผนึกดอกที่ 3 ประตูใหญ่แห่งป้อมปราการเวียร์เปิดออกแล้ว") + xpTag, null));
                 }
             }
 
             case "soren" -> {
                 if (spared) {
                     boolean townHelps = st.sparedWardens() >= 2;
-                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานประตูน้ำแข็ง"),
+                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานเขื่อนเหมันต์"),
                         t("Soren's sword point dips toward the ice-slick stone. His left shoulder drops—the exact stairwell stance his father held five winters ago.",
                           "ปลายดาบของโซเรนค่อยๆ ลดลงสู่หินลื่นน้ำแข็ง ไหล่ซ้ายเขาตกลงเล็กน้อย—ท่าตั้งรับบนบันไดแบบเดียวกับที่พ่อเขาใช้เมื่อห้าฤดูหนาวก่อนเป๊ะ"), null));
                     if (townHelps) {
@@ -523,7 +523,7 @@ public final class StoryScript {
                           "โซเรนทรุดเข่าข้างหนึ่งลงกลางหิมะ กอดสมุดแผนศึกเปื้อนเลือดแนบซี่โครงไว้แน่น รอยยิ้มจางๆ ที่ว่างเปล่าผุดขึ้นบนใบหน้า"), "m_death"));
                     lines.add(new DialogueNode(t("Soren", "โซเรน"),
                         t("\"...There you are.\"", "\"...นั่นไง... ตัวจริงของคุณ\""), "m_death"));
-                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานประตูน้ำแข็ง"),
+                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานเขื่อนเหมันต์"),
                         t("The royal horns echo closer down the pass as Bram turns the frozen sluice wheel alone—hand slick with snow and dark iron.",
                           "เสียงแตรกองทัพหลวงดังใกล้เข้ามาเรื่อยๆ ขณะที่บรามหมุนล้อกว้านน้ำแข็งเปิดออกเพียงลำพัง—มือลื่นชุ่มด้วยหิมะและคราบเหล็ก"), null,
                         null, null, false, false, false, false, true));
@@ -585,14 +585,14 @@ public final class StoryScript {
                         new WordOption[]{
                             new WordOption(
                                 t("\"Keep your coal, Voss. I only need the ward key to lift the frost off Veyr.\"",
-                                  "\"เก็บถ่านนายไว้เถอะ วอสส์ ฉันเอาแค่กุญแจเขตแดนไปเปิดประตูน้ำไล่ความหนาวออกจากเวียร์\""), +2,
+                                  "\"เก็บถ่านนายไว้เถอะ วอสส์ ฉันเอาแค่กุญแจผนึกไปเปิดประตูน้ำไล่ความหนาวออกจากเวียร์\""), +2,
                                 t("Voss exhales a long plume of white steam. \"...You're with that lowland doctor, aren't you?\"",
                                   "วอสส์ถอนหายใจพ่นควันขาวเฮือกใหญ่ \"...นายมากับแม่หมอเมืองล่างคนนั้นใช่ไหม\""),
                                 t("The halberd tip sinks toward the bridge planks.",
                                   "ปลายง้าวค่อยๆ ลดต่ำลงชี้แผ่นไม้สะพาน"), "voss_family"),
                             new WordOption(
                                 t("\"That frost weir is why your family is freezing in the first place.\"",
-                                  "\"ก็ประตูน้ำแข็งนั่นแหละที่เป็นต้นเหตุให้บ้านนายหนาวจนเตาดับตั้งแต่แรก\""), +1,
+                                  "\"ก็เขื่อนผนึกเหมันต์นั่นแหละที่เป็นต้นเหตุให้บ้านนายหนาวจนเตาดับตั้งแต่แรก\""), +1,
                                 t("\"Easy to say from downriver where the wood's dry...\"",
                                   "\"อยู่เมืองล่างฟืนแห้งๆ มันก็พูดง่ายดิวะ...\""),
                                 t("Voss winces, glancing up toward the glacier wall.",
@@ -662,7 +662,7 @@ public final class StoryScript {
                                   "ยามตรวจเสบียงถอยชิดกำแพงตรอก"), "lookout_calmed"),
                             new WordOption(
                                 t("\"I'm heading up to open the Frost-Weir so fuel can reach town.\"",
-                                  "\"ฉันกำลังขึ้นไปเปิดประตูน้ำแข็ง ฟืนกับถ่านจะได้ส่งขึ้นมาได้\""), +1,
+                                  "\"ฉันกำลังขึ้นไปเปิดเขื่อนผนึกเหมันต์ ฟืนกับถ่านจะได้ส่งขึ้นมาได้\""), +1,
                                 t("\"Sure... everyone promises thaw.\"",
                                   "\"เออ... ใครๆ ก็สัญญาว่าน้ำแข็งจะละลายทั้งนั้นแหละ\""),
                                 t("He eyes you skeptically, club lowered an inch.",
@@ -751,13 +751,13 @@ public final class StoryScript {
                         t("An empty apothecary vial sticks out of her apron pocket—dried willow residue inside.",
                           "มีขวดยาเปล่าโผล่จากกระเป๋าผ้ากันเปื้อนของเธอ—ข้างในเหลือแค่คราบเปลือกหลิวแห้งๆ"),
                         t("\"That boy in the Keep promised fever-bark if I locked the granary! What else could I do?!\"",
-                          "\"เด็กบนป้อมสัญญาจะให้เปลือกไม้ลดไข้ถ้าฉันยอมล็อกยุ้งฉาง! แล้วจะให้ฉันทำยังไงล่ะวะ?!\""),
+                          "\"เด็กบนป้อมสัญญาจะให้เปลือกหลิวลดไข้ถ้าฉันยอมล็อกยุ้งฉาง! แล้วจะให้ฉันทำยังไงล่ะวะ?!\""),
                         new WordOption[]{
                             new WordOption(
                                 t("Hold out Hana's spare lowland fever-bark tonic. \"Steep half a spoon in warm water. She'll break fever tonight.\"",
-                                  "ยื่นขวดยาเปลือกไม้ลดไข้ของฮานะให้ \"ชงครึ่งช้อนในน้ำอุ่น คืนนี้ไข้แกจะลดลงเอง\""), +3,
+                                  "ยื่นขวดยาต้มเปลือกหลิวของฮานะให้ \"ชงครึ่งช้อนในน้ำอุ่น คืนนี้ไข้แกจะลดลงเอง\""), +3,
                                 t("Marta stares at the dark glass bottle like it's gold. \"...Fresh lowland bark? You're giving it to me?\"",
-                                  "มาร์ตาจ้องขวดแก้วสีเข้มราวกับเห็นทองคำ \"...เปลือกไม้ลดไข้สดจากเมืองล่าง? นี่คุณ... ยกให้ฉันจริงๆ เหรอ?\""),
+                                  "มาร์ตาจ้องขวดแก้วสีเข้มราวกับเห็นทองคำ \"...เปลือกหลิวลดไข้สดจากเมืองล่าง? นี่คุณ... ยกให้ฉันจริงๆ เหรอ?\""),
                                 t("Tears sting Marta's eyes against the cold wind—her guard breaks open.",
                                   "น้ำตาเอ่อคลอตามาร์ตาท่ามกลางลมหนาว—กำแพงในใจเธอพังทลายลง"), "marta_tonic"),
                             new WordOption(
@@ -787,7 +787,7 @@ public final class StoryScript {
                                 t("\"Then we open the weir together before he can. Go sit with your daughter, Marta.\"",
                                   "\"เราก็ขึ้นไปช่วยกันเปิดประตูน้ำก่อนที่มันจะทำได้ไง ไปอยู่เป็นเพื่อนลูกเถอะ มาร์ตา\""), +2,
                                 t("Marta slowly unclips Iron Ward Key Two from her apron string and holds it out.",
-                                  "มาร์ตาค่อยๆ แกะกุญแจเขตแดนดอกที่สองออกจากสายผ้ากันเปื้อนแล้วยื่นให้"),
+                                  "มาร์ตาค่อยๆ แกะกุญแจผนึกดอกที่สองออกจากสายผ้ากันเปื้อนแล้วยื่นให้"),
                                 t("Marta lowers her weapon completely.",
                                   "มาร์ตาลดอาวุธลงอย่างสมบูรณ์"), "marta_promise"),
                             new WordOption(

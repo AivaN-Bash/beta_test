@@ -132,7 +132,7 @@ public final class StatusUI {
         } else if (nearWp != null) {
             boolean locked = nearWp.requiresUnlock && nearWp.targetMap != null && !st.unlockedMaps.contains(nearWp.targetMap);
             String wpName = Loc.waypointName(nearWp.label);
-            if (locked) prompt = Loc.t("Sealed by Frost-Weir — ", "ถูกปิดผนึกด้วยประตูน้ำแข็ง — ") + wpName;
+            if (locked) prompt = Loc.t("Sealed by Frost-Weir — ", "ถูกผนึกด้วยเขื่อนเหมันต์ — ") + wpName;
             else if (nearWp.label.contains("(ENTER)")) prompt = Loc.t("Enter ", "เข้าไปใน ") + wpName;
             else if (nearWp.label.contains("(EXIT)")) prompt = Loc.t("Step Outside to ", "ออกไปข้างนอก: ") + wpName;
             else prompt = Loc.t("Travel to ", "เดินทางไปยัง ") + wpName;
@@ -161,7 +161,7 @@ public final class StatusUI {
             g2.setFont(Theme.BODY_SM);
             g2.setColor(Theme.PARCHMENT);
             g2.drawString(Loc.t(
-                "[WASD] Move   [Z / ENTER] Interact   [X] Menu   [M] Map   [L] EN/ไทย   [F11] Fullscreen   [V] Audio: " + (muted ? "Off" : "On"),
+                "[WASD] Move   [Z / ENTER] Interact   [X] Menu   [M] Map   [L] EN/TH   [F11] Fullscreen   [V] Audio: " + (muted ? "Off" : "On"),
                 "[WASD] เดิน   [Z / ENTER] สำรวจ/คุย   [X] เมนู   [M] แผนที่   [L] ภาษา   [F11] เต็มจอ   [V] เสียง: " + (muted ? "ปิด" : "เปิด")),
                 24, h - 12);
         }
@@ -231,8 +231,8 @@ public final class StatusUI {
             p.stats.level, p.stats.hp, p.stats.maxHp, p.stats.sp, p.stats.maxSp, p.calm);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
-        g2.drawString(Loc.t("Ward Keys: ", "กุญแจเขตแดน: ") + st.wardKeysHeld() + " / 3   ·   "
-            + Loc.t("Tonics: ", "ยาแก้ไข้: ") + p.salves, rx + 18, h - 88);
+        g2.drawString(Loc.t("Ward Keys: ", "กุญแจผนึก: ") + st.wardKeysHeld() + " / 3   ·   "
+            + Loc.t("Tonics: ", "ยาต้มลดไข้: ") + p.salves, rx + 18, h - 88);
 
         // Crystal-Clear Bottom Controls Strip (tells you exact key for current focus!)
         g2.setColor(Theme.GLASS_HEADER);
@@ -345,7 +345,7 @@ public final class StatusUI {
 
     private void drawJournalTab(Graphics2D g2, int cx, int cw, StoryState st) {
         drawColumnHeader(g2, cx, cw, Loc.t("Journal", "สมุดบันทึก"),
-            Loc.t("The Ledger of Veyr  ·  Ward Keys: ", "บันทึกบัญชีแห่งเวียร์  ·  กุญแจเขตแดน: ") + st.wardKeysHeld() + " / 3");
+            Loc.t("The Ledger of Veyr  ·  Ward Keys: ", "บันทึกบัญชีแห่งเวียร์  ·  กุญแจผนึก: ") + st.wardKeysHeld() + " / 3");
         g2.setFont(Theme.BODY);
         g2.setColor(Theme.GOLD);
         g2.drawString(Loc.t("Current Goal (Act " + st.act + ")", "เป้าหมายปัจจุบัน (องก์ที่ " + st.act + ")"), cx + 28, 138);
@@ -359,10 +359,10 @@ public final class StatusUI {
         g2.drawString(Loc.t("Wardens & Keyholders", "ผู้คุมเขตแดนและผู้ถือกุญแจ"), cx + 28, 244);
 
         String[][] rows = {
-            {"voss", Loc.t("Voss — Frozen Gorge Bridge (Key #1)", "วอสส์ — สะพานหุบเขาน้ำแข็ง (กุญแจ #1)")},
+            {"voss", Loc.t("Voss — Frozen Gorge Bridge (Key #1)", "วอสส์ — สะพานโกรกธารน้ำแข็ง (กุญแจ #1)")},
             {"marta", Loc.t("Marta — Veyr Granary Yard (Key #2)", "มาร์ตา — ลานยุ้งฉางเวียร์ (กุญแจ #2)")},
             {"dain", Loc.t("Capt. Dain — Veyr Old Barracks (Key #3)", "กัปตันเดน — ค่ายทหารเก่าเวียร์ (กุญแจ #3)")},
-            {"soren", Loc.t("Soren — The Sluice Bridge", "โซเรน — สะพานประตูน้ำแข็ง")}
+            {"soren", Loc.t("Soren — The Sluice Bridge", "โซเรน — สะพานเขื่อนเหมันต์")}
         };
         int y = 276;
         for (String[] r : rows) {
@@ -426,7 +426,7 @@ public final class StatusUI {
         drawStatRow(g2, cx + 30, 294, "atk", Loc.t("Phys. Atk", "พลังโจมตี"), String.valueOf(p.stats.atk));
         drawStatRow(g2, cx + 308, 294, "def", Loc.t("Phys. Def", "พลังป้องกัน"), String.valueOf(p.stats.def));
         drawStatRow(g2, cx + 30, 330, "spd", Loc.t("Speed", "ความเร็ว"), String.valueOf(p.stats.spd));
-        drawStatRow(g2, cx + 308, 330, "emp", Loc.t("Empathy", "เข้าใจใจคน"), String.valueOf(p.stats.emp));
+        drawStatRow(g2, cx + 308, 330, "emp", Loc.t("Empathy", "อ่านใจ"), String.valueOf(p.stats.emp));
 
         g2.setColor(new Color(8, 7, 6, 220));
         g2.fillRect(cx + 4, 362, cw - 8, 26);
@@ -551,7 +551,7 @@ public final class StatusUI {
                 muted ? Loc.t("Muted", "ปิดเสียง") : Loc.t("Active", "เปิดเสียง")},
             {Loc.t("Reduced Motion  (R)", "ลดแรงสั่นหน้าจอ  (R)"),
                 SpringValue.reducedMotion ? Loc.t("Enabled", "เปิดใช้งาน") : Loc.t("Standard", "ปกติ")},
-            {Loc.t("Language / ภาษา  (L)", "ภาษา / Language  (L)"),
+            {Loc.t("Language  (L)", "ภาษา / Language  (L)"),
                 Loc.isThai() ? "ไทย (TH)" : "English (EN)"}
         };
         for (int i = 0; i < rows.length; i++) {
@@ -561,9 +561,9 @@ public final class StatusUI {
         g2.setColor(Theme.TAUPE);
         Theme.drawWrappedText(g2,
             inSubPanel ? Loc.t("Use [W / S] to pick a setting and press [Z / ENTER] to toggle it. Press [X] to go back to the left menu.",
-                               "กด [W / S] เลือกรายการแล้วกด [Z / ENTER] เพื่อสลับค่าทันที กด [X] กลับเมนูฝั่งซ้าย")
-                       : Loc.t("Press [Z / ENTER] to enter Settings, then [W / S] to pick what to change (including EN / ไทย language).",
-                               "กด [Z / ENTER] เข้ามาตั้งค่า แล้วกด [W / S] เลือกรายการ (เปลี่ยนภาษา ไทย / English ได้ทันที)"),
+                               "กด [W / S] เลือกรายการแล้วกด [Z / ENTER] สลับค่าได้ทันที กด [X] กลับเมนูฝั่งซ้าย")
+                       : Loc.t("Press [Z / ENTER] to enter Settings, then [W / S] to pick what to change (including English / Thai language).",
+                               "กด [Z / ENTER] เข้ามาตั้งค่า แล้วกด [W / S] เลือกรายการ (สลับภาษา ไทย / English ได้ทันที)"),
             cx + 28, 392, cw - 56, 24);
     }
 

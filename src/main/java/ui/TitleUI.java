@@ -82,18 +82,18 @@ public final class TitleUI {
         Theme.drawOctoDivider(g2, cx - ruleW / 2, 286, ruleW, Theme.HAIRLINE_BRIGHT);
 
         // Quiet poetic subtitle
-        String sub = Loc.t("Five Winters After Kalt", "ห้าฤดูหนาวหลังศึกคาลท์");
+        String sub = Loc.t("Five Winters After Kalt", "พ้นคืนศึกคาลท์มาห้าหน้าหนาว");
         g2.setFont(Theme.BODY_SM);
         int sw = g2.getFontMetrics().stringWidth(sub);
         g2.setColor(Theme.GOLD);
         g2.drawString(sub, cx - sw / 2, 318);
 
-        // 4. Centered Floating Octopath Menu Options (with Continue Journey + instant Language toggle!)
+        // 4. Centered Floating Octopath Menu Options (pure ASCII in EN mode so BoldPixels NEVER shows tofu boxes!)
         boolean hasSave = story.SaveManager.hasSave();
         String dispItem = fullscreen ? Loc.t("Display: Fullscreen", "หน้าจอ: เต็มจอ") : Loc.t("Display: Windowed", "หน้าจอ: หน้าต่าง");
-        String langItem = Loc.isThai() ? "ภาษา / Language: ไทย (TH)" : "Language / ภาษา: English (EN)";
+        String langItem = Loc.isThai() ? "ภาษา / Language: ไทย (TH)" : "Language: English (EN)";
         String[] items = hasSave
-            ? new String[]{Loc.t("Continue Journey", "เดินทางต่อ"), Loc.t("New Journey", "เริ่มการเดินทางใหม่"), dispItem, langItem, Loc.t("Quit", "ออกจากเกม")}
+            ? new String[]{Loc.t("Continue Journey", "สานต่อการเดินทาง"), Loc.t("New Journey", "เริ่มการเดินทางใหม่"), dispItem, langItem, Loc.t("Quit", "ออกจากเกม")}
             : new String[]{Loc.t("New Journey", "เริ่มการเดินทางใหม่"), dispItem, langItem, Loc.t("Quit", "ออกจากเกม")};
         int menuY = hasSave ? 378 : 400;
         for (int i = 0; i < items.length; i++) {
@@ -124,7 +124,7 @@ public final class TitleUI {
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.PARCHMENT);
         String hint = Loc.t(
-            "[Z / ENTER] Confirm   |   [L] EN/ไทย   |   [F11] Fullscreen   |   [V] Audio: " + (muted ? "Off" : "On"),
+            "[Z / ENTER] Confirm   |   [L] Language (EN/TH)   |   [F11] Fullscreen   |   [V] Audio: " + (muted ? "Off" : "On"),
             "[Z / ENTER] ตกลง   |   [L] เปลี่ยนภาษา   |   [F11] เต็มจอ   |   [V] เสียง: " + (muted ? "ปิด" : "เปิด"));
         int hw = g2.getFontMetrics().stringWidth(hint);
         g2.drawString(hint, w - hw - 36, h - 24);
@@ -216,7 +216,7 @@ public final class TitleUI {
         drawAttrRow(g2, cx + 34, cy + 266, "atk", Loc.t("Phys. Atk", "พลังโจมตี"), String.valueOf(chosen.baseAtk));
         drawAttrRow(g2, cx + 340, cy + 266, "def", Loc.t("Phys. Def", "พลังป้องกัน"), String.valueOf(chosen.baseDef));
         drawAttrRow(g2, cx + 34, cy + 300, "spd", Loc.t("Speed", "ความเร็ว"), String.valueOf(chosen.baseSpd));
-        drawAttrRow(g2, cx + 340, cy + 300, "emp", Loc.t("Empathy", "ความเข้าใจใจคน"), String.valueOf(chosen.baseEmp));
+        drawAttrRow(g2, cx + 340, cy + 300, "emp", Loc.t("Empathy", "อ่านใจ"), String.valueOf(chosen.baseEmp));
 
         // Vocation Description band
         g2.setColor(new Color(10, 9, 8, 170));

@@ -527,7 +527,7 @@ public final class CombatEngine {
     public boolean useSalve() {
         if (phase != Phase.PLAYER_MENU) return false;
         if (player.salves <= 0) {
-            battleLog = Loc.t("No Fever-Bark Tonic left in your satchel.", "ยาเปลือกไม้ลดไข้ในย่ามหมดแล้ว");
+            battleLog = Loc.t("No Fever-Bark Tonic left in your satchel.", "ยาต้มเปลือกหลิวในย่ามหมดแล้ว");
             sfxToPlay = "denied";
             return false;
         }
@@ -546,7 +546,7 @@ public final class CombatEngine {
         lastFloatingText = "+" + heal + " HP  +14 SP";
         lastFloatingHeal = true;
         battleLog = Loc.t("Used Hana's Fever-Bark Tonic (" + player.salves + " left).",
-                          "ดื่มยาเปลือกไม้ลดไข้ของฮานะ (เหลือ " + player.salves + " ขวด)");
+                          "ดื่มยาต้มเปลือกหลิวของฮานะ (เหลือ " + player.salves + " ขวด)");
         sfxToPlay = "buff";
         pendingEnemyTurn = true;
         phase = Phase.PLAYER_ANIM;

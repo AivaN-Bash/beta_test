@@ -45,7 +45,7 @@ public final class SaveManager {
             boolean force = intProp(props, "calm", 78) < 42;
             String cls;
             try { cls = Loc.classTierTitle(PlayerClass.valueOf(clsRaw), tier, force); }
-            catch (Exception ex) { cls = props.getProperty("classTitle", Loc.t("Ferryman", "คนแจวเรือข้ามฟาก")); }
+            catch (Exception ex) { cls = props.getProperty("classTitle", Loc.t("Ferryman", "คนแจวเรือ")); }
             String time = props.getProperty("timestamp", "");
             return loc + "  ·  Lv." + lvl + " " + cls + (time.isEmpty() ? "" : "  (" + time + ")");
         } catch (Exception e) {
