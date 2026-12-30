@@ -32,6 +32,7 @@ public final class SpriteAtlas {
     public static final class AnimSet {
         public final BufferedImage[] idleRight, idleLeft, runRight, runLeft;
         public final BufferedImage[] attackRight, attackLeft, hitRight, hitLeft, deathRight, deathLeft;
+        public final BufferedImage[] softenedRight; // Physical lowered-guard / slumped-shoulders posture for Mercy breakthroughs!
         public final boolean bodyA;
         public final boolean hasDedicatedDeath;
         // Cached exact pixel anchor per animation state so feet NEVER jump, stretch, or shrink across 32x32 / 48x32 / 64x64 / 96x80 sheets!
@@ -45,6 +46,7 @@ public final class SpriteAtlas {
                        BufferedImage[] hitR, BufferedImage[] deathR, boolean bodyA) {
             this.idleRight = idleR;
             this.idleLeft = flipAll(idleR);
+            this.softenedRight = buildSoftenedPosture(idleR, bodyA);
             this.runRight = runR != null ? runR : idleR;
             this.runLeft = flipAll(this.runRight);
             this.attackRight = attackR != null ? attackR : this.runRight;
@@ -1658,6 +1660,61 @@ public final class SpriteAtlas {
         BufferedImage[] out = new BufferedImage[src.length];
         for (int i = 0; i < src.length; i++) out[i] = UtilityTool.flipHorizontal(src[i]);
         return out;
+    }
+
+    /**
+     * Generates a physical "Guard Lowered / Slumped Shoulders" combat idle posture while keeping feet
+     * 100% locked to idleFootY: legs stay rooted, torso drops 1px, head bows +2px down & +1px forward
+     * with softened warmth so players visually SEE their empathy breaking an enemy's stance!
+     */
+    private static BufferedImage[] buildSoftenedPosture(BufferedImage[] src, boolean bodyA) {
+        BufferedImage[] out = new BufferedImage[src.length];
+        for (int i = 0; i < src.length; i++) {
+            BufferedImage img = src[i];
+            int w = img.getWidth(), h = img.getHeight();
+            BufferedImage dst = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            int[] b = measureOpaqueBounds(img);
+            int span = Math.max(8, b[3] - b[1] + 1);
+            int headCut = b[1] + Math.round(span * (bodyA ? 0.42f : 0.38f));
+            int legCut  = b[3] - Math.max(4, Math.round(span * 0.30f));
+
+            // 1. Pinned lower legs & boots (exact idleFootY preserved!)
+            for (int y = legCut; y <= b[3]; y++) {
+                for (int x = b[0]; x <= b[2]; x++) {
+                    int argb = img.getRGB(x, y);
+                    if (((argb >>> 24) & 0xFF) > 20) dst.setRGB(x, y, warmSoftenPixel(argb));
+                }
+            }
+            // 2. Slumped shoulders / upper torso (+1px downward exhale)
+            for (int y = headCut; y < legCut; y++) {
+                int dy = Math.min(h - 1, y + 1);
+                for (int x = b[0]; x <= b[2]; x++) {
+                    int argb = img.getRGB(x, y);
+                    if (((argb >>> 24) & 0xFF) > 20) dst.setRGB(x, dy, warmSoftenPixel(argb));
+                }
+            }
+            // 3. Bowed head (+2px down, +1px forward reflection)
+            for (int y = b[1]; y < headCut; y++) {
+                int dy = Math.min(h - 1, y + 2);
+                for (int x = b[0]; x <= b[2]; x++) {
+                    int dx = Math.min(w - 1, x + 1);
+                    int argb = img.getRGB(x, y);
+                    if (((argb >>> 24) & 0xFF) > 20) dst.setRGB(dx, dy, warmSoftenPixel(argb));
+                }
+            }
+            out[i] = dst;
+        }
+        return out;
+    }
+
+    private static int warmSoftenPixel(int argb) {
+        int a = (argb >>> 24) & 0xFF;
+        int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+        if (r < 32 && g < 32 && b < 32) return argb; // keep crisp outlines
+        int nr = Math.min(255, r + 8);
+        int ng = Math.min(255, g + 5);
+        int nb = Math.max(0, b - 4);
+        return (a << 24) | (nr << 16) | (ng << 8) | nb;
     }
 
     private static BufferedImage[] harmonizeAll(BufferedImage[] frames, float sat, float bright, Color glaze) {

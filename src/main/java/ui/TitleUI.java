@@ -16,7 +16,8 @@ import world.GameMap;
  * + Class & Difficulty Setup modeled on Octopath Menu Screen (Ref Images 3 & 4).
  */
 public final class TitleUI {
-    public int titleCursor = 0; // 0 = New Journey, 1 = Fullscreen, 2 = Quit
+    public int titleCursor = 0; // 0 = Continue (when save exists) / New Journey
+    public int continueSlot = 1; // 1..4 active save slot previewed on Title Screen
     public int classCursor = 0; // 0..2
     public int diffCursor = 1;  // 0=Easy, 1=Normal, 2=Hard
     public boolean pickingDifficulty = false;
@@ -24,6 +25,7 @@ public final class TitleUI {
     private final SpringValue fadeIn = new SpringValue(0f);
 
     public void resetAnim() {
+        continueSlot = story.SaveManager.mostRecentSlot();
         fadeIn.snap(0f);
         fadeIn.setTarget(1f);
     }
@@ -113,15 +115,26 @@ public final class TitleUI {
             drawGlowingText(g2, items[i], tx, y, sel ? Theme.IVORY : Theme.TAUPE);
         }
         if (hasSave && titleCursor == 0) {
-            String saveInfo = story.SaveManager.peekSummary();
+            story.SaveManager.SlotMeta meta = story.SaveManager.peekSlot(continueSlot);
+            String slotTag = meta.indexLabel + "  |  " + meta.summary;
+            String switchHint = Loc.t("[A / D] Slot", "[A / D] เปลี่ยนช่อง");
             g2.setFont(Theme.BODY_SM);
-            int siw = g2.getFontMetrics().stringWidth(saveInfo);
-            int pw = siw + 48;
+            int siw = g2.getFontMetrics().stringWidth(slotTag);
+            int shw = g2.getFontMetrics().stringWidth(switchHint);
+            int pw = Math.min(w - 96, siw + shw + 86);
             int px = cx - pw / 2;
-            int py = h - 84;
-            Theme.drawMedievalPanel(g2, px, py, pw, 34, false);
-            g2.setColor(Theme.GOLD);
-            g2.drawString(saveInfo, cx - siw / 2, py + 22);
+            int py = h - 88;
+            Theme.drawMedievalPanel(g2, px, py, pw, 38, meta.occupied);
+            // Subtle coldness vs warmth morality strip on left edge of slot card
+            if (meta.occupied) {
+                Color tint = meta.coldness >= 0.45f ? new Color(118, 158, 198, 220) : new Color(223, 193, 123, 220);
+                g2.setColor(tint);
+                g2.fillRect(px + 4, py + 4, 4, 30);
+            }
+            g2.setColor(meta.occupied ? Theme.GOLD : Theme.TAUPE);
+            g2.drawString(slotTag, px + 20, py + 24);
+            g2.setColor(Theme.PARCHMENT);
+            g2.drawString(switchHint, px + pw - shw - 18, py + 24);
         }
 
         // Bottom-right subtle button legend

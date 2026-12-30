@@ -197,15 +197,16 @@ public final class BattleUI {
             }
         }
 
-        // Subtle pulsing tactical telegraph aura directly under enemy feet when an urgent move is queued!
-        if (e.hp > 0 && !e.spared && eng.phase == CombatEngine.Phase.PLAYER_MENU) {
+        // Subtle pulsing tactical telegraph aura directly under enemy feet (warm gold peace aura when Guard Lowered!)
+        if (e.hp > 0 && eng.phase == CombatEngine.Phase.PLAYER_MENU) {
             Color auraCol = null;
-            if (e.heavyTelegraph || e.pierceGuardTelegraph) auraCol = new Color(236, 98, 72);
+            if (e.canLayArms() || e.spared) auraCol = new Color(235, 206, 128);
+            else if (e.heavyTelegraph || e.pierceGuardTelegraph) auraCol = new Color(236, 98, 72);
             else if (e.spDrainTelegraph > 0) auraCol = "voss".equals(e.id) ? new Color(246, 152, 68) : new Color(108, 204, 248);
             else if (e.plannedKind == EnemyAI.ActionKind.SELF_HEAL) auraCol = new Color(126, 212, 138);
             else if (e.counterStance || e.ironGuard || e.plannedKind == EnemyAI.ActionKind.COUNTER_READY) auraCol = new Color(224, 202, 132);
             if (auraCol != null) {
-                float pulse = 0.55f + 0.45f * (float) Math.sin(timeSec * 5.2);
+                float pulse = 0.55f + 0.45f * (float) Math.sin(timeSec * (e.canLayArms() ? 2.6 : 5.2));
                 int rw = Math.round(138 + pulse * 14);
                 int rh = Math.round(30 + pulse * 4);
                 g2.setColor(new Color(auraCol.getRed(), auraCol.getGreen(), auraCol.getBlue(), Math.round(38 + pulse * 46)));
@@ -282,8 +283,18 @@ public final class BattleUI {
             int idx = Math.min(eset.hitRight.length - 1, Math.max(0, (int) (recP * eset.hitRight.length)));
             enemyFrame = eset.hitRight[idx];
             enemyFootPx = eset.idleFootY;
+        } else if (e.canLayArms() || e.spared) {
+            // Physical posture shift: visibly slumped shoulders, bowed head & slow exhausted breathing!
+            enemyCenterX -= 5;
+            BufferedImage[] soft = (eset.softenedRight != null && eset.softenedRight.length > 0) ? eset.softenedRight : eset.idleRight;
+            int idx = ((int) (timeSec * 2.2f)) % soft.length;
+            enemyFrame = soft[idx];
+            enemyFootPx = eset.idleFootY;
         } else {
-            int idx = ((int) (timeSec * 5.2f)) % eset.idleRight.length;
+            boolean halfway = e.trust > 0 && e.trust * 2 >= e.trustGoal;
+            if (halfway) enemyCenterX -= 3;
+            float idleFps = halfway ? 3.3f : 5.2f;
+            int idx = ((int) (timeSec * idleFps)) % eset.idleRight.length;
             enemyFrame = eset.idleRight[idx];
             enemyFootPx = eset.idleFootY;
         }

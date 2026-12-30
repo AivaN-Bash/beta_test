@@ -1,5 +1,6 @@
 package story;
 
+import java.util.Arrays;
 import java.util.List;
 
 public final class CutsceneData {
@@ -7,22 +8,47 @@ public final class CutsceneData {
     public final String indexLabel;
     public final String title;
     public final String imageFile;
+    public final List<String> beatImages; // optional per-caption bespoke illustrated Story CG path
     public final String bgmTrack;
     public final List<String> captions;
 
     public CutsceneData(String id, String indexLabel, String title, String imageFile, String bgmTrack, List<String> captions) {
+        this(id, indexLabel, title, imageFile, null, bgmTrack, captions);
+    }
+
+    public CutsceneData(String id, String indexLabel, String title, String imageFile, List<String> beatImages, String bgmTrack, List<String> captions) {
         this.id = id;
         this.indexLabel = indexLabel;
         this.title = title;
         this.imageFile = imageFile;
+        this.beatImages = beatImages;
         this.bgmTrack = bgmTrack;
         this.captions = captions;
+    }
+
+    public String imageForBeat(int idx) {
+        if (beatImages != null && idx >= 0 && idx < beatImages.size() && beatImages.get(idx) != null) {
+            return beatImages.get(idx);
+        }
+        return imageFile;
+    }
+
+    public static String endingCgPath(EndingType ending) {
+        if (ending == null) return null;
+        return switch (ending) {
+            case SPRING_MELT -> "resources/cutscenes/cg_ending_mercy.jpg";
+            case RULE_FOUR   -> "resources/cutscenes/cg_ending_relapse.jpg";
+            case THE_DEBT    -> "resources/cutscenes/cg_ending_limbo.jpg";
+            default          -> null;
+        };
     }
 
     public static CutsceneData act1TallyCoin() {
         return new CutsceneData(
             "cutscene_01", "01 /04", "Act I — The Tally Coin",
-            null, "pastoral",
+            null,
+            Arrays.asList(null, null, "resources/cutscenes/cg_act1_sword.jpg"),
+            "pastoral",
             List.of(
                 "Five winters since the siege of Kalt. Five quiet years fixing ferry ropes, splitting pine, and letting Hana scold you over rope-burned knuckles.",
                 "At dawn, a frostbitten courier collapsed onto the pier gripping a black iron coin stamped with three tiny ink dots—your old shorthand for Rule One: Close the road.",
@@ -46,7 +72,9 @@ public final class CutsceneData {
     public static CutsceneData act3MissingPage() {
         return new CutsceneData(
             "cutscene_03", "03 /04", "Act III — The Missing Page",
-            null, "kalt",
+            null,
+            Arrays.asList(null, null, "resources/cutscenes/cg_act3_warroom.jpg"),
+            "kalt",
             List.of(
                 "Heavy snow against the shutters. Creaking timber. Inside Veyr Keep there are no sentries left—only quiet corridors and cold iron.",
                 "Captain Dain's words still sit in your chest: the commander quoting your abandoned Kalt notebook isn't an old warlord. It's the garrison captain's seventeen-year-old son, Soren.",
@@ -58,7 +86,9 @@ public final class CutsceneData {
     public static CutsceneData act4SluiceBridge() {
         return new CutsceneData(
             "cutscene_04", "04 /04", "Act IV — The Sluice Bridge",
-            null, "waltz",
+            null,
+            Arrays.asList(null, "resources/cutscenes/cg_act4_winch.jpg", null),
+            "waltz",
             List.of(
                 "Royal vanguard horns echo up the glacier valley. Below the ice-slick catwalk, runic Frost-Weir gears groan under ten feet of frozen mist.",
                 "Soren stands in the wind holding the war journal you dropped in Kalt five years ago—every page memorized except the final sheet you tore out.",

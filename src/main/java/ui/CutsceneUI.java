@@ -39,9 +39,18 @@ public final class CutsceneUI {
         g2.fillRect(0, 0, w, h);
 
         int fx = 84, fy = 70, fw = w - 168, fh = 442;
-        BufferedImage img = atlas.getCutsceneImage(data.imageFile);
+        String cgPath = data.imageForBeat(captionIndex);
+        BufferedImage img = atlas.getCutsceneImage(cgPath);
         if (img != null) {
-            g2.drawImage(img, fx + 2, fy + 2, fw - 4, fh - 4, null);
+            Object oldInterp = g2.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            drawCoverImage(g2, img, fx + 2, fy + 2, fw - 4, fh - 4, 0.36f);
+            if (oldInterp != null) g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldInterp);
+            // Subtle storybook cinema vignette over painted CG
+            g2.setPaint(new GradientPaint(fx, fy, new Color(10, 9, 8, 95), fx, fy + 48, new Color(10, 9, 8, 0)));
+            g2.fillRect(fx + 2, fy + 2, fw - 4, 48);
+            g2.setPaint(new GradientPaint(fx, fy + fh - 56, new Color(10, 9, 8, 0), fx, fy + fh, new Color(10, 9, 8, 138)));
+            g2.fillRect(fx + 2, fy + fh - 56, fw - 4, 54);
         } else {
             drawLayeredDiorama(g2, fx + 2, fy + 2, fw - 4, fh - 4, atlas, data.id, captionIndex);
         }
@@ -467,6 +476,23 @@ public final class CutsceneUI {
         g2.drawImage(soren.idleLeft[f % soren.idleLeft.length], x + w - 402, y + 212, 164, 164, null);
 
         drawSnowflakes(g2, x, y, w, h, 48);
+    }
+
+    public static void drawCoverImage(Graphics2D g2, BufferedImage img, int x, int y, int w, int h) {
+        drawCoverImage(g2, img, x, y, w, h, 0.5f);
+    }
+
+    public static void drawCoverImage(Graphics2D g2, BufferedImage img, int x, int y, int w, int h, float anchorY) {
+        if (img == null) return;
+        Shape oldClip = g2.getClip();
+        g2.setClip(x, y, w, h);
+        double scale = Math.max(w / (double) img.getWidth(), h / (double) img.getHeight());
+        int dw = (int) Math.round(img.getWidth() * scale);
+        int dh = (int) Math.round(img.getHeight() * scale);
+        int dx = x + (w - dw) / 2;
+        int dy = y + (int) Math.round((h - dh) * anchorY);
+        g2.drawImage(img, dx, dy, dw, dh, null);
+        g2.setClip(oldClip);
     }
 
     private void drawSnowflakes(Graphics2D g2, int x, int y, int w, int h, int count) {

@@ -120,6 +120,13 @@ public final class DialogueUI {
             int bob = Math.round((float) Math.sin(timeSec * 6.0) * 3f);
             Theme.drawDiamond(g2, px + pw - 30, py + ph - 20 + bob, 5, Theme.GOLD);
         }
+
+        // Subtle bottom-right [H] Dialogue History Log cue
+        g2.setFont(Theme.NUM_SM);
+        g2.setColor(Theme.TAUPE);
+        String logHint = story.Loc.t("[H] Log", "[H] ประวัติบทสนทนา");
+        int lw = g2.getFontMetrics().stringWidth(logHint);
+        g2.drawString(logHint, px + pw - lw - 50, py + ph - 14);
     }
 
     private BufferedImage resolvePortrait(String speaker, SpriteAtlas atlas, float timeSec) {

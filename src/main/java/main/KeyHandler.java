@@ -8,7 +8,7 @@ import java.awt.event.KeyListener;
  */
 public final class KeyHandler implements KeyListener {
     public volatile boolean up, down, left, right;
-    private volatile boolean spaceJust, enterJust, escJust, mapJust, statusJust, muteJust, motionJust, fullJust, langJust;
+    private volatile boolean spaceJust, enterJust, escJust, mapJust, statusJust, historyJust, muteJust, motionJust, fullJust, langJust;
     private volatile boolean upJust, downJust, leftJust, rightJust, boostIncJust, boostDecJust;
 
     @Override
@@ -30,6 +30,7 @@ public final class KeyHandler implements KeyListener {
             case KeyEvent.VK_ESCAPE, KeyEvent.VK_X -> escJust = true;
             case KeyEvent.VK_M -> mapJust = true;
             case KeyEvent.VK_C, KeyEvent.VK_TAB -> statusJust = true;
+            case KeyEvent.VK_H -> historyJust = true;
             case KeyEvent.VK_V -> muteJust = true;
             case KeyEvent.VK_R -> motionJust = true;
             case KeyEvent.VK_L -> langJust = true;
@@ -52,6 +53,7 @@ public final class KeyHandler implements KeyListener {
     public boolean consumeEsc() { boolean v = escJust; escJust = false; return v; }
     public boolean consumeMap() { boolean v = mapJust; mapJust = false; return v; }
     public boolean consumeStatus() { boolean v = statusJust; statusJust = false; return v; }
+    public boolean consumeHistory() { boolean v = historyJust; historyJust = false; return v; }
     public boolean consumeMute() { boolean v = muteJust; muteJust = false; return v; }
     public boolean consumeReducedMotion() { boolean v = motionJust; motionJust = false; return v; }
     public boolean consumeFullscreen() { boolean v = fullJust; fullJust = false; return v; }
@@ -64,7 +66,7 @@ public final class KeyHandler implements KeyListener {
     public boolean consumeBoostDec() { boolean v = boostDecJust; boostDecJust = false; return v; }
 
     public void clearEdgeTriggers() {
-        spaceJust = enterJust = escJust = mapJust = statusJust = false;
+        spaceJust = enterJust = escJust = mapJust = statusJust = historyJust = false;
         upJust = downJust = leftJust = rightJust = boostIncJust = boostDecJust = false;
     }
 

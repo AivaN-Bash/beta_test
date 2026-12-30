@@ -22,6 +22,7 @@ import render.HD2DRenderer;
 import render.ParticleSystem;
 import render.SpriteAtlas;
 import story.CutsceneData;
+import story.DialogueLog;
 import story.DialogueNode;
 import story.EndingType;
 import story.Loc;
@@ -65,8 +66,13 @@ public final class GamePanel extends JPanel implements Runnable {
     private volatile MapId currentMapId = MapId.LOWLAND_PIER;
     private Player player = new Player();
     private StoryState story = new StoryState();
+    private final DialogueLog dialogueLog = new DialogueLog();
     private Difficulty difficulty = Difficulty.NORMAL;
     private volatile GameState state = GameState.TITLE;
+    private int activeSaveSlot = 1;
+    private boolean historyOverlayOpen = false;
+    private int historyScroll = 0;
+    private String lastLoggedBark = "";
 
     private volatile CombatEngine combat;
     private Runnable afterCutsceneAction;
@@ -114,6 +120,10 @@ public final class GamePanel extends JPanel implements Runnable {
         maps = MapFactory.createAllMaps();
         player = new Player();
         story = new StoryState();
+        dialogueLog.clear();
+        activeSaveSlot = SaveManager.hasAnySave() ? SaveManager.mostRecentSlot() : 1;
+        historyOverlayOpen = false;
+        historyScroll = 0;
         currentMapId = MapId.LOWLAND_PIER;
         placePlayerAt(MapId.LOWLAND_PIER, maps.get(MapId.LOWLAND_PIER).spawnCol, maps.get(MapId.LOWLAND_PIER).spawnRow);
         titleUI.titleCursor = 0;
@@ -122,12 +132,14 @@ public final class GamePanel extends JPanel implements Runnable {
         sound.playMusic("pastoral");
     }
 
-    private boolean loadSavedJourney() {
+    private boolean loadSavedJourney(int slot) {
         maps = MapFactory.createAllMaps();
         story = new StoryState();
         player = new Player();
-        SaveManager.SaveSnapshot snap = SaveManager.load(player, story);
+        dialogueLog.clear();
+        SaveManager.SaveSnapshot snap = SaveManager.load(slot, player, story, dialogueLog);
         if (snap == null) return false;
+        activeSaveSlot = snap.slot;
         difficulty = snap.difficulty;
         currentMapId = snap.mapId;
         player.worldX = snap.worldX;
@@ -137,9 +149,10 @@ public final class GamePanel extends JPanel implements Runnable {
         wildStepPixels = 0;
         wildGraceTimer = 2.0f;
         sound.playSfx("save_chime");
+        String slotTag = String.format("%02d", snap.slot);
         transition.start(Loc.mapTitle(currentMapId), () -> {
             state = GameState.PLAY;
-            showToast(Loc.t("Journal Restored — ", "โหลดบันทึกแล้ว — ") + Loc.mapTitle(currentMapId));
+            showToast(Loc.t("Ledger Slot " + slotTag + " Restored — ", "โหลดสมุดช่อง " + slotTag + " แล้ว — ") + Loc.mapTitle(currentMapId));
             sound.playMusic(currentMapId.bgmTrack);
         });
         return true;
@@ -224,6 +237,29 @@ public final class GamePanel extends JPanel implements Runnable {
             return;
         }
 
+        // Global [H] Dialogue History Overlay during PLAY or DIALOGUE
+        if (historyOverlayOpen) {
+            int maxIdx = Math.max(0, dialogueLog.size() - 1);
+            if (keyH.consumeUp()) {
+                historyScroll = Math.max(0, historyScroll - 1);
+                sound.playSfx("click");
+            } else if (keyH.consumeDown()) {
+                historyScroll = Math.min(maxIdx, historyScroll + 1);
+                sound.playSfx("click");
+            } else if (keyH.consumeHistory() || keyH.consumeEsc()) {
+                historyOverlayOpen = false;
+                keyH.clearEdgeTriggers();
+                sound.playSfx("cancel");
+            }
+            return;
+        }
+        if ((state == GameState.PLAY || state == GameState.DIALOGUE) && keyH.consumeHistory()) {
+            historyOverlayOpen = true;
+            historyScroll = 0;
+            sound.playSfx("page");
+            return;
+        }
+
         switch (state) {
             case TITLE -> updateTitle(dt);
             case CLASS_SELECT -> updateClassSelect();
@@ -249,12 +285,20 @@ public final class GamePanel extends JPanel implements Runnable {
         } else if (keyH.consumeDown()) {
             titleUI.titleCursor = (titleUI.titleCursor + 1) % count;
             sound.playSfx("click");
+        } else if (hasSave && titleUI.titleCursor == 0 && keyH.consumeLeft()) {
+            titleUI.continueSlot = titleUI.continueSlot <= 1 ? SaveManager.SLOT_COUNT : (titleUI.continueSlot - 1);
+            sound.playSfx("click");
+        } else if (hasSave && titleUI.titleCursor == 0 && keyH.consumeRight()) {
+            titleUI.continueSlot = titleUI.continueSlot >= SaveManager.SLOT_COUNT ? 1 : (titleUI.continueSlot + 1);
+            sound.playSfx("click");
         }
         if (keyH.consumeConfirm()) {
             sound.playSfx("confirm");
             int idx = hasSave ? titleUI.titleCursor : (titleUI.titleCursor + 1);
             switch (idx) {
-                case 0 -> loadSavedJourney();
+                case 0 -> {
+                    if (!loadSavedJourney(titleUI.continueSlot)) sound.playSfx("denied");
+                }
                 case 1 -> {
                     titleUI.pickingDifficulty = false;
                     state = GameState.CLASS_SELECT;
@@ -298,6 +342,7 @@ public final class GamePanel extends JPanel implements Runnable {
                 sound.playSfx("confirm");
                 maps = MapFactory.createAllMaps();
                 story = new StoryState();
+                dialogueLog.clear();
                 player = new Player();
                 player.applyClass(PlayerClass.values()[titleUI.classCursor]);
                 difficulty = Difficulty.values()[titleUI.diffCursor];
@@ -416,9 +461,10 @@ public final class GamePanel extends JPanel implements Runnable {
             GameMap.SavePoint nearSave = map.findNearbySavePoint(col, row);
             if (nearSave != null) {
                 player.stats.fullRestore();
-                boolean ok = SaveManager.save(currentMapId, player, story, difficulty);
+                boolean ok = SaveManager.save(activeSaveSlot, currentMapId, player, story, difficulty, dialogueLog);
                 sound.playSfx(ok ? "save_chime" : "denied");
-                showToast(ok ? Loc.t("Journey Saved & Wounds Rested", "บันทึกการเดินทางและพักฟื้นเต็มแล้ว")
+                String slotTag = String.format("%02d", activeSaveSlot);
+                showToast(ok ? Loc.t("Saved Ledger Slot " + slotTag + " & Wounds Rested", "บันทึกสมุดช่อง " + slotTag + " และพักฟื้นเต็มแล้ว")
                              : Loc.t("Could not write journal file.", "ไม่สามารถเขียนไฟล์บันทึกได้"));
                 return;
             }
@@ -426,9 +472,11 @@ public final class GamePanel extends JPanel implements Runnable {
             if (nearClue != null) {
                 story.discoverClue(nearClue.id, nearClue.journalSummary);
                 activeNpcId = null;
-                dialogueUI.start(List.of(new DialogueNode(
+                DialogueNode clueNode = new DialogueNode(
                     Loc.clueTitle(nearClue.id, nearClue.title),
-                    Loc.clueInspect(nearClue.id, nearClue.inspectText), null)));
+                    Loc.clueInspect(nearClue.id, nearClue.inspectText), null);
+                dialogueUI.start(List.of(clueNode));
+                dialogueLog.record(clueNode.speaker, clueNode.text, Loc.mapTitle(currentMapId));
                 state = GameState.DIALOGUE;
                 sound.playSfx("confirm");
                 return;
@@ -506,7 +554,10 @@ public final class GamePanel extends JPanel implements Runnable {
         dialogueUI.start(lines);
         state = GameState.DIALOGUE;
         DialogueNode first = dialogueUI.current();
-        if (first != null && first.voiceKey != null) sound.playVoice(first.voiceKey);
+        if (first != null) {
+            dialogueLog.record(first.speaker, first.text, Loc.mapTitle(currentMapId));
+            if (first.voiceKey != null) sound.playVoice(first.voiceKey);
+        }
     }
 
     private void updateDialogue(float dt) {
@@ -555,6 +606,7 @@ public final class GamePanel extends JPanel implements Runnable {
 
             if (dialogueUI.advance()) {
                 DialogueNode next = dialogueUI.current();
+                if (next != null) dialogueLog.record(next.speaker, next.text, Loc.mapTitle(currentMapId));
                 if (next != null && next.voiceKey != null) sound.playVoice(next.voiceKey);
                 else {
                     sound.stopVoice();
@@ -635,6 +687,11 @@ public final class GamePanel extends JPanel implements Runnable {
         if (sfx != null) sound.playSfx(sfx);
         String talkAudio = combat.consumeTalkAudio();
         if (talkAudio != null) sound.playSfx(talkAudio);
+        if (combat.enemy.humanBoss && combat.enemyBark != null && !combat.enemyBark.isBlank()
+            && !combat.enemyBark.equals(lastLoggedBark)) {
+            lastLoggedBark = combat.enemyBark;
+            dialogueLog.record(Loc.enemyName(combat.enemy.id, combat.enemy.name), combat.enemyBark, Loc.mapTitle(currentMapId));
+        }
 
         if (combat.phase == CombatEngine.Phase.VICTORY_KILL || combat.phase == CombatEngine.Phase.VICTORY_MERCY) {
             if (keyH.consumeConfirm()) concludeBattleVictory(combat.phase == CombatEngine.Phase.VICTORY_MERCY);
@@ -800,7 +857,10 @@ public final class GamePanel extends JPanel implements Runnable {
             activeNpcId = null;
             state = GameState.DIALOGUE;
             DialogueNode first = dialogueUI.current();
-            if (first != null && first.voiceKey != null) sound.playVoice(first.voiceKey);
+            if (first != null) {
+                dialogueLog.record(first.speaker, first.text, Loc.mapTitle(currentMapId));
+                if (first.voiceKey != null) sound.playVoice(first.voiceKey);
+            }
         });
     }
 
@@ -860,7 +920,13 @@ public final class GamePanel extends JPanel implements Runnable {
             return;
         }
 
-        int items = statusUI.subItemCount(player, story);
+        int items = statusUI.subItemCount(player, story, dialogueLog);
+        if (statusUI.menuTab == 6 && (keyH.consumeLeft() || keyH.consumeRight())) {
+            statusUI.saveLoadModeIsLoad = !statusUI.saveLoadModeIsLoad;
+            menuToast = "";
+            sound.playSfx("click");
+            return;
+        }
         if (items > 1) {
             if (keyH.consumeUp()) {
                 statusUI.subCursor = (statusUI.subCursor + items - 1) % items;
@@ -890,7 +956,7 @@ public final class GamePanel extends JPanel implements Runnable {
                         travelToMap(dest, m.spawnCol, m.spawnRow);
                     }
                 }
-                case 4 -> { // Promotion
+                case 5 -> { // Promotion
                     int eligibleTier = story.resolvedBossCount() >= 3 ? 3 : (story.resolvedBossCount() >= 1 ? 2 : 1);
                     if (eligibleTier > player.classTier) {
                         player.promoteIfEligible(eligibleTier);
@@ -899,23 +965,26 @@ public final class GamePanel extends JPanel implements Runnable {
                         sound.playSfx("denied");
                     }
                 }
-                case 5 -> { // Save / Load Journal
-                    if (statusUI.subCursor == 0) {
-                        boolean ok = SaveManager.save(currentMapId, player, story, difficulty);
-                        menuToast = ok ? Loc.t("Journey Saved cleanly!", "บันทึกการเดินทางเรียบร้อย!")
+                case 6 -> { // 4-Slot Save / Load Ledger
+                    int slot = statusUI.subCursor + 1;
+                    String slotTag = String.format("%02d", slot);
+                    if (!statusUI.saveLoadModeIsLoad) {
+                        boolean ok = SaveManager.save(slot, currentMapId, player, story, difficulty, dialogueLog);
+                        if (ok) activeSaveSlot = slot;
+                        menuToast = ok ? Loc.t("Saved cleanly to Ledger Slot " + slotTag + "!", "บันทึกลงสมุดช่อง " + slotTag + " เรียบร้อย!")
                                        : Loc.t("Save failed.", "บันทึกไม่สำเร็จ");
                         sound.playSfx(ok ? "save_chime" : "denied");
                     } else {
-                        if (SaveManager.hasSave()) {
+                        if (SaveManager.hasSave(slot)) {
                             statusUI.inSubPanel = false;
-                            loadSavedJourney();
+                            loadSavedJourney(slot);
                         } else {
-                            menuToast = Loc.t("No saved journal found yet.", "ยังไม่พบไฟล์บันทึกการเดินทาง");
+                            menuToast = Loc.t("Ledger Slot " + slotTag + " is empty.", "สมุดช่อง " + slotTag + " ยังว่างอยู่");
                             sound.playSfx("denied");
                         }
                     }
                 }
-                case 6 -> { // Settings toggles
+                case 7 -> { // Settings toggles
                     if (statusUI.subCursor == 0) toggleFullscreen();
                     else if (statusUI.subCursor == 1) sound.toggleMute();
                     else if (statusUI.subCursor == 2) SpringValue.reducedMotion = !SpringValue.reducedMotion;
@@ -923,7 +992,7 @@ public final class GamePanel extends JPanel implements Runnable {
                     sound.playSfx("confirm");
                 }
                 default -> {
-                    // Read-only sections (Journal, Status, Skills): pressing Z again steps neatly back out
+                    // Read-only sections (Journal, History, Status, Skills): pressing Z steps neatly back out
                     statusUI.inSubPanel = false;
                     sound.playSfx("click");
                 }
@@ -981,7 +1050,11 @@ public final class GamePanel extends JPanel implements Runnable {
                 }
                 if (snapState == GameState.DIALOGUE) dialogueUI.draw(g2, SCREEN_W, SCREEN_H, player.isForceRoute(), atlas, timeSec);
                 if (snapState == GameState.STATUS) {
-                    statusUI.drawStatusOverlay(g2, SCREEN_W, SCREEN_H, player, story, difficulty, snapMap, atlas, timeSec, fullscreen, sound.isMuted(), menuToast);
+                    statusUI.drawStatusOverlay(g2, SCREEN_W, SCREEN_H, player, story, dialogueLog, activeSaveSlot,
+                        difficulty, snapMap, atlas, timeSec, fullscreen, sound.isMuted(), menuToast);
+                }
+                if (historyOverlayOpen && (snapState == GameState.PLAY || snapState == GameState.DIALOGUE)) {
+                    statusUI.drawHistoryOverlay(g2, SCREEN_W, SCREEN_H, dialogueLog, historyScroll);
                 }
             }
             case WORLD_MAP -> worldMapUI.draw(g2, SCREEN_W, SCREEN_H, atlas.worldMapImg, snapMap, story, timeSec);
