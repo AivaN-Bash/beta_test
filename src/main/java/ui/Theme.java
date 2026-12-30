@@ -4,7 +4,6 @@ import combat.DamageType;
 import java.awt.*;
 import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import story.Loc;
+import util.ResourceLoader;
 
 /**
  * Authentic Octopath Traveler I & II HD-2D Medieval JRPG Visual System:
@@ -110,15 +110,7 @@ public final class Theme {
     }
 
     private static Font loadFont(String path, String fallback, int style) {
-        try {
-            File f = new File(path);
-            if (f.exists() && f.length() > 1024) {
-                Font loaded = Font.createFont(Font.TRUETYPE_FONT, f);
-                GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(loaded);
-                return loaded;
-            }
-        } catch (Exception ignored) {}
-        return new Font(fallback, style, 17);
+        return ResourceLoader.loadFont(path, fallback, style);
     }
 
     /**

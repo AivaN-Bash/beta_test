@@ -73,6 +73,8 @@ public final class EnemyAI {
         float playerHpRatio = (float) p.stats.hp / Math.max(1, p.stats.maxHp);
         boolean hard = (diff == Difficulty.HARD);
         boolean easy = (diff == Difficulty.EASY);
+        boolean mixedForceTempo = Integer.bitCount(e.recentBladeMask & 0xF) >= 2;
+        ActionKind prev = e.lastExecutedKind;
 
         if (e.canLayArms()) {
             plan(e, ActionKind.STRIKE, "WAVERING",
@@ -80,8 +82,8 @@ public final class EnemyAI {
             return;
         }
 
-        // Universal anti-spam tactical punish on NORMAL & HARD
-        if (!easy && e.consecutiveGuardTurns >= 2) {
+        // Universal anti-spam tactical punish on NORMAL & HARD (never repeats back-to-back!)
+        if (!easy && e.consecutiveGuardTurns >= 2 && prev != ActionKind.GUARD_PIERCE) {
             String lbl = switch (e.id) {
                 case "soren"        -> "SEAM RIP (CH. IV)";
                 case "gorge_prowler"-> "ICE-DAGGER LUNGE";
@@ -94,7 +96,8 @@ public final class EnemyAI {
             return;
         }
 
-        if (!easy && e.consecutiveBladeTurns >= 2 && !e.counterStance && e.crackedTurns == 0
+        if (!easy && (e.consecutiveBladeTurns >= 2 || (hard && mixedForceTempo && "BLADE".equals(e.lastPlayerMove) && turn % 2 == 0))
+            && !e.counterStance && e.crackedTurns == 0 && prev != ActionKind.COUNTER_READY
             && (e.humanBoss || "gorge_prowler".equals(e.id) || hard)) {
             String lbl = switch (e.id) {
                 case "soren"         -> "LEDGER PARRY (CH. II)";
@@ -108,151 +111,152 @@ public final class EnemyAI {
             return;
         }
 
-        // ---- ARCHETYPE-SPECIFIC PERSONALITY AI ----
+        // ---- ARCHETYPE-SPECIFIC PERSONALITY AI (with anti-repeat protection!) ----
         switch (e.id) {
             case "voss" -> {
-                if (!easy && p.stats.sp >= 14 && (turn == 2 || (hard && turn % 3 == 2))) {
+                if (!easy && p.stats.sp >= 14 && prev != ActionKind.SP_CHILL && (turn == 2 || (hard && turn % 3 == 2))) {
                     plan(e, ActionKind.SP_CHILL, "BRAZIER EMBERS",
                         "Burns SP! Guard to block or hit WEAK to cancel!", false, false, 7);
                     return;
                 }
-                if (turn % 3 == 0 || (playerHpRatio < 0.42f && hard)) {
+                if (prev != ActionKind.HEAVY_CLEAVE && (turn % 3 == 0 || (playerHpRatio < 0.42f && hard && turn % 2 == 0))) {
                     plan(e, ActionKind.HEAVY_CLEAVE, "HALBERD SWEEP",
                         "Heavy sweep — Guard or hit WEAK to disrupt!", true, false, 0);
                     return;
                 }
-                if (!easy && e.forceHitsTaken >= 2 && !e.ironGuard && e.crackedTurns == 0 && turn % 2 == 1) {
+                if (!easy && e.forceHitsTaken >= 2 && !e.ironGuard && e.crackedTurns == 0 && prev != ActionKind.IRON_GUARD && turn % 2 == 1) {
                     plan(e, ActionKind.IRON_GUARD, "PANICKED BRACE",
                         "Bracing shaft — hit WEAK or Talk to crack!", false, false, 0);
                     return;
                 }
             }
             case "marta" -> {
-                if (!easy && hpRatio < 0.62f && e.crackedTurns == 0 && turn % 3 == 2) {
+                if (!easy && hpRatio < 0.62f && e.crackedTurns == 0 && prev != ActionKind.SELF_HEAL && turn % 3 == 2) {
                     plan(e, ActionKind.SELF_HEAL, "CATCH BREATH",
                         "Recovering HP — hit WEAK to interrupt or Talk!", false, false, 0);
                     return;
                 }
-                if (!easy && (turn == 2 || (turn % 4 == 1 && !e.blindedPlayer))) {
+                if (!easy && prev != ActionKind.BLIND_STRIKE && (turn == 2 || (turn % 4 == 1 && !e.blindedPlayer))) {
                     plan(e, ActionKind.BLIND_STRIKE, "FLOUR CLOUD",
                         "Dims basic Attack — answer with Skills or Guard!", false, false, 0);
                     return;
                 }
-                if (turn % 3 == 0 || (hpRatio < 0.45f && turn % 2 == 0)) {
+                if (prev != ActionKind.HEAVY_CLEAVE && (turn % 3 == 0 || (hpRatio < 0.45f && turn % 2 == 0))) {
                     plan(e, ActionKind.HEAVY_CLEAVE, "IRON BAR SMASH",
                         "Reckless heavy smash — Guard or hit WEAK!", true, false, 0);
                     return;
                 }
             }
             case "dain" -> {
-                if (hpRatio < 0.72f && turn % 4 == 2 && !e.ironGuard) {
+                if (hpRatio < 0.72f && turn % 4 == 2 && !e.ironGuard && prev != ActionKind.BAIT_OPENING) {
                     e.baitOpening = true;
                     plan(e, ActionKind.BAIT_OPENING, "BROKEN OPENING",
                         "Leaves ribs open — Talk for deep read or test restraint!", false, false, 0);
                     return;
                 }
-                if (!easy && !e.ironGuard && e.crackedTurns == 0 && (turn == 2 || (hard && turn % 3 == 1))) {
+                if (!easy && !e.ironGuard && e.crackedTurns == 0 && prev != ActionKind.IRON_GUARD && (turn == 2 || (hard && turn % 3 == 1))) {
                     plan(e, ActionKind.IRON_GUARD, "KALT SHIELD WALL",
                         "Heavy armor brace — shatter with WEAK Skills!", false, false, 0);
                     return;
                 }
-                if (turn % 3 == 0 || (playerHpRatio < 0.45f && !easy)) {
+                if (prev != ActionKind.HEAVY_CLEAVE && (turn % 3 == 0 || (playerHpRatio < 0.45f && !easy && turn % 2 == 0))) {
                     plan(e, ActionKind.HEAVY_CLEAVE, "GARRISON CLEAVE",
                         "Heavy 2-hand cleave — Guard or hit WEAK to disrupt!", true, false, 0);
                     return;
                 }
             }
             case "soren" -> {
-                if (turn % 3 == 0 || (playerHpRatio < 0.38f && turn % 2 == 1 && !easy)) {
+                if (prev != ActionKind.HEAVY_CLEAVE && (turn % 3 == 0 || (playerHpRatio < 0.38f && turn % 2 == 1 && !easy))) {
                     plan(e, ActionKind.HEAVY_CLEAVE, "KALT EXECUTION",
                         "Lethal finisher — MUST Guard or hit WEAK to cancel!", true, false, 0);
                     return;
                 }
-                if (!easy && (turn == 2 || (p.stats.sp >= 16 && turn % 3 == 2))) {
+                if (!easy && prev != ActionKind.SP_CHILL && (turn == 2 || (p.stats.sp >= 16 && turn % 3 == 2))) {
                     plan(e, ActionKind.SP_CHILL, "FROST-WEIR SURGE",
                         "Glacial SP chill — Guard to block or hit WEAK!", false, false, 8);
                     return;
                 }
-                if (!easy && !e.counterStance && e.crackedTurns == 0 && (turn % 4 == 1 || hard && e.forceHitsTaken >= 1)) {
+                if (!easy && !e.counterStance && e.crackedTurns == 0 && prev != ActionKind.COUNTER_READY
+                    && (turn % 4 == 1 || (hard && mixedForceTempo && turn % 3 == 1))) {
                     plan(e, ActionKind.COUNTER_READY, "LEDGER PARRY (CH. II)",
                         "Reads Blade — hit WEAK (Blunt/Chime/Ember) or Talk!", false, false, 0);
                     return;
                 }
             }
             case "mire_scavenger" -> {
-                if (!easy && !e.ironGuard && e.crackedTurns == 0 && turn % 3 == 2) {
+                if (!easy && !e.ironGuard && e.crackedTurns == 0 && prev != ActionKind.IRON_GUARD && turn % 3 == 2) {
                     plan(e, ActionKind.IRON_GUARD, "MUD HUNKER",
                         "Crouched low — hit WEAK (Blunt/Ember) to crack!", false, false, 0);
                     return;
                 }
-                if (turn % 3 == 0) {
+                if (prev != ActionKind.HEAVY_CLEAVE && turn % 3 == 0) {
                     plan(e, ActionKind.HEAVY_CLEAVE, "REED AMBUSH",
                         "Lunging out of brush — Guard or hit WEAK!", true, false, 0);
                     return;
                 }
             }
             case "gorge_prowler" -> {
-                if (!easy && !e.counterStance && e.crackedTurns == 0 && turn % 3 == 2) {
+                if (!easy && !e.counterStance && e.crackedTurns == 0 && prev != ActionKind.COUNTER_READY && turn % 3 == 2) {
                     plan(e, ActionKind.COUNTER_READY, "SHADOW FEINT",
                         "Waiting to counter Attack — use Skills or Guard!", false, false, 0);
                     return;
                 }
-                if (turn % 3 == 0) {
+                if (prev != ActionKind.GUARD_PIERCE && turn % 3 == 0) {
                     plan(e, ActionKind.GUARD_PIERCE, "ICE-DAGGER LUNGE",
                         "Slips past Guard — hit WEAK to cancel or Heal!", false, true, 0);
                     return;
                 }
             }
             case "ration_lookout" -> {
-                if (!easy && !e.ironGuard && e.crackedTurns == 0 && turn % 3 == 2) {
+                if (!easy && !e.ironGuard && e.crackedTurns == 0 && prev != ActionKind.IRON_GUARD && turn % 3 == 2) {
                     plan(e, ActionKind.IRON_GUARD, "BATON BRACE",
                         "Bracing club — crack with WEAK (Slash/Ember)!", false, false, 0);
                     return;
                 }
-                if (turn % 3 == 0) {
+                if (prev != ActionKind.HEAVY_CLEAVE && turn % 3 == 0) {
                     plan(e, ActionKind.HEAVY_CLEAVE, "CURFEW SWEEP",
                         "Heavy baton swing — Guard or disrupt with WEAK!", true, false, 0);
                     return;
                 }
             }
             case "snow_marauder" -> {
-                if (hpRatio < 0.65f && !e.enraged && !easy) {
+                if (hpRatio < 0.65f && !e.enraged && !easy && prev != ActionKind.RALLY_RAGE) {
                     plan(e, ActionKind.RALLY_RAGE, "STARVED FRENZY",
                         "Building rage — calm with Steady Breath or hit WEAK!", false, false, 0);
                     return;
                 }
-                if (turn % 2 == 0) {
+                if (prev != ActionKind.HEAVY_CLEAVE && turn % 2 == 0) {
                     plan(e, ActionKind.HEAVY_CLEAVE, "FROST-BITTEN CHARGE",
                         "Brutal brute charge — Guard or disrupt with WEAK!", true, false, 0);
                     return;
                 }
             }
             case "kalt_deserter" -> {
-                if (!easy && !e.ironGuard && e.crackedTurns == 0 && turn % 3 == 1) {
+                if (!easy && !e.ironGuard && e.crackedTurns == 0 && prev != ActionKind.IRON_GUARD && turn % 3 == 1) {
                     plan(e, ActionKind.IRON_GUARD, "3RD CO. PHALANX",
                         "Tight Kalt guard — crack with Blunt/Chime/Ember!", false, false, 0);
                     return;
                 }
-                if (turn % 3 == 0) {
+                if (prev != ActionKind.GUARD_PIERCE && turn % 3 == 0) {
                     plan(e, ActionKind.GUARD_PIERCE, "BREACH THRUST",
                         "Pierces Guard — hit WEAK to disrupt!", false, true, 0);
                     return;
                 }
             }
             case "siege_remnant" -> {
-                if (!easy && hpRatio < 0.58f && e.crackedTurns == 0 && turn % 3 == 2) {
+                if (!easy && hpRatio < 0.58f && e.crackedTurns == 0 && prev != ActionKind.SELF_HEAL && turn % 3 == 2) {
                     plan(e, ActionKind.SELF_HEAL, "VEIL OF FROST",
                         "Gathering frost to heal — hit WEAK to interrupt!", false, false, 0);
                     return;
                 }
-                if (turn % 2 == 0) {
+                if (prev != ActionKind.SP_CHILL && turn % 2 == 0) {
                     plan(e, ActionKind.SP_CHILL, "GLACIAL DRAIN",
                         "Chills HP & SP — Guard to block or hit WEAK!", false, false, 7);
                     return;
                 }
             }
             default -> {
-                if (turn % 3 == 0) {
+                if (prev != ActionKind.HEAVY_CLEAVE && turn % 3 == 0) {
                     plan(e, ActionKind.HEAVY_CLEAVE, "HEAVY BLOW",
                         "Big hit coming — Guard or hit WEAK to disrupt!", true, false, 0);
                     return;
@@ -264,6 +268,12 @@ public final class EnemyAI {
     }
 
     public static Decision executeTurn(EnemyUnit e, Player p, Difficulty diff, int turn) {
+        Decision dec = resolveDecision(e, p, diff, turn);
+        e.lastExecutedKind = dec.kind;
+        return dec;
+    }
+
+    private static Decision resolveDecision(EnemyUnit e, Player p, Difficulty diff, int turn) {
         String eName = Loc.enemyName(e.id, e.name);
 
         // If Bram hit WEAK and disrupted a telegraphed windup skill, enemy stumbles into a weak recovery!
@@ -397,7 +407,7 @@ public final class EnemyAI {
                     case "soren" -> "spear_thrust";
                     default -> "heavy_cleave";
                 };
-                float mult = diff == Difficulty.HARD ? 1.54f : (diff == Difficulty.EASY ? 1.24f : 1.40f);
+                float mult = diff == Difficulty.HARD ? 1.46f : (diff == Difficulty.EASY ? 1.24f : 1.40f);
                 if (e.softenedThisTurn) mult = Math.min(mult, 1.05f);
                 return new Decision(ActionKind.HEAVY_CLEAVE, mult, false, 0, 0f, false, vfx, line);
             }

@@ -2,13 +2,11 @@ package render;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.imageio.ImageIO;
+import util.ResourceLoader;
 
 /**
  * Lightweight animated pixel-art VFX clip loader & player for staged PVFX Foundry sprite sheets.
@@ -81,11 +79,9 @@ public final class VfxPlayer {
 
     private VfxClip loadClip(String id) {
         try {
-            File png = new File("resources/vfx/" + id + ".png");
-            File json = new File("resources/vfx/" + id + ".json");
-            if (!png.exists() || !json.exists()) return null;
-            BufferedImage sheet = ImageIO.read(png);
-            String txt = Files.readString(json.toPath());
+            BufferedImage sheet = ResourceLoader.readImage("resources/vfx/" + id + ".png");
+            String txt = ResourceLoader.readText("resources/vfx/" + id + ".json");
+            if (sheet == null || txt == null) return null;
 
             int ms = 65;
             Matcher dm = DURATION_MS.matcher(txt);

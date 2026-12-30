@@ -126,7 +126,7 @@ public final class MapFactory {
         m.addProp(10, 5, PropKind.ROCK_MOSS);       // Upper meadow mossy boulder 100% on pure grass!
         m.addProp(23, 14, PropKind.BUSH_LUSH);      // Meadow edge bush clear of shoreline water!
         m.addProp(2, 14, PropKind.BUSH_BERRY);      // Quiet riverside berry bush clear of Tavern front & water!
-        m.addProp(4, 14, PropKind.BUSH_LUSH);
+        m.addProp(5, 14, PropKind.BUSH_LUSH);       // Clear exit lane (4,14) directly south of Tavern doorway!
         m.addProp(12, 9, PropKind.LANTERN_POST);    // Plaza lanterns squarely ON cobble square!
         m.addProp(16, 9, PropKind.LANTERN_POST);
         m.addProp(14, 14, PropKind.LANTERN_POST);   // Pier approach lantern squarely centered ON cobble lane!
@@ -145,10 +145,10 @@ public final class MapFactory {
         m.npcs.add(new NPC("pier_peddler", "Nora", "MARKET STALL", "tavern_a", 21, 10, TILE, true, false, null));
         m.npcs.add(new NPC("pier_angler", "Garrick", "RIVER ANGLER", "villager_m", 6, 15, TILE, false, false, null));
 
-        // Enterable Building Doorways + Solid Road Travel Signposts!
-        m.addWaypoint(new Waypoint(5, 6, "HANA'S CLINIC (ENTER)", MapId.HANA_CLINIC, 7, 9, false));
+        // Enterable Building Doorways + Solid Road Travel Signposts (spawns clear of exit trigger mats!)
+        m.addWaypoint(new Waypoint(5, 6, "HANA'S CLINIC (ENTER)", MapId.HANA_CLINIC, 7, 8, false));
         m.addWaypoint(new Waypoint(22, 6, "BRAM'S COTTAGE (ENTER)", MapId.BRAM_HOME, 6, 8, false));
-        m.addWaypoint(new Waypoint(4, 13, "THE DRIFTWOOD TAVERN (ENTER)", MapId.RIVERSIDE_TAVERN, 9, 11, false));
+        m.addWaypoint(new Waypoint(4, 13, "THE DRIFTWOOD TAVERN (ENTER)", MapId.RIVERSIDE_TAVERN, 9, 10, false));
         m.addWaypoint(new Waypoint(14, 2, "FROZEN GORGE BRIDGE", MapId.GORGE_BRIDGE, 12, 16, false));
         m.addWaypoint(new Waypoint(22, 11, "VALLEY WORLD MAP", null, 0, 0, false));
         return m;
@@ -161,7 +161,7 @@ public final class MapFactory {
      * checkered & round patron tables, sunlit mullioned windows, Barkeep Rowan & alpine patrons!
      */
     private static GameMap buildRiversideTavern() {
-        GameMap m = new GameMap(MapId.RIVERSIDE_TAVERN, 19, 14, 9, 11,
+        GameMap m = new GameMap(MapId.RIVERSIDE_TAVERN, 19, 14, 9, 10,
             "Warm oak hearth, clinking tin mugs, and travelers trading quiet news from the pass.",
             new Color(230, 174, 104, 20), 0.06f, new Color(22, 16, 12), new Color(46, 34, 24), true);
         fill(m, 14);
@@ -209,7 +209,7 @@ public final class MapFactory {
         m.npcs.add(new NPC("tavern_trader", "Henrik", "ALPINE TRADER", "tavern_b", 11, 9, TILE, false, false, null));
         m.npcs.add(new NPC("tavern_bargeman", "Orin", "BARGEMAN", "villager_m", 5, 9, TILE, false, false, null));
 
-        m.addWaypoint(new Waypoint(9, 12, "LOWLAND PIER (EXIT)", MapId.LOWLAND_PIER, 4, 13, false));
+        m.addWaypoint(new Waypoint(9, 12, "LOWLAND PIER (EXIT)", MapId.LOWLAND_PIER, 4, 14, false));
         return m;
     }
 
@@ -219,7 +219,7 @@ public final class MapFactory {
      * animated cast-iron hearth stove, Hana's oak writing desk w/ flickering candle & Act I clues!
      */
     private static GameMap buildHanaClinic() {
-        GameMap m = new GameMap(MapId.HANA_CLINIC, 15, 12, 7, 9,
+        GameMap m = new GameMap(MapId.HANA_CLINIC, 15, 12, 7, 8,
             "Dried willow bark, cool morning light, and Hana's clinic bag left open on the desk.",
             new Color(214, 198, 168, 16), 0.05f, new Color(20, 18, 16), new Color(42, 38, 34), true);
         fill(m, 14);
@@ -267,7 +267,7 @@ public final class MapFactory {
             "A half-torn alpine grain requisition pinned under her pestle. Stamped in the bottom corner: three tiny black ink dots—your own Kalt shorthand for 'Rule One: Close the road.'",
             "Three-Dot Mark — Someone above Veyr is enforcing Bram's old Kalt siege rules word for word."));
 
-        m.addWaypoint(new Waypoint(7, 10, "LOWLAND PIER (EXIT)", MapId.LOWLAND_PIER, 5, 6, false));
+        m.addWaypoint(new Waypoint(7, 10, "LOWLAND PIER (EXIT)", MapId.LOWLAND_PIER, 5, 7, false));
         return m;
     }
 
@@ -314,7 +314,7 @@ public final class MapFactory {
             "A strip of oiled linen hangs empty beside the front door frame. After five winters untouched, the short sword sits strapped under your wool coat again.",
             "The Wrapped Sword — Fast, familiar muscle memory strapped beneath a ferryman's coat."));
 
-        m.addWaypoint(new Waypoint(6, 9, "LOWLAND PIER (EXIT)", MapId.LOWLAND_PIER, 22, 6, false));
+        m.addWaypoint(new Waypoint(6, 9, "LOWLAND PIER (EXIT)", MapId.LOWLAND_PIER, 22, 7, false));
         return m;
     }
 

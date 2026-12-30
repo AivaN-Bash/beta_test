@@ -96,12 +96,23 @@ public final class StoryState {
     }
 
     public EndingType evaluateEnding(int killCount, int forceCount, int calm, int honestyScore) {
-        if (killCount >= 2 || forceCount >= 8 || bossOutcomes.get("soren") == BossOutcome.KILLED) {
+        // Priority 1 — Rule Four (Relapse): killed Soren, killed 2+ Wardens, OR heavy Blade reliance that crushed Calm (<45)
+        if (bossOutcomes.get("soren") == BossOutcome.KILLED
+            || killCount >= 2
+            || (forceCount >= 8 && calm < 45)) {
             ending = EndingType.RULE_FOUR;
-        } else if (killCount == 0 && sparedWardens() >= 2 && calm >= 64
+        }
+        // Priority 2 — Spring Melt (Mercy): 0 kills, Soren spared, >=2 Wardens spared, restrained Blade, high Calm, & full honesty
+        else if (killCount == 0
+            && bossOutcomes.get("soren") == BossOutcome.SPARED
+            && sparedWardens() >= 2
+            && forceCount < 8
+            && calm >= 58
             && (confessedBlankPage || spokenMemories.contains("soren_blank_page") || honestyScore >= 6)) {
             ending = EndingType.SPRING_MELT;
-        } else {
+        }
+        // Priority 3 — The Debt (Limbo): 0 kills w/ hidden truth or passive guilt, 0 kills w/ mixed Blade+Calm, or 1 Warden kill
+        else {
             ending = EndingType.THE_DEBT;
         }
         return ending;

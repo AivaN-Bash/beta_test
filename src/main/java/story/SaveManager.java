@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
+import util.ResourceLoader;
 import world.MapId;
 
 /**
@@ -50,15 +51,19 @@ public final class SaveManager {
         public String summary;
     }
 
+    private static File saveFile() {
+        return ResourceLoader.resolveUserFile(SAVE_FILE);
+    }
+
     public static boolean hasSave() {
-        File f = new File(SAVE_FILE);
+        File f = saveFile();
         return f.exists() && f.length() > 20;
     }
 
     public static String peekSummary() {
         if (!hasSave()) return Loc.t("No journal entry recorded yet.", "ยังไม่มีบันทึกการเดินทาง");
         Properties props = new Properties();
-        try (FileInputStream in = new FileInputStream(SAVE_FILE)) {
+        try (FileInputStream in = new FileInputStream(saveFile())) {
             props.load(in);
             String mapRaw = props.getProperty("mapId", MapId.LOWLAND_PIER.name());
             String loc;
@@ -129,7 +134,7 @@ public final class SaveManager {
         }
         props.setProperty("clueCount", String.valueOf(ci));
 
-        try (FileOutputStream out = new FileOutputStream(SAVE_FILE)) {
+        try (FileOutputStream out = new FileOutputStream(saveFile())) {
             props.store(out, "The Ledger of Veyr — Journey Journal");
             return true;
         } catch (Exception e) {
@@ -140,7 +145,7 @@ public final class SaveManager {
     public static SaveSnapshot load(Player p, StoryState st) {
         if (!hasSave()) return null;
         Properties props = new Properties();
-        try (FileInputStream in = new FileInputStream(SAVE_FILE)) {
+        try (FileInputStream in = new FileInputStream(saveFile())) {
             props.load(in);
             SaveSnapshot snap = new SaveSnapshot();
             snap.mapId = MapId.valueOf(props.getProperty("mapId", MapId.LOWLAND_PIER.name()));

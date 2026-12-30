@@ -80,9 +80,10 @@ public final class GamePanel extends JPanel implements Runnable {
     private float toastTimer = 0f;
     private String menuToast = "";
 
-    // Wild Tall-Grass / Frost-Brush XP encounter pacing
+    // Wild Tall-Grass / Frost-Brush XP encounter pacing & doorway anti-bounce guard
     private int wildStepPixels = 0;
     private float wildGraceTimer = 0f;
+    private float warpCooldown = 0f;
 
     public GamePanel() {
         setPreferredSize(new Dimension(SCREEN_W, SCREEN_H));
@@ -203,6 +204,7 @@ public final class GamePanel extends JPanel implements Runnable {
         if (arrivalTimer > 0f) arrivalTimer = Math.max(0f, arrivalTimer - dt);
         if (toastTimer > 0f) toastTimer = Math.max(0f, toastTimer - dt);
         if (wildGraceTimer > 0f) wildGraceTimer = Math.max(0f, wildGraceTimer - dt);
+        if (warpCooldown > 0f) warpCooldown = Math.max(0f, warpCooldown - dt);
         particles.update(dt, SCREEN_W, SCREEN_H);
 
         if (keyH.consumeFullscreen()) toggleFullscreen();
@@ -431,8 +433,10 @@ public final class GamePanel extends JPanel implements Runnable {
                 sound.playSfx("confirm");
                 return;
             }
-            Waypoint wp = map.findNearbyWaypoint(col, row);
-            if (wp != null) handleWaypoint(wp);
+            if (warpCooldown <= 0f) {
+                Waypoint wp = map.findNearbyWaypoint(col, row, player.direction);
+                if (wp != null) handleWaypoint(wp);
+            }
         }
     }
 
@@ -491,7 +495,9 @@ public final class GamePanel extends JPanel implements Runnable {
         currentMapId = target;
         player.worldX = col * MapFactory.TILE;
         player.worldY = row * MapFactory.TILE;
-        player.direction = Direction.DOWN;
+        player.direction = target.interiorRoom ? Direction.UP : Direction.DOWN;
+        warpCooldown = 0.40f;
+        keyH.clearEdgeTriggers();
     }
 
     private void startDialogue(NPC npc) {
@@ -962,7 +968,7 @@ public final class GamePanel extends JPanel implements Runnable {
                 int pCol = player.tileCol(MapFactory.TILE);
                 int pRow = player.tileRow(MapFactory.TILE);
                 if (snapState == GameState.PLAY) {
-                    Waypoint nearWp = map.findNearbyWaypoint(pCol, pRow);
+                    Waypoint nearWp = (warpCooldown <= 0f) ? map.findNearbyWaypoint(pCol, pRow, player.direction) : null;
                     GameMap.SavePoint nearSave = map.findNearbySavePoint(pCol, pRow);
                     NPC nearNpc = cChecker.findFacingOrNearbyNpc(player, map);
                     GameMap.WorldClue nearClue = map.findNearbyClue(pCol, pRow);

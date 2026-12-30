@@ -392,10 +392,12 @@ public final class HD2DRenderer {
         for (Waypoint wp : map.waypoints) {
             final int wx = wp.col * tile - camX;
             final int wy = wp.row * tile - camY;
+            final boolean isDoorMat = map.interior || (wp.targetMap != null && wp.targetMap.interiorRoom && wp.targetMap != MapId.VEYR_KEEP);
             final boolean isNear = drawPlayerAndTags && player != null
-                && Math.abs(wp.col - player.tileCol(tile)) <= 1
-                && Math.abs(wp.row - player.tileRow(tile)) <= 1;
-            renderQueue.add(new DrawableItem(wp.row * tile + tile - 4, () ->
+                && map.findNearbyWaypoint(player.tileCol(tile), player.tileRow(tile), player.direction) == wp;
+            // Flat floor doorway mats always draw beneath Bram's feet; wooden road signposts Y-sort at their solid post base (row*48 + 40)!
+            int wpSortY = isDoorMat ? (wp.row * tile) : (wp.row * tile + 40);
+            renderQueue.add(new DrawableItem(wpSortY, () ->
                 drawNaturalWaypoint(g2, wx, wy, tile, wp, isNear, timeSec, map.interior)));
         }
         for (GameMap.SavePoint sp : map.savePoints) {
@@ -404,7 +406,8 @@ public final class HD2DRenderer {
             final boolean isNear = drawPlayerAndTags && player != null
                 && Math.abs(sp.col - player.tileCol(tile)) <= 1
                 && Math.abs(sp.row - player.tileRow(tile)) <= 1;
-            renderQueue.add(new DrawableItem(sp.row * tile + tile - 2, () ->
+            // Exact alignment with SavePoint solidBox bottom (row * 48 + 42) so walking north vs south Y-sorts seamlessly!
+            renderQueue.add(new DrawableItem(sp.row * tile + 42, () ->
                 drawSavePedestal(g2, sx, sy, tile, isNear, timeSec)));
         }
 

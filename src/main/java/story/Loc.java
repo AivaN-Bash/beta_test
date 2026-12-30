@@ -8,6 +8,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.util.Properties;
 import ui.Theme;
+import util.ResourceLoader;
 import world.MapId;
 
 /**
@@ -46,7 +47,7 @@ public final class Loc {
     }
 
     private static void loadSavedLang() {
-        File f = new File(SETTINGS_FILE);
+        File f = ResourceLoader.resolveUserFile(SETTINGS_FILE);
         if (!f.exists()) return;
         Properties props = new Properties();
         try (FileInputStream in = new FileInputStream(f)) {
@@ -59,7 +60,7 @@ public final class Loc {
     private static void saveLang() {
         Properties props = new Properties();
         props.setProperty("lang", current.name());
-        try (FileOutputStream out = new FileOutputStream(SETTINGS_FILE)) {
+        try (FileOutputStream out = new FileOutputStream(ResourceLoader.resolveUserFile(SETTINGS_FILE))) {
             props.store(out, "The Ledger of Veyr — User Settings");
         } catch (Exception ignored) {}
     }

@@ -1,5 +1,6 @@
 package world;
 
+import entity.Direction;
 import entity.NPC;
 import java.awt.Color;
 import java.awt.Rectangle;
@@ -215,7 +216,8 @@ public final class GameMap {
     public void addSavePoint(int col, int row, String label) {
         savePoints.add(new SavePoint(col, row, label));
         int t = MapFactory.TILE;
-        Rectangle sb = new Rectangle(col * t + 8, row * t + 14, 32, 28);
+        // Solid stone plinth bottom = row * 48 + 42 (matches HD2DRenderer SavePoint sortY 1:1!)
+        Rectangle sb = new Rectangle(col * t + 8, row * t + 16, 32, 26);
         solidBoxes.add(sb);
         markDecalBlockedBox(sb);
     }
@@ -470,8 +472,29 @@ public final class GameMap {
     }
 
     public Waypoint findNearbyWaypoint(int playerCol, int playerRow) {
+        return findNearbyWaypoint(playerCol, playerRow, null);
+    }
+
+    /**
+     * Directional doorway check prevents exiting a building onto an adjacent porch tile
+     * from immediately showing or bouncing back into the door unless standing ON the mat
+     * or turned toward the threshold.
+     */
+    public Waypoint findNearbyWaypoint(int playerCol, int playerRow, Direction facing) {
         for (Waypoint w : waypoints) {
-            if (Math.abs(w.col - playerCol) <= 1 && Math.abs(w.row - playerRow) <= 1) return w;
+            int dx = w.col - playerCol;
+            int dy = w.row - playerRow;
+            if (Math.abs(dx) > 1 || Math.abs(dy) > 1) continue;
+            boolean isDoorMat = interior || (w.targetMap != null && w.targetMap.interiorRoom && w.targetMap != MapId.VEYR_KEEP);
+            if (!isDoorMat || facing == null) return w;
+            if (dx == 0 && dy == 0) return w;
+            if (Math.abs(dx) + Math.abs(dy) == 1) {
+                boolean toward = (facing == Direction.UP && dy < 0)
+                    || (facing == Direction.DOWN && dy > 0)
+                    || (facing == Direction.LEFT && dx < 0)
+                    || (facing == Direction.RIGHT && dx > 0);
+                if (toward) return w;
+            }
         }
         return null;
     }

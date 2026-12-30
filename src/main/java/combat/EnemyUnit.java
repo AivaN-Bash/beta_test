@@ -46,6 +46,8 @@ public final class EnemyUnit {
     public int forceHitsTaken = 0;
     public int consecutiveBladeTurns = 0;
     public int consecutiveGuardTurns = 0;
+    public int recentBladeMask = 0; // 4-turn sliding bitmask of player Blade/Force moves
+    public EnemyAI.ActionKind lastExecutedKind = null;
     public int timesCracked = 0;
     public int watchCount = 0;
     public String lastPlayerMove = "";
@@ -83,10 +85,11 @@ public final class EnemyUnit {
         int bonus = (diff == Difficulty.HARD && humanBoss) ? 3 : diff.levelOffset;
         this.level = Math.max(1, playerLevel + bonus);
         int delta = Math.max(0, this.level - 1);
-        this.maxHp = Math.round((this.maxHp + delta * 19) * (diff == Difficulty.EASY ? 0.85f : diff == Difficulty.HARD ? 1.20f : 1.0f));
+        float hpMult = (diff == Difficulty.EASY) ? 0.85f : (diff == Difficulty.HARD ? 1.14f : 1.0f);
+        this.maxHp = Math.round((this.maxHp + delta * 18) * hpMult);
         this.hp = this.maxHp;
         this.atk = Math.round((this.atk + delta * 3) * diff.dmgScale);
-        this.def = this.def + delta * 2;
+        this.def = this.def + Math.round(delta * 1.5f);
         this.spd = this.spd + delta;
         this.xpReward = this.xpReward + delta * 11;
     }

@@ -4,10 +4,9 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
-import javax.imageio.ImageIO;
+import util.ResourceLoader;
 import util.UtilityTool;
 
 /**
@@ -306,14 +305,19 @@ public final class SpriteAtlas {
         }
         int cx = (headMinX <= headMaxX) ? (headMinX + headMaxX) / 2 : (minX + maxX) / 2;
         int bodyH = Math.max(16, maxY - minY + 1);
-        int headBot = minY + Math.round(bodyH * 0.41f);
+        boolean fallenPose = bodyH < 19;
+        // Keep skull/chin boundary intact even during crouched Slice lunges so scarf never clips cheek or eyes
+        int headBot = Math.max(minY + Math.round(bodyH * 0.41f), Math.min(maxY - 2, minY + 9));
         int neckY = headBot + 1;
         int beltY = minY + Math.round(bodyH * 0.69f);
         int bootY = minY + Math.round(bodyH * 0.85f);
-        boolean fallenPose = bodyH < 19;
         int flutter = (frameIdx % 2 == 0) ? 0 : 1;
 
-        // 1. Weathered Heavy Pine-Charcoal Winter Cloak (Vinland Saga S2 / quiet ex-tactician ferryman!)
+        // 1. Deep Alpine Prussian-Slate Winter Cloak (high-contrast Octopath II x Vinland Saga S2 silhouette!)
+        final int C_OUT = 0xFF0E1520;
+        final int C_SHD = 0xFF182738;
+        final int C_MID = 0xFF253B54;
+        final int C_HI  = 0xFF3B5B7D;
         if (!fallenPose && facing == 2) {
             for (int y = neckY; y <= bootY + 2; y++) {
                 int prog = y - neckY;
@@ -322,7 +326,7 @@ public final class SpriteAtlas {
                 for (int x = Math.max(1, cloakLeft); x <= Math.min(w - 2, cloakRight); x++) {
                     if (((out.getRGB(x, y) >>> 24) & 0xFF) < 120) {
                         boolean edge = (x == cloakLeft || y == bootY + 2 || y == neckY);
-                        int col = edge ? 0xFF131618 : ((x == cloakLeft + 1) ? 0xFF3E4B4E : ((x == cloakLeft + 2) ? 0xFF2E383B : 0xFF222A2D));
+                        int col = edge ? C_OUT : ((x == cloakLeft + 1) ? C_HI : ((x == cloakLeft + 2) ? C_MID : C_SHD));
                         out.setRGB(x, y, col);
                     }
                 }
@@ -333,32 +337,31 @@ public final class SpriteAtlas {
                 for (int x = Math.max(1, cx - half); x <= Math.min(w - 2, cx + half); x++) {
                     boolean edge = (x == cx - half || x == cx + half || y == bootY + 2);
                     boolean fold = (Math.abs(x - cx) == 2 || Math.abs(x - cx) == 4);
-                    int col = edge ? 0xFF131618 : (fold ? 0xFF232B2E : ((Math.abs(x - cx) <= 1) ? 0xFF3D4A4D : 0xFF2E383B));
+                    int col = edge ? C_OUT : (fold ? C_SHD : ((Math.abs(x - cx) <= 1) ? C_HI : C_MID));
                     out.setRGB(x, y, col);
                 }
             }
         } else if (!fallenPose && facing == 0) {
-            // Subtle back-cloak drape visible behind Bram's shoulders & legs on front view!
             for (int y = neckY + 1; y <= bootY; y++) {
                 int half = 6 + (y - neckY) / 7;
                 for (int x = Math.max(1, cx - half); x <= Math.min(w - 2, cx + half); x++) {
                     if (((out.getRGB(x, y) >>> 24) & 0xFF) < 120) {
                         boolean edge = (x == cx - half || x == cx + half || y == bootY);
-                        out.setRGB(x, y, edge ? 0xFF131618 : 0xFF252E31);
+                        out.setRGB(x, y, edge ? C_OUT : C_SHD);
                     }
                 }
             }
         }
 
-        // 2. Muted hazel-slate eyes (replace bright neon green pixels) + weathered coat, oxblood scarf, leather strap & boots
+        // 2. Calm steel-blue eyes + Alpine Prussian-blue collar cowl + Warm Ivory-Linen tunic + Chestnut leather cross-strap & gold buckle
         for (int y = minY; y <= maxY; y++) {
             for (int x = Math.max(0, minX - 1); x <= Math.min(w - 1, maxX + 1); x++) {
                 int argb = src.getRGB(x, y);
                 if (((argb >>> 24) & 0xFF) < 180) continue;
                 int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
-                // Tone bright lime Body_A eyes into grounded weary storm-hazel eyes!
-                if (y < neckY && g > r + 24 && g > b + 24) {
-                    out.setRGB(x, y, 0xFF425A52);
+                // Replace bright lime Body_A eyes with calm observant steel-blue eyes (checks full head height even on crouch!)
+                if (y <= headBot + 1 && g > r + 24 && g > b + 24) {
+                    out.setRGB(x, y, 0xFF4A84A6);
                     continue;
                 }
                 if (!(r > 130 && g > 80 && b > 55 && r > b + 18)) continue;
@@ -366,41 +369,45 @@ public final class SpriteAtlas {
                 boolean hi = r > 202;
                 int rep;
                 if (y < neckY) {
-                    // Subtle mature jaw stubble shadow along lower chin (dy = +10) on front/side
                     if (!fallenPose && facing != 1 && y >= headBot - 1 && Math.abs(x - cx) <= 3) {
-                        rep = 0xFFB88E6E;
+                        rep = 0xFFB89070;
                     } else {
                         continue;
                     }
                 } else if (y <= neckY + 2) {
-                    // Worn oxblood-rust traveler's wool scarf wrapped warmly around collar
-                    rep = hi ? 0xFF9C3E32 : 0xFF6B2620;
+                    // Rich Alpine Prussian-Blue winter traveler's cowl (razor contrast framing warm ash-blonde hair & ivory shirt!)
+                    rep = hi ? 0xFF3E6C90 : 0xFF23425E;
                 } else if (y < beltY) {
                     if (facing == 2 && x > cx + 4) continue;
-                    // Draped shoulder mantle top + rugged slate-pine ferryman coat + leather cross-strap
-                    if (y <= neckY + 4 && Math.abs(x - cx) >= 3) {
-                        rep = hi ? 0xFF3E4B4E : 0xFF283235;
+                    // Back view (facing == 1): continuous draped Alpine Prussian-Blue winter cloak!
+                    if (facing == 1) {
+                        boolean fold = (Math.abs(x - cx) == 2 || Math.abs(x - cx) == 4);
+                        rep = fold ? C_SHD : ((Math.abs(x - cx) <= 1) ? C_HI : C_MID);
+                    } else if (y <= neckY + 4 && Math.abs(x - cx) >= 3) {
+                        rep = hi ? C_HI : C_MID;
                     } else {
                         boolean strap = Math.abs((x - cx) - ((y - neckY) / 2 - 2)) <= 0;
-                        if (strap && facing != 1) rep = 0xFF7D5434;
-                        else rep = hi ? 0xFF485454 : 0xFF2F383A;
+                        boolean outerSleeve = Math.abs(x - cx) >= 4;
+                        if (strap) rep = 0xFF9E6736;
+                        else if (outerSleeve) rep = hi ? 0xFF3B4F66 : 0xFF253445;
+                        else rep = hi ? 0xFFEFE7D4 : 0xFFC7BCA6;
                     }
                 } else if (y <= beltY + 1) {
-                    rep = (Math.abs(x - cx) <= 1 && facing != 1) ? 0xFFDFBC6C : 0xFF4D3220;
+                    rep = (Math.abs(x - cx) <= 1 && facing != 1) ? 0xFFF2CF76 : 0xFF3D2719;
                 } else if (y < bootY) {
-                    rep = hi ? 0xFF3B3836 : 0xFF262423;
+                    rep = hi ? 0xFF394352 : 0xFF222933;
                 } else {
-                    rep = hi ? 0xFF523726 : 0xFF311F15;
+                    rep = hi ? 0xFF563824 : 0xFF2E1D12;
                 }
                 out.setRGB(x, y, rep);
             }
         }
 
-        // 3. Full Shaggy Windswept Chestnut Hair (Thorfinn S2 / Pixel Crawler proportions — bangs cover dy=0..6 right to brow!)
-        final int H_OUT = 0xFF14100D;
-        final int H_SHD = 0xFF2D1E17;
-        final int H_MID = 0xFF4E3526;
-        final int H_HI  = 0xFF73523C;
+        // 3. Sun-Bleached Ash-Wheat Blonde Hair (authentic Vinland Saga S2 Thorfinn palette — pops vividly against snow & shadow!)
+        final int H_OUT = 0xFF1F1811;
+        final int H_SHD = 0xFF7B5D35;
+        final int H_MID = 0xFFB89254;
+        final int H_HI  = 0xFFE6CA8E;
 
         int hTop = Math.max(1, minY - 2);
         int hBot = Math.min(h - 2, minY + (fallenPose ? 7 : 12));
@@ -483,12 +490,12 @@ public final class SpriteAtlas {
             }
         }
 
-        // Flowing oxblood scarf tail trailing behind neck on side views
+        // Flowing Alpine Prussian-Blue scarf tail trailing behind neck on side views
         if (!fallenPose && facing == 2 && cx - 7 >= 1 && neckY + 3 < h) {
-            out.setRGB(cx - 6, neckY + 1, 0xFF9C3E32);
-            out.setRGB(cx - 7, neckY + 2, 0xFF6B2620);
-            out.setRGB(cx - 6, neckY + 2, 0xFF8C362C);
-            out.setRGB(cx - 7, neckY + 1, 0xFF14100D);
+            out.setRGB(cx - 6, neckY + 1, 0xFF3E6C90);
+            out.setRGB(cx - 7, neckY + 2, 0xFF23425E);
+            out.setRGB(cx - 6, neckY + 2, 0xFF305778);
+            out.setRGB(cx - 7, neckY + 1, 0xFF0E1520);
         }
         return out;
     }
@@ -1697,11 +1704,7 @@ public final class SpriteAtlas {
     }
 
     private BufferedImage loadRaw(String path) {
-        try {
-            File f = new File(path);
-            if (f.exists()) return ImageIO.read(f);
-        } catch (Exception ignored) {}
-        return null;
+        return ResourceLoader.readImage(path);
     }
 
     private BufferedImage makeFallbackSprite(Color c) {

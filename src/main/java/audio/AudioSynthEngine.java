@@ -16,35 +16,52 @@ public final class AudioSynthEngine {
     private static final AudioFormat STEREO_16 = new AudioFormat(SR, 16, 2, true, false);
     private static final float BASE_GAIN_DB = -8.5f;
     private static final float DUCKED_GAIN_DB = -13.0f;
+    private static final float MUTE_GAIN_DB = -80.0f;
 
     private final Map<String, byte[]> pcmCache = new ConcurrentHashMap<>();
+    private final Thread duckerThread;
     private volatile Clip activeClip;
     private volatile String currentTrack = "";
     private volatile boolean muted = false;
+    private volatile boolean running = true;
     private volatile int requestToken = 0;
     private volatile long duckUntilMs = 0L;
 
     public AudioSynthEngine() {
-        Thread ducker = new Thread(() -> {
+        duckerThread = new Thread(() -> {
             float curGain = BASE_GAIN_DB;
-            while (true) {
-                try { Thread.sleep(45); } catch (InterruptedException e) { break; }
+            while (running) {
                 Clip c = activeClip;
-                if (c == null || !c.isOpen()) continue;
-                if (muted) {
-                    if (c.isRunning()) c.stop();
-                    continue;
-                } else if (!c.isRunning()) {
-                    applyGain(c, BASE_GAIN_DB);
-                    c.loop(Clip.LOOP_CONTINUOUSLY);
+                boolean ramping = false;
+                if (c != null && c.isOpen()) {
+                    // Never c.stop() on mute: keep the OST clip looping continuously and fade gain smoothly (~10ms) to avoid pops!
+                    if (!c.isRunning()) {
+                        applyGain(c, MUTE_GAIN_DB);
+                        curGain = MUTE_GAIN_DB;
+                        c.loop(Clip.LOOP_CONTINUOUSLY);
+                    }
+                    float target = muted ? MUTE_GAIN_DB
+                        : ((System.currentTimeMillis() < duckUntilMs) ? DUCKED_GAIN_DB : BASE_GAIN_DB);
+                    float diff = target - curGain;
+                    if (Math.abs(diff) > 0.25f) {
+                        // Fast smooth ~8-10ms anti-pop slew for mute/unmute; gentle slew for speech ducking
+                        float maxStep = (muted || curGain < -24f) ? 14.5f : 1.8f;
+                        curGain += Math.max(-maxStep, Math.min(maxStep, diff));
+                        ramping = true;
+                    } else {
+                        curGain = target;
+                    }
+                    applyGain(c, curGain);
                 }
-                float target = (System.currentTimeMillis() < duckUntilMs) ? DUCKED_GAIN_DB : BASE_GAIN_DB;
-                curGain += (target - curGain) * 0.22f;
-                applyGain(c, curGain);
+                try { Thread.sleep(ramping ? 2 : 28); } catch (InterruptedException e) { break; }
             }
         }, "OST-Ducker");
-        ducker.setDaemon(true);
-        ducker.start();
+        duckerThread.setDaemon(true);
+        duckerThread.start();
+    }
+
+    public boolean isDuckerAlive() {
+        return running && duckerThread.isAlive();
     }
 
     public void duckFor(int millis) {
@@ -80,15 +97,9 @@ public final class AudioSynthEngine {
         try {
             Clip clip = AudioSystem.getClip();
             clip.open(STEREO_16, pcm, 0, pcm.length);
-            applyGain(clip, -28f);
+            applyGain(clip, MUTE_GAIN_DB);
+            clip.loop(Clip.LOOP_CONTINUOUSLY);
             activeClip = clip;
-            if (!muted) {
-                clip.loop(Clip.LOOP_CONTINUOUSLY);
-                for (int i = 1; i <= 8 && token == requestToken && !muted; i++) {
-                    applyGain(clip, -28f + (BASE_GAIN_DB + 28f) * (i / 8f));
-                    try { Thread.sleep(26); } catch (InterruptedException ignored) { break; }
-                }
-            }
         } catch (Exception ignored) {}
     }
 
@@ -116,6 +127,7 @@ public final class AudioSynthEngine {
     }
 
     public synchronized void close() {
+        running = false;
         requestToken++;
         if (activeClip != null) {
             try { activeClip.stop(); activeClip.close(); } catch (Exception ignored) {}

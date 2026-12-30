@@ -30,12 +30,16 @@ public final class SoundManager {
         }
     }
 
+    private static final float MUTE_SLEW_PER_FRAME = 1.0f / 352.0f; // 8.0ms click-free fade at 44.1kHz
+
     private final AudioSynthEngine ost = new AudioSynthEngine();
     private final UiAudioSynth foley = new UiAudioSynth();
     private final CopyOnWriteArrayList<Voice> voices = new CopyOnWriteArrayList<>();
+    private final Thread mixerThread;
 
     private volatile boolean muted = false;
     private volatile boolean running = true;
+    private volatile float currentMuteGain = 1.0f;
     private long lastUiMs = 0L;
 
     public SoundManager() {
@@ -48,9 +52,9 @@ public final class SoundManager {
         warmup.setDaemon(true);
         warmup.start();
 
-        Thread mixer = new Thread(this::runMixerLoop, "SFX-Mixer-44k");
-        mixer.setDaemon(true);
-        mixer.start();
+        mixerThread = new Thread(this::runMixerLoop, "SFX-Mixer-44k");
+        mixerThread.setDaemon(true);
+        mixerThread.start();
     }
 
     private void runMixerLoop() {
@@ -70,9 +74,13 @@ public final class SoundManager {
             final float[] mixR = new float[framesPerChunk];
             final byte[] outBuf = new byte[bytesPerChunk];
 
+            float muteGain = muted ? 0f : 1f;
+
             while (running) {
-                if (muted || voices.isEmpty()) {
-                    // Output clean silence when idle to keep line warm with near-zero CPU
+                float targetMute = muted ? 0f : 1f;
+                if (voices.isEmpty() && Math.abs(muteGain - targetMute) < 0.0005f) {
+                    muteGain = targetMute;
+                    currentMuteGain = muteGain;
                     java.util.Arrays.fill(outBuf, (byte) 0);
                     line.write(outBuf, 0, bytesPerChunk);
                     continue;
@@ -101,14 +109,17 @@ public final class SoundManager {
                 }
 
                 for (int i = 0; i < framesPerChunk; i++) {
-                    int oL = clamp16(Math.round(mixL[i]));
-                    int oR = clamp16(Math.round(mixR[i]));
+                    if (muteGain > targetMute) muteGain = Math.max(targetMute, muteGain - MUTE_SLEW_PER_FRAME);
+                    else if (muteGain < targetMute) muteGain = Math.min(targetMute, muteGain + MUTE_SLEW_PER_FRAME);
+                    int oL = clamp16(Math.round(mixL[i] * muteGain));
+                    int oR = clamp16(Math.round(mixR[i] * muteGain));
                     int idx = i * 4;
                     outBuf[idx]     = (byte) (oL & 0xFF);
                     outBuf[idx + 1] = (byte) ((oL >> 8) & 0xFF);
                     outBuf[idx + 2] = (byte) (oR & 0xFF);
                     outBuf[idx + 3] = (byte) ((oR >> 8) & 0xFF);
                 }
+                currentMuteGain = muteGain;
                 line.write(outBuf, 0, bytesPerChunk);
             }
         } catch (Exception ignored) {
@@ -124,11 +135,13 @@ public final class SoundManager {
     }
 
     public boolean isMuted() { return muted; }
+    public boolean isAudioLoopRunning() { return running && mixerThread.isAlive() && ost.isDuckerAlive(); }
+    public float getMuteGain() { return currentMuteGain; }
 
     public void toggleMute() {
         muted = !muted;
         ost.setMuted(muted);
-        if (muted) stopAllSfx();
+        // Never hard-clear active SFX voices here: runMixerLoop() smoothly fades muteGain over 8ms to eliminate pops!
     }
 
     public void playMusic(String track) {

@@ -981,7 +981,7 @@ public final class StoryScript {
 
             case "soren" -> new EnemyUnit(
                 "soren", "SOREN", "The Ledger's Heir", "soren", true, false,
-                210, 22, 13, 15, 160,
+                235, 22, 13, 15, 160,
                 EnumSet.of(DamageType.CHIME, DamageType.BLUNT, DamageType.EMBER),
                 EnumSet.of(DamageType.SLASH, DamageType.PIERCE),
                 6,

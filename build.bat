@@ -21,8 +21,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [3/3] Packaging dist\TheLedgerOfVeyr.jar...
-jar cfe dist\TheLedgerOfVeyr.jar main.Main -C out .
+echo [3/3] Packaging standalone dist\TheLedgerOfVeyr.jar (with embedded resources)...
+jar cfe dist\TheLedgerOfVeyr.jar main.Main -C out . resources
 if errorlevel 1 (
     echo [ERROR] JAR packaging failed.
     exit /b 1

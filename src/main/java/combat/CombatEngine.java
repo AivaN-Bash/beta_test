@@ -287,8 +287,9 @@ public final class CombatEngine {
 
         boolean basicAttack = "blade_basic".equals(skill.id);
         enemy.consecutiveGuardTurns = 0;
+        enemy.recentBladeMask = ((enemy.recentBladeMask << 1) | (skill.forceSkill ? 1 : 0)) & 0xF;
         if (skill.forceSkill) {
-            player.forceCount++;
+            if (!wildEncounter) player.forceCount++;
             enemy.forceHitsTaken++;
             enemy.consecutiveBladeTurns++;
             enemy.lastPlayerMove = "BLADE";
@@ -366,7 +367,7 @@ public final class CombatEngine {
             float baitMult  = (enemy.baitOpening && skill.forceSkill) ? 1.35f : 1.0f;
             if (basicAttack && enemy.blindedPlayer) enemy.blindedPlayer = false;
 
-            float typeMult = isWeak ? 1.48f : (sorenParry ? 0.48f : (isResist ? 0.65f : 1.0f));
+            float typeMult = isWeak ? 1.48f : (sorenParry ? 0.48f : (isResist && enemy.crackedTurns == 0 ? 0.65f : 1.0f));
             float defFactor = (enemy.crackedTurns > 0) ? 0.28f : 0.50f;
             int raw = Math.max(4, Math.round((statBase * skill.power - enemy.def * defFactor) * typeMult * guardMult * blindMult * baitMult));
 
@@ -490,6 +491,7 @@ public final class CombatEngine {
 
     public void doSpeakChoice(int choiceIndex) {
         if (phase != Phase.SPEAK_CHOICE) return;
+        enemy.recentBladeMask = (enemy.recentBladeMask << 1) & 0xF;
         CombatTell tell = enemy.currentTell();
         currentPlayerAnim = Skill.AnimAction.OPEN_HANDS;
         activePlayerVfx = null;
@@ -565,6 +567,7 @@ public final class CombatEngine {
         enemy.blindedPlayer = false;
         enemy.consecutiveBladeTurns = 0;
         enemy.consecutiveGuardTurns++;
+        enemy.recentBladeMask = (enemy.recentBladeMask << 1) & 0xF;
         enemy.lastPlayerMove = "ENDURE";
         int spGain = Math.min(player.stats.maxSp - player.stats.sp, 12);
         int hpGain = Math.min(player.stats.maxHp - player.stats.hp, 12);
@@ -649,7 +652,8 @@ public final class CombatEngine {
         }
         player.salves--;
         enemy.consecutiveGuardTurns = 0;
-        int heal = Math.min(player.stats.maxHp - player.stats.hp, 52);
+        int healAmt = Math.max(52, Math.round(player.stats.maxHp * 0.45f));
+        int heal = Math.min(player.stats.maxHp - player.stats.hp, healAmt);
         player.stats.hp += heal;
         player.stats.sp = UtilityTool.clamp(player.stats.sp + 14, 0, player.stats.maxSp);
         currentPlayerAnim = Skill.AnimAction.OPEN_HANDS;
