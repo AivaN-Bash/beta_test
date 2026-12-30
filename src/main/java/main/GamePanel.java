@@ -1084,7 +1084,8 @@ public final class GamePanel extends JPanel implements Runnable {
             case CUTSCENE -> cutsceneUI.draw(g2, SCREEN_W, SCREEN_H, atlas);
             case PLAY, DIALOGUE, STATUS -> {
                 GameMap map = maps.get(snapMap);
-                hd2d.renderWorld(g2, map, player, particles, SCREEN_W, SCREEN_H, timeSec, true, player.coldness());
+                boolean veyrBarred = (story.bossOutcomes.get("voss") == StoryState.BossOutcome.KILLED || player.forceCount >= 3);
+                hd2d.renderWorld(g2, map, player, particles, SCREEN_W, SCREEN_H, timeSec, true, player.coldness(), veyrBarred);
                 int pCol = player.tileCol(MapFactory.TILE);
                 int pRow = player.tileRow(MapFactory.TILE);
                 if (snapState == GameState.PLAY) {

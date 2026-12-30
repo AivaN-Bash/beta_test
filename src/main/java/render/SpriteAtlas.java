@@ -99,8 +99,20 @@ public final class SpriteAtlas {
     // 10=alpine_snow, 11=glacier_ice, 12=keep_dark_wood, 13=keep_carpet_stone, 14=keep_masonry_wall,
     // 15=tall_grass_encounter, 16=frost_brush_encounter, 17=stone_stairs, 18=terrace_retaining_wall,
     // 19=warm_wood_floor, 20=interior_plaster_wall, 21=tavern_rug_green, 22=tavern_rug_red
+    public enum BiomePreset { PIER, VEYR_SNOW, INTERIOR_WARM, KEEP_COLD }
+
     public BufferedImage[] tiles = new BufferedImage[23];
     public BufferedImage grassAlt, cobbleAlt, dirtAlt, waterDeep, snowAlt;
+    public BufferedImage[] grassVariants = new BufferedImage[4];
+    public BufferedImage[] dirtVariants = new BufferedImage[4];
+    public BufferedImage[] cobbleVariants = new BufferedImage[4];
+    public BufferedImage[] snowCobbleVariants = new BufferedImage[4];
+    public BufferedImage[] snowVariants = new BufferedImage[4];
+    public BufferedImage[] slateVariants = new BufferedImage[4];
+    public BufferedImage[] keepStoneVariants = new BufferedImage[4];
+    public BufferedImage[] bramFloorVariants = new BufferedImage[4];
+    public BufferedImage[] clinicFloorVariants = new BufferedImage[4];
+    public BufferedImage[] tavernFloorVariants = new BufferedImage[4];
     public BufferedImage[] tallGrassVariants = new BufferedImage[3];
     public BufferedImage[] frostBrushVariants = new BufferedImage[3];
 
@@ -129,6 +141,7 @@ public final class SpriteAtlas {
     public BufferedImage cloudWhite1, cloudWhite2, cloudGray1, cloudGray2, cloudStorm1;
     public BufferedImage houseTimber, houseSlate, houseClinic;
     public BufferedImage houseSnowTimber, houseSnowSlate;
+    public BufferedImage houseSnowTimberBarred, houseSnowSlateBarred;
     public BufferedImage stoneArchGate, ironCellBars, woodenBench, fenceRail;
 
     // Diegetic Story, Village & City Props
@@ -140,7 +153,7 @@ public final class SpriteAtlas {
     public BufferedImage savePedestal, stoneWell, stoneWellSnow, stoneWellCobble, marketStall, flowerBed, stoneBalustrade;
     // 100% Real Pixel-Art Interior Furnishings & Floor Rugs (Craftpix Home + Pixel_Interiors + Pixel Crawler)
     public BufferedImage interiorWallUpper, interiorWallLower, archDoor;
-    public BufferedImage tavernBarCounter, bottleShelf, diningTableSet, checkeredTable, stoneFireplace, hearthChimney;
+    public BufferedImage tavernBarCounter, bottleShelf, diningTableSet, checkeredTable, stoneFireplace, coldHearth, hearthChimney;
     public BufferedImage apothecaryDesk, herbRack, boardGameTable, interiorWindow, houseTavern;
     public BufferedImage potionTable, herbCabinet, swordRack, emptySwordRack, roundDiningTable, hangingHerbs, cozyBed, clinicBedWood;
     public BufferedImage tallBookshelf, lowShelf, wardrobe, nightstandLamp, herbBasket1, herbBasket2, armchair, woodenChest;
@@ -813,44 +826,75 @@ public final class SpriteAtlas {
         BufferedImage pixInt    = loadRaw(INTER + "pixel_interiors.png");
         BufferedImage wallsFlr  = loadRaw(INTER + "walls_floor.png");
 
-        // Verified 100% opaque seamless tiles (ZERO transparent corner artifacts!)
-        tiles[0]  = cropTile(floors, 16, 160, 16, 16, new Color(56, 48, 30, 44));    // autumn grass
-        grassAlt  = cropTile(floors, 32, 160, 16, 16, new Color(64, 52, 32, 50));
-        tiles[1]  = cropTile(floors, 176, 160, 16, 16, new Color(40, 30, 20, 30));   // packed dirt road
-        dirtAlt   = cropTile(floors, 192, 160, 16, 16, new Color(46, 36, 24, 34));
-        tiles[2]  = cropTile(water, 32, 112, 16, 16, new Color(20, 34, 48, 52));     // lowland/gorge water
-        waterDeep = cropTile(water, 112, 112, 16, 16, new Color(16, 28, 42, 62));
-        tiles[3]  = cropTile(floors, 256, 16, 16, 16, new Color(24, 28, 34, 44));    // alpine cut slate
-        tiles[4]  = cropTile(wallTiles, 112, 256, 32, 32, new Color(16, 20, 26, 28));// stacked alpine stone wall
-        tiles[5]  = cropTile(dungeon, 240, 16, 16, 16, new Color(28, 22, 16, 24));   // timber planks (bridge/pier)
-        tiles[6]  = cropTile(floors, 16, 176, 16, 16, new Color(22, 28, 22, 78));    // dense forest edge
-        tiles[7]  = cropTile(dungeon, 64, 16, 32, 32, new Color(14, 18, 24, 32));    // keep / barracks flagstones
+        // Verified 100% opaque seamless tiles + 4 boot-cached biome-graded variants per surface (ZERO per-frame alloc!)
+        BufferedImage rawGrass  = cropTile(floors, 16, 160, 16, 16, new Color(56, 48, 30, 44));
+        BufferedImage rawGrass2 = cropTile(floors, 32, 160, 16, 16, new Color(64, 52, 32, 50));
+        grassVariants = buildTileVariants(rawGrass, rawGrass2, BiomePreset.PIER, 0);
+        tiles[0] = grassVariants[0];
+        grassAlt = grassVariants[2];
+
+        BufferedImage rawDirt  = cropTile(floors, 176, 160, 16, 16, new Color(40, 30, 20, 30));
+        BufferedImage rawDirt2 = cropTile(floors, 192, 160, 16, 16, new Color(46, 36, 24, 34));
+        dirtVariants = buildTileVariants(rawDirt, rawDirt2, BiomePreset.PIER, 0);
+        tiles[1] = dirtVariants[0];
+        dirtAlt  = dirtVariants[2];
+
+        tiles[2]  = gradeBiome(cropTile(water, 32, 112, 16, 16, new Color(20, 34, 48, 52)), BiomePreset.PIER, false);
+        waterDeep = gradeBiome(cropTile(water, 112, 112, 16, 16, new Color(16, 28, 42, 62)), BiomePreset.PIER, false);
+
+        BufferedImage rawSlate = cropTile(floors, 256, 16, 16, 16, new Color(24, 28, 34, 44));
+        slateVariants = buildTileVariants(rawSlate, null, BiomePreset.VEYR_SNOW, 0);
+        tiles[3] = slateVariants[0];
+
+        tiles[4]  = gradeBiome(cropTile(wallTiles, 112, 256, 32, 32, new Color(16, 20, 26, 28)), BiomePreset.VEYR_SNOW, false);
+        tiles[5]  = gradeBiome(cropTile(dungeon, 240, 16, 16, 16, new Color(28, 22, 16, 24)), BiomePreset.PIER, false);
+        tiles[6]  = gradeBiome(cropTile(floors, 16, 176, 16, 16, new Color(22, 28, 22, 78)), BiomePreset.PIER, false);
+
+        BufferedImage rawKeepStone = cropTile(dungeon, 64, 16, 32, 32, new Color(14, 18, 24, 32));
+        keepStoneVariants = buildTileVariants(rawKeepStone, null, BiomePreset.KEEP_COLD, 4);
+        tiles[7] = keepStoneVariants[0];
+
         // Fixed glacial rock chasm: strictly opaque center of slate cliff (128,32,32,32) — ZERO dark T-hook dots!
-        tiles[8]  = cropTile(wallTiles, 128, 32, 32, 32, new Color(12, 18, 28, 108));
-        tiles[9]  = cropTile(floors, 96, 160, 16, 16, new Color(34, 34, 36, 32));    // cobble street
-        cobbleAlt = cropTile(floors, 112, 160, 16, 16, new Color(40, 38, 40, 36));
-        tiles[10] = cropTile(floors, 16, 352, 16, 16, new Color(185, 204, 224, 28)); // REAL alpine winter snow!
-        snowAlt   = cropTile(floors, 32, 352, 16, 16, new Color(172, 194, 218, 34));
-        tiles[11] = cropTile(floors, 16, 384, 16, 16, new Color(112, 152, 190, 42)); // glacier frost-ice!
-        tiles[12] = cropTile(dungeon, 224, 16, 32, 32, new Color(18, 14, 12, 26));   // Keep dark timber floorboards
-        tiles[13] = composeCarpetTile(tiles[7], safeCrop(dungeon, 87, 160, 18, 32)); // Keep War Room carpet runner
-        tiles[14] = cropTile(dungeon, 0, 16, 48, 32, new Color(16, 18, 24, 30));     // Keep castle masonry wall
+        tiles[8]  = gradeBiome(cropTile(wallTiles, 128, 32, 32, 32, new Color(12, 18, 28, 108)), BiomePreset.KEEP_COLD, false);
+
+        BufferedImage rawCobble  = cropTile(floors, 96, 160, 16, 16, new Color(34, 34, 36, 32));
+        BufferedImage rawCobble2 = cropTile(floors, 112, 160, 16, 16, new Color(40, 38, 40, 36));
+        cobbleVariants     = buildTileVariants(rawCobble, rawCobble2, BiomePreset.PIER, 0);
+        snowCobbleVariants = buildTileVariants(rawCobble, rawCobble2, BiomePreset.VEYR_SNOW, 0);
+        tiles[9]  = cobbleVariants[0];
+        cobbleAlt = cobbleVariants[2];
+
+        BufferedImage rawSnow  = cropTile(floors, 16, 352, 16, 16, new Color(185, 204, 224, 28));
+        BufferedImage rawSnow2 = cropTile(floors, 32, 352, 16, 16, new Color(172, 194, 218, 34));
+        snowVariants = buildTileVariants(rawSnow, rawSnow2, BiomePreset.VEYR_SNOW, 0);
+        tiles[10] = snowVariants[0];
+        snowAlt   = snowVariants[2];
+
+        tiles[11] = gradeBiome(cropTile(floors, 16, 384, 16, 16, new Color(112, 152, 190, 42)), BiomePreset.VEYR_SNOW, false);
+        tiles[12] = gradeBiome(cropTile(dungeon, 224, 16, 32, 32, new Color(18, 14, 12, 26)), BiomePreset.KEEP_COLD, false);
+        tiles[13] = composeCarpetTile(tiles[7], safeCrop(dungeon, 87, 160, 18, 32));
+        tiles[14] = gradeBiome(cropTile(dungeon, 0, 16, 48, 32, new Color(16, 18, 24, 30)), BiomePreset.KEEP_COLD, false);
         tiles[15] = composeTallGrassTile(tiles[0], 0);
         tiles[16] = composeFrostBrushTile(tiles[10], 0);
         for (int v = 0; v < 3; v++) {
             tallGrassVariants[v]  = composeTallGrassTile(tiles[0], v);
             frostBrushVariants[v] = composeFrostBrushTile(tiles[10], v);
         }
-        tiles[17] = composeStoneStairsTile(tiles[9]);                                // Cut-stone terrace stairs!
-        tiles[18] = composeTerraceWallTile(tiles[3]);                                // Tiered stone retaining wall!
-        // 100% REAL pixel-art interior floorboards & plaster/stone walls from walls_floor.png (ZERO fake fillRect stripes!)
-        tiles[19]         = cropTile(wallsFlr, 112, 64, 32, 32, new Color(46, 30, 16, 36));
-        tiles[20]         = cropTile(wallsFlr, 48, 0, 32, 32, new Color(28, 22, 18, 18));
-        interiorWallUpper = cropTile(wallsFlr, 48, 0, 32, 32, new Color(28, 22, 18, 18));
-        interiorWallLower = cropTile(wallsFlr, 0, 96, 32, 30, new Color(24, 20, 16, 16));
-        archDoor          = safeCrop(wallsFlr, 114, 96, 28, 30);
-        tiles[21]         = tiles[19];
-        tiles[22]         = tiles[19];
+        tiles[17] = composeStoneStairsTile(snowCobbleVariants[0]);
+        tiles[18] = composeTerraceWallTile(slateVariants[0]);
+
+        // Per-interior floorboards matching character psychology (Bram=knotted worn, Clinic=pale low-contrast, Tavern=scarred dark pine)
+        BufferedImage rawWoodFloor = cropTile(wallsFlr, 112, 64, 32, 32, new Color(46, 30, 16, 36));
+        bramFloorVariants   = buildTileVariants(rawWoodFloor, null, BiomePreset.INTERIOR_WARM, 1);
+        clinicFloorVariants = buildTileVariants(rawWoodFloor, null, BiomePreset.INTERIOR_WARM, 2);
+        tavernFloorVariants = buildTileVariants(rawWoodFloor, null, BiomePreset.INTERIOR_WARM, 3);
+        tiles[19]           = bramFloorVariants[0];
+        tiles[20]           = gradeBiome(cropTile(wallsFlr, 48, 0, 32, 32, new Color(28, 22, 18, 18)), BiomePreset.INTERIOR_WARM, false);
+        interiorWallUpper   = tiles[20];
+        interiorWallLower   = gradeBiome(cropTile(wallsFlr, 0, 96, 32, 30, new Color(24, 20, 16, 16)), BiomePreset.INTERIOR_WARM, false);
+        archDoor            = gradeBiome(safeCrop(wallsFlr, 114, 96, 28, 30), BiomePreset.INTERIOR_WARM, true);
+        tiles[21]           = tiles[19];
+        tiles[22]           = tiles[19];
 
         tallGrassTuft       = composeOrganicGrassOverlay(false);
         frostScrubTuft      = composeOrganicGrassOverlay(true);
@@ -1072,6 +1116,46 @@ public final class SpriteAtlas {
             ironBrazierFrames[i] = (f != null) ? f : bonfireFrames[i];
         }
         stoneFireplace = assembleRealHearth(hearthChimney, ironBrazierFrames[0]);
+        coldHearth     = assembleColdHearth(hearthChimney, ironBrazierFrames[0]);
+
+        // Story-reactive barred shutters for Veyr Force-route houses (cached at boot)
+        houseSnowTimberBarred = gradeBiome(barHouseWindows(houseSnowTimber), BiomePreset.VEYR_SNOW, true);
+        houseSnowSlateBarred  = gradeBiome(barHouseWindows(houseSnowSlate),  BiomePreset.VEYR_SNOW, true);
+
+        // Boot-time Biome Harmonizer + Outline Softening (#000000 -> #251F1C warm / #1E2630 snow/keep)
+        // Keeps Bram and NPCs as the highest-contrast focal layer across every biome!
+        houseTimber      = gradeBiome(houseTimber,      BiomePreset.PIER, true);
+        houseClinic      = gradeBiome(houseClinic,      BiomePreset.PIER, true);
+        houseSlate       = gradeBiome(houseSlate,       BiomePreset.PIER, true);
+        houseTavern      = gradeBiome(houseTavern,      BiomePreset.PIER, true);
+        marketStall      = gradeBiome(marketStall,      BiomePreset.PIER, true);
+        houseSnowTimber  = gradeBiome(houseSnowTimber,  BiomePreset.VEYR_SNOW, true);
+        houseSnowSlate   = gradeBiome(houseSnowSlate,   BiomePreset.VEYR_SNOW, true);
+        stoneWellSnow    = gradeBiome(stoneWellSnow,    BiomePreset.VEYR_SNOW, true);
+        grainSacks       = gradeBiome(grainSacks,       BiomePreset.VEYR_SNOW, true);
+        farmCrates       = gradeBiome(farmCrates,       BiomePreset.VEYR_SNOW, true);
+        hayPile          = gradeBiome(hayPile,          BiomePreset.VEYR_SNOW, true);
+        tavernBarCounter = gradeBiome(tavernBarCounter, BiomePreset.INTERIOR_WARM, true);
+        bottleShelf      = gradeBiome(bottleShelf,      BiomePreset.INTERIOR_WARM, true);
+        diningTableSet   = gradeBiome(diningTableSet,   BiomePreset.INTERIOR_WARM, true);
+        checkeredTable   = gradeBiome(checkeredTable,   BiomePreset.INTERIOR_WARM, true);
+        roundDiningTable = gradeBiome(roundDiningTable, BiomePreset.INTERIOR_WARM, true);
+        apothecaryDesk   = gradeBiome(apothecaryDesk,   BiomePreset.INTERIOR_WARM, true);
+        potionTable      = gradeBiome(potionTable,      BiomePreset.INTERIOR_WARM, true);
+        herbCabinet      = gradeBiome(herbCabinet,      BiomePreset.INTERIOR_WARM, true);
+        wardrobe         = gradeBiome(wardrobe,         BiomePreset.INTERIOR_WARM, true);
+        cozyBed          = gradeBiome(cozyBed,          BiomePreset.INTERIOR_WARM, true);
+        clinicBedWood    = gradeBiome(clinicBedWood,    BiomePreset.INTERIOR_WARM, true);
+        boardGameTable   = gradeBiome(boardGameTable,   BiomePreset.INTERIOR_WARM, true);
+        nightstandLamp   = gradeBiome(nightstandLamp,   BiomePreset.INTERIOR_WARM, true);
+        armchair         = gradeBiome(armchair,         BiomePreset.INTERIOR_WARM, true);
+        woodenChest      = gradeBiome(woodenChest,      BiomePreset.INTERIOR_WARM, true);
+        tallBookshelf    = gradeBiome(tallBookshelf,    BiomePreset.INTERIOR_WARM, true);
+        woodenBench      = gradeBiome(woodenBench,      BiomePreset.INTERIOR_WARM, true);
+        workbenchProp    = gradeBiome(workbenchProp,    BiomePreset.INTERIOR_WARM, true);
+        coldHearth       = gradeBiome(coldHearth,       BiomePreset.INTERIOR_WARM, true);
+        warMapTable      = gradeBiome(warMapTable,      BiomePreset.KEEP_COLD, true);
+        ironCellBars     = gradeBiome(ironCellBars,     BiomePreset.KEEP_COLD, true);
     }
 
     /**
@@ -1612,9 +1696,9 @@ public final class SpriteAtlas {
                 if (r < 42 && g < 42 && b < 42) continue;
                 boolean upper = y < 52 || ((x * 7 + y * 3) % 11 < 4 && y < 70);
                 if (upper) {
-                    int sr = Math.min(242, (r + 224 * 2) / 3);
-                    int sg = Math.min(248, (g + 234 * 2) / 3);
-                    int sb = Math.min(254, (b + 246 * 2) / 3);
+                    int sr = Math.min(230, (r + 220 * 2) / 3);
+                    int sg = Math.min(238, (g + 230 * 2) / 3);
+                    int sb = Math.min(245, (b + 240 * 2) / 3);
                     roof.setRGB(x, y, (0xFF << 24) | (sr << 16) | (sg << 8) | sb);
                 }
             }
@@ -1761,6 +1845,224 @@ public final class SpriteAtlas {
                 out.setRGB(x, y, (a << 24) | (ir << 16) | (ig << 8) | ib);
             }
         }
+        return out;
+    }
+
+    /**
+     * Boot-time biome color harmonizer + harsh-black outline softener.
+     * Ensures exterior snow stays <= #E6EEF5 and buildings/furniture never out-contrast Bram.
+     */
+    private static BufferedImage gradeBiome(BufferedImage src, BiomePreset preset, boolean softenOutlines) {
+        if (src == null) return null;
+        int w = src.getWidth(), h = src.getHeight();
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        float[] hsb = new float[3];
+        boolean warm = (preset == BiomePreset.PIER || preset == BiomePreset.INTERIOR_WARM);
+        int outR = warm ? 37 : 30; // #251F1C warm / #1E2630 cold
+        int outG = warm ? 31 : 38;
+        int outB = warm ? 28 : 48;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                int argb = src.getRGB(x, y);
+                int a = (argb >>> 24) & 0xFF;
+                if (a < 16) continue;
+                int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                if (softenOutlines && r < 38 && g < 38 && b < 38) {
+                    int nr = Math.round(r * 0.35f + outR * 0.65f);
+                    int ng = Math.round(g * 0.35f + outG * 0.65f);
+                    int nb = Math.round(b * 0.35f + outB * 0.65f);
+                    out.setRGB(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+                    continue;
+                }
+                Color.RGBtoHSB(r, g, b, hsb);
+                float nr, ng, nb;
+                switch (preset) {
+                    case PIER -> {
+                        if (hsb[0] >= 0.17f && hsb[0] <= 0.68f) hsb[1] *= 0.80f;
+                        else hsb[1] *= 0.92f;
+                        int rgb = Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]);
+                        nr = ((rgb >>> 16) & 0xFF) + 4f;
+                        ng = ((rgb >>> 8) & 0xFF) + 1f;
+                        nb = (rgb & 0xFF) - 4f;
+                    }
+                    case VEYR_SNOW -> {
+                        hsb[1] *= 0.72f;
+                        int rgb = Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]);
+                        nr = (rgb >>> 16) & 0xFF;
+                        ng = (rgb >>> 8) & 0xFF;
+                        nb = rgb & 0xFF;
+                        float lum = 0.299f * nr + 0.587f * ng + 0.114f * nb;
+                        if (lum < 102f) {
+                            nr = nr * 0.76f + 38f * 0.24f; // #263342 cool slate shadow pull
+                            ng = ng * 0.76f + 51f * 0.24f;
+                            nb = nb * 0.76f + 66f * 0.24f;
+                        } else {
+                            nr = nr * 0.96f + 2f;
+                            nb = nb * 0.98f + 4f;
+                        }
+                        nr = Math.min(230f, nr); // Hard cap snow brightness <= #E6EEF5
+                        ng = Math.min(238f, ng);
+                        nb = Math.min(245f, nb);
+                    }
+                    case INTERIOR_WARM -> {
+                        hsb[1] *= 0.90f;
+                        int rgb = Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]);
+                        nr = ((rgb >>> 16) & 0xFF) + 3f;
+                        ng = ((rgb >>> 8) & 0xFF) + 1f;
+                        nb = (rgb & 0xFF) - 3f;
+                    }
+                    case KEEP_COLD -> {
+                        hsb[1] *= 0.62f;
+                        int rgb = Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]);
+                        nr = ((rgb >>> 16) & 0xFF) * 0.78f + 34f * 0.22f;
+                        ng = ((rgb >>> 8) & 0xFF) * 0.78f + 46f * 0.22f;
+                        nb = (rgb & 0xFF) * 0.78f + 61f * 0.22f;
+                        nr = Math.min(220f, nr);
+                        ng = Math.min(230f, ng);
+                        nb = Math.min(240f, nb);
+                    }
+                    default -> { nr = r; ng = g; nb = b; }
+                }
+                int ir = Math.max(0, Math.min(255, Math.round(nr)));
+                int ig = Math.max(0, Math.min(255, Math.round(ng)));
+                int ib = Math.max(0, Math.min(255, Math.round(nb)));
+                out.setRGB(x, y, (a << 24) | (ir << 16) | (ig << 8) | ib);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Generates 4 boot-cached seamless 48x48 variants per ground/floor surface so spatial hashing eliminates
+     * repeating grid seams. style: 0=exterior, 1=Bram worn oak, 2=Clinic pale low-contrast, 3=Tavern dark pine, 4=Keep stone.
+     */
+    private static BufferedImage[] buildTileVariants(BufferedImage base, BufferedImage alt, BiomePreset preset, int style) {
+        BufferedImage[] vars = new BufferedImage[4];
+        float[] lumaShifts = { 1.00f, 0.965f, 1.03f, 0.98f };
+        for (int v = 0; v < 4; v++) {
+            BufferedImage src = (v >= 2 && alt != null) ? alt : base;
+            BufferedImage graded = gradeBiome(src, preset, false);
+            BufferedImage tile = new BufferedImage(48, 48, BufferedImage.TYPE_INT_ARGB);
+            if (graded != null) {
+                int sumLum = 0;
+                if (style == 2) {
+                    for (int y = 0; y < 48; y++) for (int x = 0; x < 48; x++) {
+                        int c = graded.getRGB(x, y);
+                        sumLum += (((c >>> 16) & 0xFF) * 299 + ((c >>> 8) & 0xFF) * 587 + (c & 0xFF) * 114) / 1000;
+                    }
+                }
+                float meanLum = sumLum / (48f * 48f);
+                float shift = lumaShifts[v];
+                for (int y = 0; y < 48; y++) {
+                    for (int x = 0; x < 48; x++) {
+                        int argb = graded.getRGB(x, y);
+                        int a = (argb >>> 24) & 0xFF;
+                        float r = ((argb >>> 16) & 0xFF) * shift;
+                        float g = ((argb >>> 8) & 0xFF) * shift;
+                        float b = (argb & 0xFF) * shift;
+                        if (style == 1) { // Bram's Cottage: worn, muted monk-like oak planks
+                            r = r * 0.88f; g = g * 0.87f; b = b * 0.88f;
+                        } else if (style == 2) { // Hana's Clinic: pale scrubbed timber, -15% floor contrast so clue glints pop
+                            r = (meanLum + (r - meanLum) * 0.85f) * 1.12f + 10f;
+                            g = (meanLum + (g - meanLum) * 0.85f) * 1.10f + 8f;
+                            b = (meanLum + (b - meanLum) * 0.85f) * 1.06f + 6f;
+                        } else if (style == 3) { // Driftwood Tavern: scarred dark walnut pine boards
+                            r = r * 0.78f + 4f; g = g * 0.71f; b = b * 0.65f;
+                        }
+                        if (preset == BiomePreset.VEYR_SNOW) {
+                            r = Math.min(230f, r); g = Math.min(238f, g); b = Math.min(245f, b);
+                        }
+                        int ir = Math.max(0, Math.min(255, Math.round(r)));
+                        int ig = Math.max(0, Math.min(255, Math.round(g)));
+                        int ib = Math.max(0, Math.min(255, Math.round(b)));
+                        tile.setRGB(x, y, (a << 24) | (ir << 16) | (ig << 8) | ib);
+                    }
+                }
+            }
+            Graphics2D g2 = tile.createGraphics();
+            if (style == 1 && v > 0) {
+                g2.setColor(new Color(44, 34, 24, 38));
+                g2.fillOval(8 + v * 9, 10 + (v * 11) % 24, 6, 3); // subtle wood knot
+                g2.setColor(new Color(30, 24, 18, 28));
+                g2.fillRect(6 + v * 6, 34 - v * 4, 14, 1);
+            } else if (style == 3 && v > 0) {
+                g2.setColor(new Color(24, 16, 10, 44));
+                g2.drawLine(8 + v * 7, 14 + v * 5, 22 + v * 5, 16 + v * 5); // boot scuff on tavern pine
+                g2.fillRect(10, 32 + (v % 2) * 4, 12, 2);
+            } else if (style == 4 && v > 0) {
+                g2.setColor(new Color(20, 28, 38, 48));
+                g2.drawLine(10 + v * 7, 12, 16 + v * 7, 22); // fine cold flagstone crack
+                g2.setColor(new Color(188, 206, 224, 26));
+                g2.drawLine(11 + v * 7, 12, 17 + v * 7, 22);
+            } else if (style == 0 && v > 0) {
+                if (preset == BiomePreset.VEYR_SNOW) {
+                    g2.setColor(new Color(164, 182, 202, 26));
+                    g2.fillRect(6 + v * 6, 12 + v * 7, 16, 2); // wind-swept snowdrift grain
+                } else {
+                    g2.setColor(new Color(36, 30, 22, 24));
+                    g2.fillRect(9 + v * 8, 14 + (v * 9) % 22, 5, 2);
+                }
+            }
+            g2.dispose();
+            vars[v] = tile;
+        }
+        return vars;
+    }
+
+    /** Nails dark winter shutters & cross-boards over Veyr cottage windows when Force fear spreads. */
+    private static BufferedImage barHouseWindows(BufferedImage src) {
+        if (src == null) return null;
+        BufferedImage out = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = out.createGraphics();
+        g2.drawImage(src, 0, 0, null);
+        int[] wx = { 22, 86 };
+        for (int x : wx) {
+            g2.setColor(new Color(24, 30, 38));
+            g2.fillRect(x, 96, 20, 20);
+            g2.setColor(new Color(62, 50, 40));
+            g2.fillRect(x - 1, 100, 22, 4);
+            g2.fillRect(x - 1, 108, 22, 4);
+            g2.setColor(new Color(32, 26, 22));
+            g2.drawRect(x - 1, 100, 21, 3);
+            g2.drawRect(x - 1, 108, 21, 3);
+            g2.setColor(new Color(138, 146, 156)); // iron nails
+            g2.fillRect(x + 1, 101, 2, 2);
+            g2.fillRect(x + 17, 101, 2, 2);
+            g2.fillRect(x + 1, 109, 2, 2);
+            g2.fillRect(x + 17, 109, 2, 2);
+        }
+        g2.dispose();
+        return out;
+    }
+
+    /** Builds Bram's austere unlit cast-iron hearth (desaturates fire glow into cold grey ash). */
+    private static BufferedImage assembleColdHearth(BufferedImage chimney, BufferedImage stoveFrame) {
+        BufferedImage out = new BufferedImage(68, 84, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = out.createGraphics();
+        if (chimney != null) g2.drawImage(chimney, 16, 0, 36, 62, null);
+        if (stoveFrame != null) {
+            BufferedImage coldStove = new BufferedImage(stoveFrame.getWidth(), stoveFrame.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            for (int y = 0; y < stoveFrame.getHeight(); y++) {
+                for (int x = 0; x < stoveFrame.getWidth(); x++) {
+                    int argb = stoveFrame.getRGB(x, y);
+                    int a = (argb >>> 24) & 0xFF;
+                    if (a < 16) continue;
+                    int r = (argb >>> 16) & 0xFF, g = (argb >>> 8) & 0xFF, b = argb & 0xFF;
+                    if (r > b + 24 && r > 96) {
+                        int ash = Math.max(36, Math.min(76, (r + g) / 5));
+                        coldStove.setRGB(x, y, (a << 24) | (ash << 16) | ((ash + 2) << 8) | (ash + 4));
+                    } else {
+                        int lum = (r * 299 + g * 587 + b * 114) / 1000;
+                        int nr = Math.round(r * 0.55f + lum * 0.45f);
+                        int ng = Math.round(g * 0.55f + lum * 0.45f);
+                        int nb = Math.round(b * 0.55f + lum * 0.45f);
+                        coldStove.setRGB(x, y, (a << 24) | (nr << 16) | (ng << 8) | nb);
+                    }
+                }
+            }
+            g2.drawImage(coldStove, 10, 22, 48, 62, null);
+        }
+        g2.dispose();
         return out;
     }
 

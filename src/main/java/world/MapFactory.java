@@ -290,26 +290,20 @@ public final class MapFactory {
         rect(m, 2, 2, 10, 3, 20);
         rect(m, 5, 8, 7, 9, 19);
 
-        // Warm woven braided rug framing Bram & Hana's board game table with even margins on all sides!
-        m.addProp(5, 5, PropKind.RUG_BRAIDED);
-
-        // North Wall: windows, faded alpine painting, wardrobe, cast-iron hearth + stove wood right beside it
+        // North Wall: stark uncurtained windows, plain wardrobe, stacked dry firewood beside cold unlit hearth
         m.addProp(3, 2, PropKind.INTERIOR_WINDOW);
-        m.addProp(5, 2, PropKind.WALL_PAINTING);
         m.addProp(7, 2, PropKind.INTERIOR_WINDOW);
         m.addProp(4, 4, PropKind.WARDROBE);
         m.addProp(8, 4, PropKind.FIREWOOD_LOGS);
         m.addProp(9, 3, PropKind.STONE_FIREPLACE);
 
-        // Living Space: bunk + lamp, workbench, strategy board table centered squarely on rug, hearth chair, chest & empty sword rack!
+        // Monk-like sparse living space on worn knotted planks (zero rugs, paintings, plush chairs or flowers)
         m.addProp(2, 4, PropKind.CLINIC_BED);
         m.addProp(3, 4, PropKind.NIGHTSTAND_LAMP);
         m.addProp(2, 7, PropKind.WORKBENCH);
         m.addProp(6, 6, PropKind.BOARD_GAME_TABLE);
         m.addProp(10, 5, PropKind.WOODEN_CHEST);
-        m.addProp(9, 5, PropKind.ARMCHAIR);
         m.addProp(9, 7, PropKind.SWORD_RACK);
-        m.addProp(10, 8, PropKind.POTTED_FLOWERS);
 
         // Clues anchored DIRECTLY ON the board game table & empty sword rack (zero floating floor sparks!)
         m.clues.add(new GameMap.WorldClue("unfinished_game", 6, 6, "Unfinished Board Game",
@@ -643,31 +637,20 @@ public final class MapFactory {
         m.addProp(5, 11, PropKind.HERB_BASKETS);
         m.addProp(8, 12, PropKind.POTTED_FLOWERS);
 
-        // East/North Wing: Stone War Room (clean runner ending flush at door + centered seating on rugs!)
-        rect(m, 13, 3, 24, 13, 12);
+        // East/North Wing: Stark Queen's Gambit War Room (bare cold stone, single slate map table, dead banners, zero cozy props!)
+        rect(m, 13, 3, 24, 13, 7);
         rect(m, 13, 1, 16, 2, 20);
         rect(m, 20, 1, 24, 2, 20);
-        rect(m, 18, 3, 18, 13, 13);
-        m.tiles[18][6] = 12;                          // Clean oak floor under War Map Table!
         rect(m, 17, 2, 19, 3, 7);
 
-        m.addProp(14, 10, PropKind.RUG_AMBER);
-        m.addProp(21, 10, PropKind.RUG_CREAM_OVAL);
         m.addSavePoint(11, 13, "Keep Hall Ledger");
         m.addProp(17, 6, PropKind.WAR_MAP_TABLE);
         m.addProp(14, 3, PropKind.BOOKSHELF);
         m.addProp(15, 3, PropKind.BOOKSHELF);
         m.addProp(21, 3, PropKind.BOOKSHELF);
         m.addProp(22, 3, PropKind.BOOKSHELF);
-        m.addProp(23, 3, PropKind.STONE_FIREPLACE);
-        m.addProp(24, 5, PropKind.FIREWOOD_LOGS);     // Cleanly spaced beside war-room hearth & above sword rack!
         m.addProp(23, 6, PropKind.SWORD_RACK);
-        m.addProp(20, 7, PropKind.ARMCHAIR);
-        m.addProp(15, 11, PropKind.WOODEN_BENCH);     // Centered squarely on amber rug!
-        m.addProp(21, 11, PropKind.DINING_TABLE);     // Centered squarely on cream rug!
         m.addProp(23, 9, PropKind.WOODEN_CHEST);
-        m.addProp(14, 1, PropKind.WALL_PAINTING);
-        m.addProp(22, 1, PropKind.WALL_PAINTING);
         m.addProp(16, 1, PropKind.BANNER_BLUE);
         m.addProp(20, 1, PropKind.BANNER_BLUE);
         // Exterior Keep Snow Court framing (lanterns 100% on snow flanking entry path, zero stair/wall clip!)

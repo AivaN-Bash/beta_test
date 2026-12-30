@@ -67,6 +67,11 @@ public final class HD2DRenderer {
 
     public void renderWorld(Graphics2D g2, GameMap map, Player player, ParticleSystem particles,
                             int screenW, int screenH, float timeSec, boolean drawPlayerAndTags, float coldness) {
+        renderWorld(g2, map, player, particles, screenW, screenH, timeSec, drawPlayerAndTags, coldness, false);
+    }
+
+    public void renderWorld(Graphics2D g2, GameMap map, Player player, ParticleSystem particles,
+                            int screenW, int screenH, float timeSec, boolean drawPlayerAndTags, float coldness, boolean veyrBarred) {
         int tile = MapFactory.TILE;
         int camX, camY;
         if (drawPlayerAndTags && player != null) {
@@ -110,16 +115,27 @@ public final class HD2DRenderer {
                 int sx = c * tile - camX;
                 int sy = r * tile - camY;
                 int tid = map.tiles[c][r];
-                int hash = (c * 31 + r * 17) & 7;
+                int v4 = Math.floorMod((c * 73856093) ^ (r * 19349663), 4);
 
                 BufferedImage tImg;
-                if (tid == 0 && hash == 2 && atlas.grassAlt != null) tImg = atlas.grassAlt;
-                else if (tid == 1 && hash == 3 && atlas.dirtAlt != null) tImg = atlas.dirtAlt;
+                if (tid == 0 && atlas.grassVariants[v4] != null) tImg = atlas.grassVariants[v4];
+                else if (tid == 1 && atlas.dirtVariants[v4] != null) tImg = atlas.dirtVariants[v4];
                 else if (tid == 2) tImg = atlas.tiles[2];
-                else if (tid == 9 && hash == 1 && atlas.cobbleAlt != null) tImg = atlas.cobbleAlt;
-                else if (tid == 10 && hash % 3 == 0 && atlas.snowAlt != null) tImg = atlas.snowAlt;
-                else if (tid == 15) tImg = atlas.tallGrassVariants[(c * 7 + r * 13) % 3];
-                else if (tid == 16) tImg = atlas.frostBrushVariants[(c * 5 + r * 11) % 3];
+                else if (tid == 3 && atlas.slateVariants[v4] != null) tImg = atlas.slateVariants[v4];
+                else if ((tid == 7 || (tid == 12 && map.id == MapId.VEYR_KEEP)) && atlas.keepStoneVariants[v4] != null) tImg = atlas.keepStoneVariants[v4];
+                else if (tid == 9) tImg = map.id.alpine && atlas.snowCobbleVariants[v4] != null
+                    ? atlas.snowCobbleVariants[v4] : (atlas.cobbleVariants[v4] != null ? atlas.cobbleVariants[v4] : atlas.tiles[9]);
+                else if (tid == 10 && atlas.snowVariants[v4] != null) tImg = atlas.snowVariants[v4];
+                else if (tid == 15) tImg = atlas.tallGrassVariants[Math.floorMod((c * 73856093) ^ (r * 19349663), 3)];
+                else if (tid == 16) tImg = atlas.frostBrushVariants[Math.floorMod((c * 73856093) ^ (r * 19349663), 3)];
+                else if (tid == 19) {
+                    BufferedImage[] floorSet = switch (map.id) {
+                        case HANA_CLINIC -> atlas.clinicFloorVariants;
+                        case RIVERSIDE_TAVERN -> atlas.tavernFloorVariants;
+                        default -> atlas.bramFloorVariants;
+                    };
+                    tImg = floorSet[v4] != null ? floorSet[v4] : atlas.tiles[19];
+                }
                 else tImg = atlas.tiles[Math.max(0, Math.min(tid, atlas.tiles.length - 1))];
 
                 if (tid == 14 && map.interior && map.id != MapId.VEYR_KEEP) {
@@ -190,11 +206,23 @@ public final class HD2DRenderer {
                         g2.setColor(innerCol); g2.fillRect(sx + tile - 8, sy, 5, tile);
                     }
                 }
-                // Cast subtle drop-shadow below vertical stone/plaster walls & terraced retaining cliffs (tiles 4, 14, 18, 20)!
+                // Cast 6-8px wall-base contact AO below north walls and along interior side walls (Pass 2 ground grounding!)
                 if ((tid != 4 && tid != 14 && tid != 18 && tid != 20) && r > 0
                     && (map.tiles[c][r - 1] == 4 || map.tiles[c][r - 1] == 14 || map.tiles[c][r - 1] == 18 || map.tiles[c][r - 1] == 20)) {
-                    g2.setPaint(new GradientPaint(sx, sy, new Color(10, 12, 16, 132), sx, sy + 16, new Color(10, 12, 16, 0)));
-                    g2.fillRect(sx, sy, tile, 16);
+                    g2.setColor(new Color(10, 12, 16, 98));
+                    g2.fillRect(sx, sy, tile, 4);
+                    g2.setColor(new Color(10, 12, 16, 48));
+                    g2.fillRect(sx, sy + 4, tile, 4);
+                }
+                if (map.interior && (tid == 19 || tid == 7 || tid == 12 || tid == 13)) {
+                    if (c > 0 && (map.tiles[c - 1][r] == 14 || map.tiles[c - 1][r] == 20)) {
+                        g2.setColor(new Color(10, 10, 12, 62));
+                        g2.fillRect(sx, sy, 6, tile);
+                    }
+                    if (c + 1 < map.cols && (map.tiles[c + 1][r] == 14 || map.tiles[c + 1][r] == 20)) {
+                        g2.setColor(new Color(10, 10, 12, 62));
+                        g2.fillRect(sx + tile - 6, sy, 6, tile);
+                    }
                 }
                 // Soft wind-sway highlight on lush fanned Tall Grass (15) & Alpine Frost-Brush (16)
                 if ((tid == 15 || tid == 16) && ((c + r) % 2 == 0)) {
@@ -332,12 +360,66 @@ public final class HD2DRenderer {
             }
         }
 
-        // 2. Flat ground decals + REAL Pixel-Art Woven Floor Rugs + Wood Stairs + Sunlit Window Beams + Living Waterfront!
+        // 2. Flat ground decals + Ground AO + Wagon Tracks + Spilled Straw + Puddles + Floor Rugs + Window Beams!
+        if (map.id == MapId.LOWLAND_PIER) {
+            // Subtle worn cart tracks strictly on unblocked road tiles & damp river-spray puddles near the pier
+            g2.setColor(new Color(44, 38, 30, 26));
+            for (int c = 6; c <= 20; c++) {
+                int t10 = map.tiles[c][10];
+                if ((t10 == 9 || t10 == 1) && !map.isDecalBlocked(c, 10)) {
+                    int rx = c * tile - camX;
+                    int ry = 10 * tile - camY;
+                    g2.fillRect(rx, ry + 12, tile, 2);
+                    g2.fillRect(rx, ry + 32, tile, 2);
+                }
+            }
+            g2.setColor(new Color(52, 74, 92, 54));
+            g2.fillOval(14 * tile - camX + 6, 15 * tile - camY + 14, 30, 11);
+            g2.fillOval(16 * tile - camX + 10, 16 * tile - camY + 18, 24, 9);
+            g2.setColor(new Color(188, 204, 214, 28));
+            g2.fillOval(14 * tile - camX + 12, 15 * tile - camY + 16, 12, 3);
+        } else if (map.id == MapId.VEYR_GRANARY) {
+            // Subtle pressed wagon wheel ruts strictly on unblocked cobble/slate road tiles
+            g2.setColor(new Color(46, 56, 68, 26));
+            for (int r = 10; r <= 17; r++) {
+                if ((map.tiles[13][r] == 9 || map.tiles[13][r] == 3) && !map.isDecalBlocked(13, r)) {
+                    int rx = 13 * tile - camX;
+                    int ry = r * tile - camY;
+                    g2.fillRect(rx + 12, ry, 3, tile);
+                    g2.fillRect(rx + 36, ry, 3, tile);
+                }
+            }
+            for (int c = 10; c <= 24; c++) {
+                if ((map.tiles[c][7] == 9 || map.tiles[c][7] == 3) && !map.isDecalBlocked(c, 7)) {
+                    int rx = c * tile - camX;
+                    int ry = 7 * tile - camY;
+                    g2.fillRect(rx, ry + 14, tile, 2);
+                    g2.fillRect(rx, ry + 34, tile, 2);
+                }
+            }
+        } else if (map.id == MapId.RIVERSIDE_TAVERN) {
+            // Warm grey hearth ash dusted softly on scarred dark pine before the tavern stove
+            g2.setColor(new Color(74, 68, 64, 52));
+            g2.fillOval(8 * tile - camX + 2, 4 * tile - camY + 6, 62, 22);
+        } else if (map.id == MapId.VEYR_BARRACKS) {
+            // Soot-darkened coal scorch ring around the garrison watch-brazier
+            g2.setColor(new Color(22, 24, 28, 72));
+            g2.fillOval(13 * tile - camX - 10, 10 * tile - camY + 6, 68, 36);
+        }
         for (WorldProp pr : map.props) {
             int gx = pr.col * tile - camX;
             int gy = pr.row * tile - camY;
             switch (pr.kind) {
                 case FROST_PATCH -> { if (atlas.frostPatch != null) g2.drawImage(atlas.frostPatch, gx, gy + 8, 56, 28, null); }
+                case GRAIN_SACKS, HAY_PILE -> {
+                    // Spilled golden straw wisps on the ground strictly beneath feet!
+                    g2.setColor(new Color(188, 160, 96, 86));
+                    g2.fillRect(gx + 4, gy + 36, 12, 2);
+                    g2.fillRect(gx + 22, gy + 41, 16, 2);
+                    g2.fillRect(gx + 34, gy + 34, 10, 2);
+                    g2.setColor(new Color(148, 122, 72, 68));
+                    g2.fillRect(gx + 10, gy + 42, 11, 2);
+                }
                 case RUG_BRAIDED -> { if (atlas.braidedRug != null) g2.drawImage(atlas.braidedRug, gx, gy, 176, 124, null); }
                 case RUG_CRIMSON_OVAL -> { if (atlas.ovalCrimsonRug != null) g2.drawImage(atlas.ovalCrimsonRug, gx, gy, 148, 88, null); }
                 case RUG_CREAM_OVAL -> { if (atlas.creamOvalRug != null) g2.drawImage(atlas.creamOvalRug, gx, gy, 138, 106, null); }
@@ -348,9 +430,10 @@ public final class HD2DRenderer {
                 case INTERIOR_WINDOW -> {
                     int wy = (pr.row + 2) * tile - camY;
                     Composite old = g2.getComposite();
-                    g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.12f));
-                    g2.setColor(new Color(255, 240, 204));
-                    g2.fillPolygon(new Polygon(new int[]{gx + 6, gx + 44, gx + 58, gx + 18}, new int[]{wy, wy, wy + 72, wy + 72}, 4));
+                    float beamAlpha = (map.id == MapId.HANA_CLINIC) ? 0.17f : (map.id == MapId.BRAM_HOME ? 0.09f : 0.13f);
+                    g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, beamAlpha));
+                    g2.setColor(map.id == MapId.BRAM_HOME ? new Color(216, 220, 224) : new Color(255, 228, 176));
+                    g2.fillPolygon(new Polygon(new int[]{gx + 6, gx + 44, gx + 58, gx + 18}, new int[]{wy, wy, wy + 76, wy + 76}, 4));
                     g2.setComposite(old);
                 }
                 default -> {}
@@ -440,7 +523,8 @@ public final class HD2DRenderer {
             final boolean isAlpine = map.id.alpine;
             final boolean emptyRack = (map.id == MapId.BRAM_HOME);
             final boolean onPaved = (map.tiles[pr.col][pr.row] == 9 || map.tiles[pr.col][pr.row] == 3);
-            renderQueue.add(new DrawableItem(pr.sortY, () -> drawProp(g2, pr, fCamX, fCamY, tile, timeSec, isAlpine, emptyRack, onPaved)));
+            final MapId fMapId = map.id;
+            renderQueue.add(new DrawableItem(pr.sortY, () -> drawProp(g2, pr, fCamX, fCamY, tile, timeSec, isAlpine, emptyRack, onPaved, fMapId, veyrBarred)));
         }
 
         // NPCs
@@ -503,10 +587,12 @@ public final class HD2DRenderer {
             g2.fillRect(cx - 1, cy - 1, 2, 2);
         }
 
-        // 5. Volumetric Lighting (gradually shifts cooler as Bram leans on violence!)
+        // 5. Volumetric Lighting (shifts colder & bars Veyr house shutters on Force runs!)
         BufferedImage glowImg = (coldness >= 0.55f) ? coldLanternGlow : lanternGlow;
         for (WorldProp pr : map.props) {
             if (pr.emitsWarmLight()) {
+                if (veyrBarred && (pr.kind == PropKind.HOUSE_SNOW_TIMBER || pr.kind == PropKind.HOUSE_SNOW_SLATE)) continue;
+                if (map.id == MapId.BRAM_HOME && pr.kind == PropKind.STONE_FIREPLACE) continue; // Cold unlit hearth!
                 int lx = pr.col * tile - camX + (pr.kind.name().startsWith("HOUSE") ? tile * 2 : tile / 2);
                 int ly = pr.row * tile - camY + (pr.kind.name().startsWith("HOUSE") ? tile * 3 : tile / 2);
                 float flicker = (pr.kind == PropKind.BONFIRE || pr.kind == PropKind.IRON_BRAZIER)
@@ -607,8 +693,13 @@ public final class HD2DRenderer {
             g2.fillRect(0, 0, screenW, screenH);
         }
 
-        // Alpine Snowfall on mountain maps; warm drifting embers ONLY if map actually has lowland fire!
-        particles.draw(g2, map.fogDensity, map.hasWarmFire(), map.id.alpine && !map.interior);
+        if (map.id == MapId.HANA_CLINIC) {
+            // Warm amber daylight bloom over Hana's pale clinic boards to highlight her quiet absence & desk clues
+            g2.drawImage(lanternGlow, 3 * tile - camX - 70, 4 * tile - camY - 56, 196, 196, null);
+            g2.drawImage(lanternGlow, 9 * tile - camX - 70, 4 * tile - camY - 56, 196, 196, null);
+        }
+        // Alpine Snowfall on mountain maps; warm drifting embers ONLY if map has active lit fire!
+        particles.draw(g2, map.fogDensity, map.hasWarmFire() && map.id != MapId.BRAM_HOME, map.id.alpine && !map.interior);
 
         // Octopath HD-2D tilt-shift depth-of-field edge bands
         g2.setPaint(new GradientPaint(0, 0, new Color(12, 13, 16, 168), 0, 114, new Color(12, 13, 16, 0)));
@@ -617,7 +708,7 @@ public final class HD2DRenderer {
         g2.fillRect(0, screenH - 128, screenW, 128);
     }
 
-    private void drawProp(Graphics2D g2, WorldProp pr, int camX, int camY, int tile, float timeSec, boolean alpine, boolean emptyRack, boolean onPaved) {
+    private void drawProp(Graphics2D g2, WorldProp pr, int camX, int camY, int tile, float timeSec, boolean alpine, boolean emptyRack, boolean onPaved, MapId mapId, boolean veyrBarred) {
         int px = pr.col * tile - camX;
         int py = pr.row * tile - camY;
         switch (pr.kind) {
@@ -727,22 +818,24 @@ public final class HD2DRenderer {
                 }
             }
             case HOUSE_TIMBER, HOUSE_CLINIC, HOUSE_TAVERN, HOUSE_SNOW_TIMBER, HOUSE_SNOW_SLATE -> {
+                boolean isSnowHouse = (pr.kind == PropKind.HOUSE_SNOW_TIMBER || pr.kind == PropKind.HOUSE_SNOW_SLATE);
                 BufferedImage house = switch (pr.kind) {
                     case HOUSE_CLINIC -> atlas.houseClinic;
                     case HOUSE_TAVERN -> atlas.houseTavern;
-                    case HOUSE_SNOW_TIMBER -> atlas.houseSnowTimber;
-                    case HOUSE_SNOW_SLATE -> atlas.houseSnowSlate;
+                    case HOUSE_SNOW_TIMBER -> (veyrBarred && atlas.houseSnowTimberBarred != null) ? atlas.houseSnowTimberBarred : atlas.houseSnowTimber;
+                    case HOUSE_SNOW_SLATE  -> (veyrBarred && atlas.houseSnowSlateBarred != null)  ? atlas.houseSnowSlateBarred  : atlas.houseSnowSlate;
                     default -> atlas.houseTimber;
                 };
                 int hw = tile * 5;
                 int hh = tile * 4 + 28;
                 g2.setColor(new Color(10, 10, 12, 104));
                 g2.fillRect(px + 14, py + tile * 4 - 10, hw - 22, 18);
-                // Soft warm amber light spill beneath occupied cottage windows
-                if (pr.kind != PropKind.HOUSE_SNOW_SLATE) {
-                    g2.setColor(new Color(246, 198, 114, 34));
-                    g2.fillOval(px + 28, py + tile * 4 - 4, 58, 22);
-                    g2.fillOval(px + hw - 86, py + tile * 4 - 4, 58, 22);
+                // Warm amber window light spills on snow/cobble — extinguished when Veyr bars its shutters on Force runs!
+                if (!(isSnowHouse && veyrBarred)) {
+                    int spillAlpha = (pr.kind == PropKind.HOUSE_SNOW_SLATE) ? 26 : (isSnowHouse ? 38 : 34);
+                    g2.setColor(new Color(246, 198, 114, spillAlpha));
+                    g2.fillOval(px + 26, py + tile * 4 - 4, 62, 24);
+                    g2.fillOval(px + hw - 88, py + tile * 4 - 4, 62, 24);
                 }
                 g2.drawImage(house, px, py - 24, hw, hh, null);
                 // Real animated PVFX chimney smoke drifting softly over occupied lowland roofs!
@@ -786,12 +879,16 @@ public final class HD2DRenderer {
                 }
             }
             case STONE_FIREPLACE -> {
-                // 100% Real Pixel Chimney + Animated Glowing Cast-Iron Hearth Stove (ZERO flat orange circle!)
+                // Bram's cottage keeps a cold unlit hearth (quiet penance); tavern/clinic/infirmary burn live embers!
                 g2.setColor(new Color(10, 8, 6, 118));
                 g2.fillOval(px + 10, py + 48, 48, 16);
-                if (atlas.hearthChimney != null) g2.drawImage(atlas.hearthChimney, px + 16, py - 24, 36, 62, null);
-                BufferedImage sf = atlas.ironBrazierFrames[((int) (timeSec * 6)) % atlas.ironBrazierFrames.length];
-                g2.drawImage(sf, px + 10, py - 4, 48, 64, null);
+                if (mapId == MapId.BRAM_HOME && atlas.coldHearth != null) {
+                    g2.drawImage(atlas.coldHearth, px, py - 24, 68, 84, null);
+                } else {
+                    if (atlas.hearthChimney != null) g2.drawImage(atlas.hearthChimney, px + 16, py - 24, 36, 62, null);
+                    BufferedImage sf = atlas.ironBrazierFrames[((int) (timeSec * 6)) % atlas.ironBrazierFrames.length];
+                    g2.drawImage(sf, px + 10, py - 4, 48, 64, null);
+                }
             }
             case APOTHECARY_DESK -> {
                 if (atlas.apothecaryDesk != null) {

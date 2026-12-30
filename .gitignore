@@ -23,8 +23,9 @@ desktop.ini
 .classpath
 .project
 
-# Raw uncompacted third-party asset download packs (5.6 GB local working originals)
+# Raw uncompacted third-party asset download packs (excluded from build.bat & Git)
 # Anchored to root so self-contained resources/ is 100% tracked
+/_raw_assets/
 /Pixel Crawler - Free Pack (Exterior 0.1)/
 /craftpix-net-*/
 /main-characters-home-free-top-down-pixel-art-asset/
