@@ -140,8 +140,8 @@ public final class DialogueUI {
         if (s.contains("courier") || s.contains("henrik") || s.contains("คนส่งสาร") || s.contains("เฮนริก")) {
             return atlas.actors.get("tavern_b").idleRight[f % 4];
         }
-        if (s.contains("voss") || s.contains("วอสส์")) return atlas.actors.get("voss").idleLeft[f % 4];
-        if (s.contains("lookout") || s.contains("ยามตรวจ")) return atlas.actors.get("militia").idleLeft[f % 4];
+        if (s.contains("voss") || s.contains("วอสส์")) return atlas.actors.get("rogue").idleLeft[f % 4];
+        if (s.contains("lookout") || s.contains("ยามตรวจ")) return atlas.actors.get("orc_rogue").idleLeft[f % 4];
         if (s.contains("dain") || s.contains("เดน")) return atlas.actors.get("knight").idleLeft[f % 4];
         if (s.contains("soren") || s.contains("โซเรน")) return atlas.actors.get("soren").idleLeft[f % 4];
         if (s.contains("prowler") || s.contains("มือมีด") || s.contains("นักซุ่ม")) return atlas.actors.get("skel_rogue").idleLeft[f % 4];

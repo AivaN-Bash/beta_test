@@ -540,7 +540,7 @@ public final class StoryScript {
     public static EnemyUnit createEnemy(String enemyId) {
         return switch (enemyId) {
             case "voss" -> new EnemyUnit(
-                "voss", "VOSS", "Bridge Guard", "voss", true, false,
+                "voss", "VOSS", "Bridge Guard", "rogue", true, false,
                 76, 13, 6, 11, 44,
                 EnumSet.of(DamageType.BLUNT, DamageType.CHIME),
                 EnumSet.of(DamageType.PIERCE),
@@ -640,7 +640,7 @@ public final class StoryScript {
             );
 
             case "ration_lookout" -> new EnemyUnit(
-                "ration_lookout", "RATION LOOKOUT", "Veyr Militia", "militia", false, false,
+                "ration_lookout", "RATION LOOKOUT", "Veyr Militia", "orc_rogue", false, false,
                 68, 14, 7, 13, 36,
                 EnumSet.of(DamageType.EMBER, DamageType.SLASH),
                 EnumSet.of(DamageType.BLUNT),

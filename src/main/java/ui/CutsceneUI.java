@@ -377,9 +377,9 @@ public final class CutsceneUI {
         g2.setColor(new Color(8, 7, 6, 140));
         g2.fillOval(x + 300, y + 332, 74, 18);
         g2.drawImage(atlas.battleIdle[f % atlas.battleIdle.length], x + 254, y + 220, 164, 164, null);
-        SpriteAtlas.AnimSet voss = atlas.actors.get("voss");
-        g2.fillOval(x + w - 386, y + 332, 76, 18);
-        g2.drawImage(voss.idleLeft[f % voss.idleLeft.length], x + w - 428, y + 220, 164, 164, null);
+        SpriteAtlas.AnimSet voss = atlas.actors.get("rogue");
+        g2.fillOval(x + w - 394, y + 332, 92, 20);
+        g2.drawImage(voss.idleLeft[f % voss.idleLeft.length], x + w - 418, y + 214, 142, 142, null);
 
         drawSnowflakes(g2, x, y, w, h, 36);
     }
