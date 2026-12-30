@@ -526,7 +526,7 @@ public final class GamePanel extends JPanel implements Runnable {
         }
         if (wp.requiresUnlock && !story.unlockedMaps.contains(wp.targetMap)) {
             sound.playSfx("denied");
-            dialogueUI.start(List.of(new DialogueNode(Loc.t("Frost-Weir Seal", "ผนึกเขื่อนเหมันต์"),
+            dialogueUI.start(List.of(new DialogueNode(Loc.t("Frost-Weir Seal", "ผนึกประตูน้ำเหมันต์"),
                 Loc.t("Frozen mist and iron ward bars seal the pass toward " + wp.label + ". Settle what holds this checkpoint first.",
                       "ไอหมอกเยือกแข็งและลูกกรงเหล็กปิดทางสู่ " + Loc.waypointName(wp.label) + " ไว้ ต้องสะสางผู้คุมด่านนี้ให้เรียบร้อยก่อน"), null)));
             activeNpcId = null;

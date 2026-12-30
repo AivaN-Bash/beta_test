@@ -125,7 +125,7 @@ public final class WorldMapUI {
             ? Loc.t("[W/S] Choose Region   [SPACE] Travel to " + sel.title + "   [ESC / M] Close Map",
                     "[W/S] เลือกพื้นที่   [Z / SPACE] เดินทางไป" + Loc.mapTitle(sel) + "   [ESC / M] ปิดแผนที่")
             : Loc.t("Sealed by the Frost-Weir. Claim the iron ward key ahead to open this pass.   [ESC / M] Close",
-                    "ถูกเขื่อนผนึกเหมันต์ปิดทางไว้ ต้องหากุญแจผนึกข้างหน้ามาเปิดก่อน   [ESC / M] ปิด"),
+                    "ถูกประตูน้ำเหมันต์ปิดทางไว้ ต้องหากุญแจผนึกข้างหน้ามาเปิดก่อน   [ESC / M] ปิด"),
             36, h - 16);
     }
 }

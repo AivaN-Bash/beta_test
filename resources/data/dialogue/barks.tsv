@@ -1,8 +1,11 @@
 NODE_ID	SPEAKER	CONDITION_EXPR	NEXT_ID	TEXT_EN	TEXT_TH
-BARK_VOSS_MID	voss	MIDFIGHT	-	"My stove went dead Tuesday... I'm not letting anyone haul that last coal away!"	"เตาไฟที่บ้านกูดับตั้งแต่วันอังคารแล้วโว้ย... ใครหน้าไหนก็อย่าหวังมาแตะลังถ่านกูเด็ดขาด!"
-BARK_MARTA_MID	marta	MIDFIGHT	-	"She's seven years old and burning up in the loft... What would you have done?!"	"ลูกฉันเพิ่งเจ็ดขวบ ไข้ขึ้นตัวร้อนจี๋อยู่บนโรงฟาง... ถ้าเป็นแก แกจะทำยังไงล่ะวะ?!"
-BARK_DAIN_MID	dain	MIDFIGHT	-	"Look at your hands, Bram—scarred from ropes, not swords. Why couldn't I wash Kalt off too?"	"ดูมือมึงดิบราม—มีแต่รอยเชือก ไม่ใช่รอยดาบ แล้วทำไมกูถึงล้างคาลท์ออกจากหัวไม่ได้แบบมึงวะ?"
-BARK_SOREN_MID	soren	MIDFIGHT	-	"I read your journal till the ink faded. Every move you know is on those pages—except why you ran."	"ผมอ่านสมุดคุณจนหมึกจาง ทุกกระบวนท่าของคุณอยู่ในนั้นหมด—ยกเว้นเหตุผลเดียว ว่าคืนนั้นคุณวิ่งหนีไปทำไม"
-BARK_BRACE_WIN	system	BRACE	-	Perfect Brace! Turned the blow aside and threw them off balance!	ตั้งรับสมบูรณ์แบบ! ปัดแรงฟาดออกจนอีกฝ่ายเสียจังหวะ!
-BARK_SOREN_PARRY	soren	PARRY	-	"Chapter two, line four. I practiced your parries before I was thirteen."	"บทที่สอง บรรทัดที่สี่ ผมซ้อมปัดท่านี้ของคุณมาตั้งแต่อายุยังไม่สิบสาม"
-BARK_SOREN_WEAK	soren	WEAK	-	"Ugly street-fighting... That wasn't in the notebook."	"ลูกไม้สู้ข้างถนน... ในสมุดไม่มีท่านี้เลยนะ"
+BARK_VOSS_HOSTILE	VOSS	TRUST==0	END	Stay back! The pass is shut!	ถอยไป! ช่องเขานี้ปิดตายแล้ว!
+BARK_VOSS_SOFT	VOSS	TRUST>=2	END	...If that coal gets wet, my kids freeze tonight.	...ถ้าถ่านนั่นเปียก คืนนี้ลูกฉันแข็งตายแน่
+BARK_WOLF_TELL	BEAST	STATE==SHAKEN	END	[Ears pinned flat. Its eyes dart back toward the stone den.]	[หูของมันลู่ลง แววตาเหลือบมองกลับไปทางโพรงหิน]
+BARK_VOSS_MID	voss	MIDFIGHT	-	"My stove died Tuesday... Hands off that coal!"	"เตาที่บ้านดับแล้ว... ห้ามแตะลังถ่านข้า!"
+BARK_MARTA_MID	marta	MIDFIGHT	-	"She's seven and burning up! What would you do?!"	"ลูกฉันเพิ่งเจ็ดขวบ ไข้ขึ้นสูง... แกจะทำไง?!"
+BARK_DAIN_MID	dain	MIDFIGHT	-	"Rope scars, not steel... How'd you wash Kalt off, Chief?"	"รอยเชือกไม่ใช่รอยดาบ... ล้างคาลท์ออกได้ไง หัวหน้า"
+BARK_SOREN_MID	soren	MIDFIGHT	-	"Every move's in your Ledger—except why you ran."	"ทุกท่าอยู่ในสมุดคุณ... ยกเว้นว่าทำไมถึงหนี"
+BARK_BRACE_WIN	system	BRACE	-	Timed Brace! Blow deflected—enemy Exposed!	ตั้งรับเป๊ะ! ปัดแรงฟาดออก—ศัตรูเสียหลัก!
+BARK_SOREN_PARRY	soren	PARRY	-	"Chapter two, line four. Memorized it at twelve."	"บทที่สอง บรรทัดสี่... ฉันจำได้ตั้งแต่สิบสอง"
+BARK_SOREN_WEAK	soren	WEAK	-	"Ugly street tricks... Not in your Ledger."	"ลูกไม้ข้างถนน... ไม่มีในสมุดของคุณเลยนะ"

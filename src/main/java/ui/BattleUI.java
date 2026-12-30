@@ -386,7 +386,7 @@ public final class BattleUI {
             : (e.counterStance || e.ironGuard ? Theme.WEAK_RED
             : (e.baitOpening ? Theme.GOLD : Theme.TAUPE)));
         String statusTag = e.offBalance
-            ? Loc.t("OFF BALANCE (TALK+)", "เสียจังหวะ (คุยแรงขึ้น!)")
+            ? Loc.t("EXPOSED (TALK+)", "เสียหลัก (คุยแรงขึ้น!)")
             : (e.crackedTurns > 0
                 ? Loc.t("CRACKED (" + e.crackedTurns + "t)", "การ์ดแตก (" + e.crackedTurns + " เทิร์น)")
                 : (e.counterStance ? Loc.t("COUNTER READY", "พร้อมสวนกลับ!")
@@ -711,24 +711,27 @@ public final class BattleUI {
 
         if (subMenu == SubMenu.ROOT) {
             boolean spareReady = eng.enemy.canLayArms();
+            String mercyLbl = eng.enemy.humanBoss
+                ? Loc.t("Offer Mercy", "วางอาวุธเถอะ")
+                : Loc.t("Offer Mercy", "ปล่อยมันไป");
             String[][] items = {
-                {Loc.t("Attack", "โจมตี"), "slash",
-                    Loc.t("Fast weapon strike (lowers Calm). Watch out if enemy has Counter Ready!",
-                          "ฟันตรงๆ รวดเร็ว (ลดใจนิ่ง) ระวังถ้าศัตรูขึ้นสถานะ 'พร้อมสวนกลับ!'")},
-                {spareReady ? Loc.t("Offer Mercy", "ไว้ชีวิต") : Loc.t("Talk", "พูดคุย"), "hand",
-                    spareReady ? Loc.t("Their guard fell — end this peacefully without blood!",
-                                       "เขายอมลดอาวุธลงแล้ว — จบศึกนี้แบบไม่นองเลือดได้เลย!")
-                               : Loc.t("Read their posture and speak honestly to lower their guard.",
-                                       "สังเกตท่าทีแล้วเลือกคำพูดที่ตรงใจ เพื่อทลายกำแพงในใจเขา")},
+                {Loc.t("Attack", "ตั้งคมดาบ"), "slash",
+                    Loc.t("Blade Stance: Fast strike (lowers Calm). Watch out if enemy has Counter Ready!",
+                          "ตั้งคมดาบ: ฟันตรงๆ รวดเร็ว (ลดใจนิ่ง) ระวังถ้าศัตรูขึ้น 'พร้อมสวนกลับ!'")},
+                {spareReady ? mercyLbl : Loc.t("Talk", "เปิดใจรับฟัง"), "hand",
+                    spareReady ? Loc.t("Guard lowered — end this peacefully without blood!",
+                                       "ลดอาวุธลงแล้ว — จบศึกนี้แบบไม่นองเลือดได้เลย")
+                               : Loc.t("Open Hands: Read posture & speak honestly to lower their guard.",
+                                       "มือเปล่า — เปิดใจรับฟังและเลือกคำพูดตรงใจเพื่อทลายกำแพงอีกฝ่าย")},
                 {Loc.t("Skills", "ทักษะ"), "chime",
                     Loc.t("Use special skills! Hit WEAK icons to deal big damage & crack enemy Guard.",
-                          "ใช้ทักษะพิเศษ! ซัดให้ตรงไอคอนจุดอ่อนเพื่อสร้างดาเมจหนักและทำให้การ์ดแตก")},
-                {Loc.t("Guard / Item", "ตั้งการ์ด / ยา"), "shield",
+                          "ใช้ทักษะพิเศษ ซัดตรงไอคอนจุดอ่อนให้การ์ดแตก")},
+                {Loc.t("Guard / Item", "มือเปล่า / ยา"), "shield",
                     eng.canFlee
-                        ? Loc.t("Block heavy blows (+12 SP), drink Tonic, or Flee wild fight.",
-                                "ตั้งการ์ดรับท่าหนัก (+12 SP), ดื่มยาต้มลดไข้ หรือหนีจากการปะทะในพงหญ้า")
-                        : Loc.t("Block heavy blows (+12 SP) or drink Hana's Fever-Bark Tonic.",
-                                "ตั้งการ์ดรับท่าหนัก (+12 SP) หรือดื่มยาต้มเปลือกหลิวของฮานะ")}
+                        ? Loc.t("Open Hands Guard (-65% dmg, Timed Brace -80%), Tonic, or Flee.",
+                                "ตั้งรับมือเปล่า (-65% ดาเมจ, ตั้งรับจังหวะเป๊ะ -80%), ดื่มยา หรือถอย")
+                        : Loc.t("Open Hands Guard (-65% dmg, Timed Brace -80%) or drink Fever-Bark Tonic.",
+                                "ตั้งรับมือเปล่า (-65% ดาเมจ, ตั้งรับจังหวะเป๊ะ -80%) หรือดื่มยาต้มลดไข้")}
             };
             Theme.drawMedievalPanel(g2, mx, my, mw, 172, true);
             for (int i = 0; i < items.length; i++) {

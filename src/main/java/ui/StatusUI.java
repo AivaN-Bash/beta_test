@@ -137,7 +137,7 @@ public final class StatusUI {
         } else if (nearWp != null) {
             boolean locked = nearWp.requiresUnlock && nearWp.targetMap != null && !st.unlockedMaps.contains(nearWp.targetMap);
             String wpName = Loc.waypointName(nearWp.label);
-            if (locked) prompt = Loc.t("Sealed by Frost-Weir — ", "ถูกผนึกด้วยเขื่อนเหมันต์ — ") + wpName;
+            if (locked) prompt = Loc.t("Sealed by Frost-Weir — ", "ถูกผนึกด้วยประตูน้ำเหมันต์ — ") + wpName;
             else if (nearWp.label.contains("(ENTER)")) prompt = Loc.t("Enter ", "เข้าไปใน ") + wpName;
             else if (nearWp.label.contains("(EXIT)")) prompt = Loc.t("Step Outside to ", "ออกไปข้างนอก: ") + wpName;
             else prompt = Loc.t("Travel to ", "เดินทางไปยัง ") + wpName;
@@ -371,7 +371,7 @@ public final class StatusUI {
             {"voss", Loc.t("Voss — Frozen Gorge Bridge (Key #1)", "วอสส์ — สะพานโกรกธารน้ำแข็ง (กุญแจ #1)")},
             {"marta", Loc.t("Marta — Veyr Granary Yard (Key #2)", "มาร์ตา — ลานยุ้งฉางเวียร์ (กุญแจ #2)")},
             {"dain", Loc.t("Capt. Dain — Veyr Old Barracks (Key #3)", "กัปตันเดน — ค่ายทหารเก่าเวียร์ (กุญแจ #3)")},
-            {"soren", Loc.t("Soren — The Sluice Bridge", "โซเรน — สะพานเขื่อนเหมันต์")}
+            {"soren", Loc.t("Soren — The Sluice Bridge", "โซเรน — สะพานประตูน้ำเหมันต์")}
         };
         int y = 276;
         for (String[] r : rows) {

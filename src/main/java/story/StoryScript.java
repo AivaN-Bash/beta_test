@@ -40,7 +40,7 @@ public final class StoryScript {
                 lines.add(new DialogueNode(t("Frostbitten Courier", "คนส่งสารตัวแข็ง"),
                     d("ACT1_COURIER_03",
                       "Veyr's frozen solid. Some pale kid up in the Keep locked the Frost-Weir with three iron ward keys. Your doctor woman—Hana—saw the coin at dawn and marched straight up the pass alone.",
-                      "เวียร์โดนแช่แข็งตายทั้งเมืองแล้ว มีไอ้เด็กหน้าซีดอยู่บนป้อมล็อกเขื่อนผนึกเหมันต์ด้วยกุญแจสามดอก หมอผู้หญิงของเอ็ง—ฮานะน่ะ—พอเห็นเหรียญนี้ตอนเช้ามืดก็เดินดุ่มๆ ขึ้นเขาไปคนเดียวเลย"), "m_confirm"));
+                      "เวียร์โดนแช่แข็งทั้งเมืองแล้ว มีเด็กหน้าซีดล็อกประตูน้ำเหมันต์ไว้... หมอฮานะเห็นเหรียญก็เดินขึ้นเขาไปคนเดียวเลย"), "m_confirm"));
                 lines.add(new DialogueNode(t("Frostbitten Courier", "คนส่งสารตัวแข็ง"),
                     d("ACT1_COURIER_04",
                       "Told me to keep my coat dry and stay off the ice. If you're going after her, take the extra fever-bark tonic she dropped by the pier.",
@@ -92,17 +92,21 @@ public final class StoryScript {
                     }
                 } else {
                     lines.add(new DialogueNode(t("Voss (Bridge Guard)", "วอสส์ (ยามเฝ้าสะพาน)"),
-                        t("Bridge is closed! Rule One—nobody climbs into Veyr without a tally stamp!",
-                          "สะพานปิดโว้ย! กฎข้อหนึ่ง—ห้ามใครหน้าไหนขึ้นไปเวียร์ถ้าไม่มีตราผ่านทาง!"), "m_shout"));
+                        d("ACT1_VOSS_01",
+                          "Stop right there! Bridge is closed—Rule One, nobody climbs into Veyr!",
+                          "หยุดอยู่ตรงนั้น! สะพานปิดแล้ว... กฎข้อที่หนึ่ง ห้ามใครข้ามขึ้นเวียร์!"), "m_shout"));
                     lines.add(new DialogueNode(t("Bram", "บราม"),
-                        t("Lowland woman came up here at dawn carrying a healer's satchel. Dark hair, wool scarf. Did she cross?",
-                          "มีผู้หญิงจากเมืองล่างสะพายย่ามยาขึ้นมาตอนเช้ามืด ผมดำ พันผ้าพันคอขนสัตว์ เธอข้ามไปหรือยัง"), "m_confirm"));
+                        d("ACT1_VOSS_02",
+                          "Lowland healer came up at dawn with a canvas satchel. Did she cross?",
+                          "หมอผู้หญิงจากเมืองล่างสะพายย่ามขึ้นมาตอนฟ้าสาง... เธอข้ามไปหรือยัง"), "m_confirm"));
                     lines.add(new DialogueNode(t("Voss (Bridge Guard)", "วอสส์ (ยามเฝ้าสะพาน)"),
-                        t("Turn around, ferryman! I've got orders—and you aren't coming near that stack behind me!",
-                          "กลับไปซะไอ้คนแจวเรือ! กูทำตามคำสั่ง—แล้วก็อย่าสะเออะเข้ามาใกล้ของข้างหลังกูเด็ดขาด!"), "m_refusal"));
+                        d("ACT1_VOSS_03",
+                          "Turn back, ferryman! And stay away from that crate behind me—coal gets wet, my kids freeze.",
+                          "ถอยกลับไปซะ! อย่าเฉียดลังข้างหลังข้าเด็ดขาด... ถ่านนั่นเปียกไม่ได้"), "m_refusal"));
                     lines.add(new DialogueNode(t("Bram", "บราม"),
-                        t("(Purple knuckles. Shivering in a thin vest. He isn't guarding the bridge for glory—he's standing between me and one dry crate of coal.)",
-                          "(ข้อนิ้วม่วงคล้ำ เสื้อกั๊กบางเฉียบสั่นงกๆ เขาไม่ได้เฝ้าสะพานเพราะภักดีหรอก—เขากำลังขวางฉันกับลังถ่านหินแห้งข้างหลังต่างหาก)"), null));
+                        d("ACT1_VOSS_04",
+                          "(Purple knuckles. Shivering in a thin vest. He's guarding one dry crate of coal, not a border.)",
+                          "(ข้อนิ้วเขียวม่วง เสื้อบางเฉียบ... เขาไม่ได้เฝ้าด่าน แต่เฝ้าลังถ่านแห้งให้ที่บ้าน)"), null));
                     String vossVoice = StoryDataLoader.sceneClassVoice("voss_npc", p.playerClass);
                     lines.add(new DialogueNode(t("Bram", "บราม"),
                         !vossVoice.isEmpty() ? vossVoice : t("(Keep steady. Read his grip first.)", "(ตั้งสติ อ่านมือเขาก่อน)"),
@@ -199,11 +203,11 @@ public final class StoryScript {
                 if (st.isBossResolved("dain")) {
                     if (st.bossOutcomes.get("dain") == StoryState.BossOutcome.SPARED) {
                         lines.add(new DialogueNode(t("Capt. Dain", "กัปตันเดน"),
-                            t("Hands still steady, even after five winters on a river rope. Keep gate's right behind me, Bram.",
-                              "มือยังนิ่งเหมือนเดิมเลยนะมึง ขนาดไปจับเชือกเรือมาตั้งห้าปี ประตูป้อมอยู่ข้างหลังกูนี่แหละ บราม"), "m_confirm"));
+                            t("Hands still steady, even after five winters on a river rope. Keep gate's right behind me, Chief.",
+                              "มือยังนิ่งเหมือนเดิมเลยนะ... หัวหน้า ขนาดไปจับเชือกเรือมาตั้งห้าปี ประตูป้อมอยู่ข้างหลังผมนี่แหละ"), "m_confirm"));
                         lines.add(new DialogueNode(t("Capt. Dain", "กัปตันเดน"),
-                            t("And listen—the boy up there isn't screaming or foaming at the mouth. He's cold, sleepless, and quoting your old notebook word for word. That's the scariest part.",
-                              "ฟังกูนะ—ไอ้เด็กข้างบนมันไม่ได้คลั่งกรี๊ดน้ำลายฟูมปากหรอก แม่งเย็นเฉียบ ไม่ยอมนอน แล้วนั่งท่องสมุดเก่าของมึงเป๊ะทุกคำ... นั่นแหละที่น่ากลัวเหี้ยๆ"), "m_farewell"));
+                            t("And listen—the boy up there isn't screaming or mad. He's cold, sleepless, and quoting your old ledger word for word.",
+                              "ฟังผมนะหัวหน้า... เด็กข้างบนไม่ได้คลั่งโวยวายหรอก แต่มันเย็นเฉียบ อดนอน แล้วนั่งท่องสมุดบัญชีแห่งคัลต์เป๊ะทุกคำ"), "m_farewell"));
                     } else {
                         lines.add(new DialogueNode(t("Barracks Gate", "ประตูค่ายทหาร"),
                             t("Dain's iron ward key and a half-empty flask rest in the trampled snow. The path to Veyr Keep stands unbarred.",
@@ -211,24 +215,26 @@ public final class StoryScript {
                     }
                 } else {
                     String opener = st.spokenMemories.contains("marta_tonic")
-                        ? t("Heard someone gave Marta fever-bark instead of breaking her door. Didn't figure that'd be you—till I saw those scarred knuckles.",
-                            "ได้ยินว่ามีคนเอายาลดไข้ให้มาร์ตาแทนที่จะพังประตูยุ้งฉาง ไม่นึกเลยว่าจะเป็นมึง—จนเห็นรอยแผลเป็นตรงสันหมัดนั่นแหละ")
-                        : t("Hold it right there. Wait... I know that walk. And I know those rope-scarred knuckles.",
-                            "เฮ้ย หยุดตรงนั้นก่อน... เดี๋ยวนะ กูจำท่าเดินแบบนั้นได้ แล้วก็จำรอยเชือกบาดบนสันหมัดคู่นั้นได้ด้วย");
+                        ? t("Heard someone gave Marta fever-bark instead of breaking her door. Same stride as ever... Chief.",
+                            "ได้ยินว่ามีคนเอายาลดไข้ให้มาร์ตาแทนที่จะพังประตู... จังหวะก้าวเท้ายังเหมือนเดิมไม่มีเปลี่ยนเลยนะ หัวหน้า")
+                        : t("Hold it right there. Same stride... and I know those rope-scarred knuckles, Chief.",
+                            "หยุดตรงนั้นก่อน... จังหวะก้าวเท้ายังเหมือนเดิมไม่มีเปลี่ยนเลยนะ หัวหน้า");
                     lines.add(new DialogueNode(t("Capt. Dain (Barracks Warden)", "กัปตันเดน (ผู้คุมค่ายทหาร)"), opener, "m_greet"));
                     lines.add(new DialogueNode(t("Bram", "บราม"),
                         t("Dain. You were third sergeant at Kalt's east gate. What are you doing locking down a mountain town?",
                           "เดน... นายเคยเป็นจ่ากองสามตรงประตูตะวันออกของคาลท์ มาทำอะไรปิดล้อมเมืองบนเขานี่"), "m_confirm"));
                     lines.add(new DialogueNode(t("Capt. Dain (Barracks Warden)", "กัปตันเดน (ผู้คุมค่ายทหาร)"),
-                        t("Obeying Rule Three—'Make cowards guard the door.' Funny thing, Bram... the commander running this whole siege isn't some northern warlord.",
-                          "ทำตามกฎข้อสามไง—'เอาคนขี้ขลาดมาเฝ้าประตู' เหี้ยเอ๊ย ตลกดีเนอะบราม... ไอ้คนสั่งปิดเมืองทั้งหุบเขาน่ะ ไม่ใช่ขุนศึกหน้าไหนจากแดนเหนือหรอก"), "m_refusal"));
+                        d("ACT2_DAIN_REVEAL_01",
+                          "Same stride as five years ago... Chief. Obeying Rule Three—make cowards guard the door.",
+                          "จังหวะก้าวเท้ายังเหมือนเดิมไม่มีเปลี่ยนเลยนะ... หัวหน้า ผมก็แค่ทำตามกฎข้อสาม"), "m_refusal"));
                     String dainVoice = StoryDataLoader.sceneClassVoice("dain_npc", p.playerClass);
                     if (!dainVoice.isEmpty()) {
                         lines.add(new DialogueNode(t("Bram", "บราม"), dainVoice, null));
                     }
                     lines.add(new DialogueNode(t("Capt. Dain (Barracks Warden)", "กัปตันเดน (ผู้คุมค่ายทหาร)"),
-                        t("It's the dead Kalt captain's boy. Seventeen years old, quoting the notebook you dropped in the mud line by line. Go on—draw steel and put an old dog down.",
-                          "แม่งคือลูกชายของนายกองคาลท์ที่ตายคืนนั้น อายุเพิ่งสิบเจ็ด แต่ท่องสมุดแผนศึกเวรๆ ที่มึงทำตกไว้ในโคลนเป๊ะทุกบรรทัด เอาดิ—ชักดาบออกมาจบๆ เรื่องหมาแก่ตัวนี้ซะที ไอ้สัส!"),
+                        d("ACT2_DAIN_REVEAL_02",
+                          "The kid running this siege is the dead Kalt captain's boy, quoting your dropped ledger word for word. Put an old dog down, Chief.",
+                          "เด็กที่สั่งปิดเมืองคือลูกชายนายกองคาลท์... ท่องสมุดบัญชีแห่งคัลต์ของหัวหน้าเป๊ะทุกคำ ชักดาบจบเรื่องหมาแก่ตัวนี้ซะทีสิ"),
                         "m_shout", null, "dain", false, false, false, false, false));
                 }
             }
@@ -275,70 +281,75 @@ public final class StoryScript {
                 if (!st.spokeToHanaInKeep) {
                     lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
                         d("ACT3_SOREN_GATE_HANA",
-                          "Before we talk across this table, Ledger—walk across the hall to the west infirmary. Your healer's been waiting to tell you what kind of man climbed up my stairs.",
-                          "ก่อนเราจะมานั่งคุยกันบนโต๊ะนี้ เดอะเล็ดเจอร์—เดินข้ามโถงไปห้องพยาบาลฝั่งตะวันตกก่อนสิ หมอของคุณรอจะบอกอยู่ว่าคนแบบไหนที่เพิ่งเดินขึ้นบันไดของผมมา"), "m_greet"));
+                          "Before we sit across this table, Ledger—check the west infirmary. Your healer wants a word first.",
+                          "ก่อนเราจะคุยกันตรงโต๊ะนี้ ผู้คุมบัญชี... แวะห้องพยาบาลฝั่งตะวันตกก่อนสิ หมอของคุณรอคุยอยู่"), "m_greet"));
                     return lines;
                 }
                 st.spokeToSorenInKeep = true;
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
                     d("ACT3_SOREN_01",
-                      "Three iron ward keys. You came up faster than the ledger estimated—though you always were neat about timing, Ledger.",
-                      "กุญแจผนึกครบสามดอก... ขึ้นมาถึงเร็วกว่าที่ผมคำนวณไว้เยอะเลยนะ สมกับเป็น 'เดอะเล็ดเจอร์' ที่ไม่เคยพลาดเรื่องเวลา"), "m_greet"));
+                      "Four hours late... My copy of the Ledger says a lone march takes six if the wind holds.",
+                      "ช้าไปสี่ชั่วโมง... ในสมุดบัญชีแห่งคัลต์เขียนไว้ว่าเดินเดี่ยวใช้แค่หกชั่วโมง ถ้าลมเป็นใจ"), "m_greet"));
                 String sorenVoice = StoryDataLoader.sceneClassVoice("soren_warroom", p.playerClass);
                 if (!sorenVoice.isEmpty()) {
                     lines.add(new DialogueNode(t("Bram", "บราม"), sorenVoice, null));
                 }
                 lines.add(new DialogueNode(t("Bram", "บราม"),
                     d("ACT3_SOREN_02",
-                      "You moved the wooden vanguard markers two inches north. Royal scouts are already past the lowland bend.",
-                      "นายขยับหมากทัพหน้าขึ้นเหนือไปสองนิ้ว หน่วยลาดตระเวนทัพหลวงพ้นโค้งน้ำเมืองล่างมาแล้วสินะ"), "m_confirm"));
+                      "You shifted the wooden vanguard markers two inches north. Royal scouts are past the bend.",
+                      "นายขยับหมากทัพหน้าขึ้นเหนือสองนิ้ว... หน่วยลาดตระเวนทัพหลวงพ้นโค้งน้ำมาแล้ว"), "m_confirm"));
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
                     d("ACT3_SOREN_03",
-                      "Good. You haven't lost your eyes. Eight hundred royal spears marching up the pass before dusk—and a valley town sealed solid under ten feet of frost.",
-                      "ดี ตาคุณยังไม่ทื่อลง หอกทัพหลวงแปดร้อยเล่มกำลังเดินทัพขึ้นมาถึงช่องเขาก่อนพลบค่ำ—ส่วนเมืองในหุบเขาก็ถูกผนึกตายใต้น้ำแข็งหนาสิบฟุต"), "m_confirm"));
+                      "Good. Your eyes haven't dulled. Eight hundred royal spears before dusk—and a valley sealed under ten feet of ice.",
+                      "ดี สายตาคุณยังไม่ทื่อลง... หอกทัพหลวงแปดร้อยเล่มก่อนพลบค่ำ กับหุบเขาที่ถูกผนึกใต้น้ำแข็งสิบฟุต"), "m_confirm"));
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
-                    cold ? t("Word reached the Keep about the blood you left behind on the stairs. My father died believing men like you had limits. You just proved your own notebook right.",
-                             "ข่าวรอยเลือดที่คุณทิ้งไว้ตามขั้นบันไดขึ้นมาถึงป้อมแล้ว พ่อผมตายโดยเชื่อว่าคนอย่างคุณยังมีขีดจำกัด... คุณเพิ่งพิสูจน์เองว่าสมุดของคุณมันถูกทุกบรรทัด")
-                         : t("You kept your hands open on the way up. Interesting move. Let's see how long patience holds when the Frost-Weir drops.",
-                             "คุณแบมือเปล่าเดินขึ้นมาตลอดทางเลยนะ... หมากตานี้น่าสนใจดี มาดูกันว่าความอดทนจะยืนระยะได้แค่ไหน ตอนที่เขื่อนผนึกเหมันต์ถล่มลงมา"),
+                    cold ? t("Word reached the Keep about the blood you left on the stairs. You just proved your own Ledger right.",
+                             "ข่าวรอยเลือดที่คุณทิ้งไว้ตามบันไดขึ้นมาถึงป้อมแล้ว... คุณพิสูจน์เองว่าสมุดบัญชีแห่งคัลต์ถูกทุกบรรทัด")
+                         : t("Open hands all the way up. Let's see how long patience holds when the Frost-Weir drops.",
+                             "คุณเดินมือเปล่าขึ้นมาตลอดทางเลยนะ... มาดูกันว่าความอดทนจะยืนระยะได้แค่ไหน ตอนประตูน้ำเหมันต์ถล่ม"),
                     "m_refusal"));
                 lines.add(new DialogueNode(t("Soren (Commander)", "โซเรน (ผู้บัญชาการ)"),
                     d("ACT3_SOREN_ENDGAME",
-                      "When those horns sound, I drop the sluice—burying the vanguard, Veyr, and myself under glacier ice. Because in your notebook, there is no exit except mutual ruin. Meet me on the Sluice Bridge.",
-                      "ทันทีที่เสียงแตรดังขึ้น ผมจะปล่อยเขื่อนเหมันต์—ฝังทั้งทัพหลวง เมืองเวียร์ และตัวผมเองไว้ใต้ธารน้ำแข็ง เพราะในสมุดของคุณ มันไม่มีทางออกอื่นนอกจากพินาศไปด้วยกัน เจอกันที่สะพานเขื่อนเหมันต์"),
+                      "When those horns sound, I drop the Frost-Weir—vanguard, Veyr, and myself together. Your Ledger left no other exit. Meet me on the Sluice Bridge.",
+                      "ทันทีที่เสียงแตรดัง ฉันจะปล่อยประตูน้ำเหมันต์... ฝังทัพหลวง เมืองเวียร์ และตัวฉันลงพร้อมกัน สมุดของคุณไม่ได้เขียนทางออกอื่นไว้ เจอกันบนสะพาน"),
                     "m_farewell", null, null, false, false, false, true, false));
             }
 
             case "soren_final" -> {
                 if (st.isBossResolved("soren")) {
-                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานเขื่อนเหมันต์"),
+                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานประตูน้ำเหมันต์"),
                         t("Wind rattles the frozen winch chains above the gorge. The valley holds its breath.",
                           "ลมหนาวพัดโซ่กว้านน้ำแข็งสั่นสะท้านเหนือหุบเขา ทั้งหุบเขาราวกับกลั้นลมหายใจ"), null,
                         null, null, false, false, false, false, true));
                 } else if (cold) {
                     lines.add(new DialogueNode(t("Soren (The Ledger's Heir)", "โซเรน (ทายาทสมุดบัญชี)"),
-                        t("Royal horns in the gorge, snow on your collar, and steel already loose under your coat. Every line in your book came true.",
-                          "เสียงแตรทัพหลวงดังในหุบเขา หิมะเกาะปกเสื้อ และคมเหล็กที่พร้อมชักใต้เสื้อโค้ต... ทุกบรรทัดในสมุดของคุณเป็นจริงหมดเลยนะ"), "m_shout"));
+                        d("ACT4_SOREN_COLD_01",
+                          "Horns in the gorge, steel already loose under your coat. Every line in the Ledger came true.",
+                          "เสียงแตรก้องหุบเขา คมดาบพร้อมชักใต้เสื้อโค้ต... ทุกบรรทัดในสมุดบัญชีแห่งคัลต์เป็นจริงหมดแล้ว"), "m_shout"));
                     lines.add(new DialogueNode(t("Soren (The Ledger's Heir)", "โซเรน (ทายาทสมุดบัญชี)"),
-                        t("Draw, Ledger. Show me whether you still remember your own chapters.",
-                          "ชักดาบออกมา เดอะเล็ดเจอร์ ทำให้ผมดูหน่อยว่าคุณยังจำบทเรียนของตัวเองได้มั้ย"), "m_refusal",
+                        d("ACT4_SOREN_COLD_02",
+                          "Draw, Ledger. Show me if you still remember your own chapters.",
+                          "ชักดาบออกมา ผู้คุมบัญชี... ทำให้ฉันดูหน่อยว่าคุณยังจำบทเรียนตัวเองได้ไหม"), "m_refusal",
                         null, "soren", false, false, false, false, false));
                 } else {
                     String butterflyNote = st.sparedWardens() >= 2
-                        ? t("Voss kept his coal. Marta's child broke her fever. Even Dain stayed on his feet. You're trying to rewrite your own rules in the snow.",
-                            "วอสส์ยังเก็บถ่านไว้ได้ ลูกของมาร์ตาไข้ลดลงแล้ว แม้แต่เดนก็ยังไม่ตาย... คุณกำลังพยายามเขียนกฎของตัวเองขึ้นมาใหม่กลางหิมะงั้นเหรอ")
-                        : t("Five winters since Kalt. Five winters I memorized every margin note you left beside my father's body.",
-                            "ห้าฤดูหนาวจากคาลท์ ห้าปีเต็มที่ผมนั่งท่องทุกโน้ตข้างขอบกระดาษที่คุณทำตกไว้ข้างศพพ่อ");
+                        ? d("ACT4_SOREN_WARM_TOWN",
+                            "Voss kept his coal. Marta's girl broke fever. Even Dain stayed standing. Trying to rewrite your own rules?",
+                            "วอสส์ยังเก็บถ่านไว้ได้ ลูกมาร์ตาไข้ลดลงแล้ว แม้แต่เดนก็ยังไม่ตาย... คุณกำลังเขียนกฎของตัวเองใหม่กลางหิมะงั้นเหรอ")
+                        : d("ACT4_SOREN_WARM_DEF",
+                            "Five winters since Kalt. Five winters memorizing every margin note left beside my father.",
+                            "ห้าฤดูหนาวจากคาลท์... ห้าปีเต็มที่ฉันท่องทุกบรรทัดที่คุณทำตกไว้ข้างศพพ่อ");
                     lines.add(new DialogueNode(t("Soren (The Ledger's Heir)", "โซเรน (ทายาทสมุดบัญชี)"), butterflyNote, "m_greet"));
                     lines.add(new DialogueNode(t("Soren (The Ledger's Heir)", "โซเรน (ทายาทสมุดบัญชี)"),
-                        t("Before we finish this—tell me what was on the final page you ripped out in Kalt. What master rule lets someone walk away clean?",
-                          "ก่อนเราจะจบเรื่องนี้—บอกผมมาว่าหน้าสุดท้ายที่คุณฉีกทิ้งที่คาลท์เขียนว่าอะไร มีสุดยอดกฎข้อไหนที่ทำให้คนอย่างคุณเดินหนีออกมาได้แบบมือสะอาด?"),
+                        d("ACT4_SOREN_QUESTION",
+                          "Tell me what was on the torn final page. What master rule lets you walk away clean?",
+                          "บอกฉันมา... หน้าสุดท้ายที่คุณฉีกทิ้งเขียนว่าอะไร กฎข้อไหนที่ทำให้เดินหนีไปได้แบบมือสะอาด"),
                         "m_refusal",
                         new String[]{
                             t("01  \"There was no master rule, Soren. The last page was blank—I ran because I couldn't stomach myself.\"",
-                              "01  \"ไม่มีกฎลับอะไรหรอก โซเรน หน้าสุดท้ายมันว่างเปล่า—ฉันวิ่งหนีเพราะรับตัวเองไม่ได้ต่างหาก\""),
+                              "01  \"ไม่มีกฎลับอะไรหรอก โซเรน... หน้าสุดท้ายมันว่างเปล่า ฉันวิ่งหนีเพราะรับตัวเองไม่ได้\""),
                             t("02  \"Put the sword down first. None of that matters if we freeze this town.\"",
-                              "02  \"วางดาบลงก่อนเถอะ เรื่องพวกนั้นมันไม่มีความหมายหรอกถ้าเราปล่อยให้เมืองนี้แข็งตาย\"")
+                              "02  \"วางดาบลงก่อนเถอะ เรื่องพวกนั้นไม่สำคัญเลยถ้าปล่อยให้เมืองนี้แข็งตาย\"")
                         },
                         "soren", false, false, false, false, false));
                 }
@@ -355,11 +366,11 @@ public final class StoryScript {
 
             case "pier_peddler" -> {
                 lines.add(new DialogueNode(t("Nora (Market Stall)", "โนรา (แม่ค้าลานตลาด)"),
-                    t("Hana stopped by my stall at first light asking for dried fever-bark. Didn't buy a single bandage.",
-                      "อ้าว พ่อคุณ~ แม่หมอฮานะเพิ่งแวะมาเหมาเปลือกหลิวลดไข้ตั้งแต่ฟ้ายังไม่สางเลยจ้า แปลกตรงที่ไม่แตะผ้าพันแผลสักม้วนเดียว... ทรงนี้เริ่ดอยู่นะ แปลว่าแกไม่ได้ขึ้นเขาไปตีกับใครหรอก"), "f_greet"));
+                    t("North wind's already rolling down, Bram—Hana stopped by at dawn for dried fever-bark and didn't buy a single bandage.",
+                      "ลมเหนือเริ่มลงแล้วนะพี่บราม... เช้ามืดพี่ฮานะแวะมาเหมาเปลือกไม้ลดไข้ไปหมดเลย ไม่แตะผ้าพันแผลสักม้วน ล่ะสิ—แกไม่ได้ขึ้นเขาไปตีกับใครหรอกจ้า"), "f_greet"));
                 lines.add(new DialogueNode(t("Nora (Market Stall)", "โนรา (แม่ค้าลานตลาด)"),
-                    t("If you need breath before heading north, touch the open Ledger stone right beside the town square—it rests your wounds and records your journey.",
-                      "เอ้อ ก่อนขึ้นเหนือแวะแตะแท่นสมุดบันทึกตรงลานกลางหมู่บ้านก่อนนะจ๊ะ เจ๊บอกเลยว่าเริ่ด—พักแผลหายเกลี้ยงแถมเซฟทางไว้ได้ด้วย"), "f_confirm"));
+                    t("Rest your ropes a minute and touch the open Ledger stone in the square—it heals wounds and saves your road.",
+                      "เชือกท่าเรือน่ะพักไว้ก่อนเถอะพี่ แวะแตะแท่นบันทึกกลางลานก่อนนะจ๊ะ พักแผลหายเกลี้ยงแถมเซฟทางไว้ได้ด้วย"), "f_confirm"));
             }
 
             case "tavern_barkeep" -> {
@@ -565,39 +576,42 @@ public final class StoryScript {
             case "soren" -> {
                 if (spared) {
                     boolean townHelps = st.sparedWardens() >= 2;
-                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานเขื่อนเหมันต์"),
+                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานประตูน้ำเหมันต์"),
                         t("Soren's sword point dips toward the ice-slick stone. His left shoulder drops—the exact stairwell stance his father held five winters ago.",
-                          "ปลายดาบของโซเรนค่อยๆ ลดลงสู่หินลื่นน้ำแข็ง ไหล่ซ้ายเขาตกลงเล็กน้อย—ท่าตั้งรับบนบันไดแบบเดียวกับที่พ่อเขาใช้เมื่อห้าฤดูหนาวก่อนเป๊ะ"), null));
+                          "ปลายดาบของโซเรนค่อยๆ ลดลงแตะหินน้ำแข็ง ไหล่ซ้ายเขาตกลงเล็กน้อย—ท่าตั้งรับบนบันไดแบบเดียวกับพ่อเขาเมื่อห้าหน้าหนาวก่อน"), null));
                     if (townHelps) {
                         lines.add(new DialogueNode(t("Upper Winch Housing", "หอกว้านด้านบน"),
-                            t("Heavy iron chains groan above the gorge. Through the snow climb Voss, Marta, and Dain—shoulder to shoulder on the frozen winch wheels, turning the Frost-Weir open without anyone forcing them.",
-                              "โซ่เหล็กขนาดมหึมาลั่นเอี๊ยดเหนือหุบเขา ท่ามกลางพายุหิมะ วอสส์ มาร์ตา และเดนปีนขึ้นไปยืนเคียงไหล่กันบนล้อกว้านน้ำแข็ง ช่วยกันหมุนเปิดประตูน้ำโดยไม่มีใครบังคับ"), "m_confirm"));
+                            d("ACT4_POST_TOWN_WINCH",
+                              "Iron chains groan overhead. Through the snow climb Voss, Marta, and Dain—turning the frozen weir winches together unforced.",
+                              "โซ่เหล็กครางลั่นเหนือหุบเขา... วอสส์ มาร์ตา และเดนปีนฝ่าหิมะขึ้นไปช่วยกันหมุนกว้านประตูน้ำโดยไม่มีใครบังคับ"), "m_confirm"));
                         lines.add(new DialogueNode(t("Soren", "โซเรน"),
-                            t("Soren watches the townsfolk haul together in silence. \"...Your notebook said hungry people only turn on each other. It didn't account for that.\"",
-                              "โซเรนจ้องมองชาวเมืองช่วยกันออกแรงอย่างเงียบงัน \"...สมุดของคุณเขียนไว้ว่าคนหิวโหยมีแต่จะกัดกันเอง มันไม่ได้คำนวณเรื่องนี้ไว้เลย\""), "m_greet"));
+                            t("Soren watches the townsfolk haul together in silence. \"...Your Ledger said hungry people turn on each other. It didn't account for that.\"",
+                              "โซเรนมองชาวเมืองช่วยกันออกแรงอย่างเงียบงัน \"...สมุดบัญชีแห่งคัลต์เขียนไว้ว่าคนหิวโหยจะหักหลังกันเอง ไม่ได้คำนวณเรื่องนี้ไว้เลย\""), "m_greet"));
                     }
                     lines.add(new DialogueNode(t("Bram", "บราม"),
                         st.confessedBlankPage || st.spokenMemories.contains("soren_blank_page")
-                            ? t("\"I didn't spare you at Kalt out of mercy, Soren. I ran because I couldn't stand what I was. And that ripped-out final page wasn't a secret rule—it was blank.\"",
-                                "\"ฉันไม่ได้ไว้ชีวิตนายที่คาลท์เพราะเมตตาหรอก โซเรน ฉันหนีเพราะทนเห็นตัวเองในวันนั้นไม่ได้... แล้วหน้าสุดท้ายที่ฉันฉีกออกก็ไม่ใช่กฎลับอะไรเลย มันว่างเปล่า\"")
+                            ? d("ACT4_POST_CONFESS",
+                                "\"I didn't spare you out of mercy, Soren. I ran because I couldn't stomach myself—and the torn page was blank.\"",
+                                "\"ฉันไม่ได้ไว้ชีวิตนายเพราะเมตตา โซเรน... ฉันหนีเพราะรับตัวเองไม่ได้ และหน้าสุดท้ายมันว่างเปล่า\"")
                             : t("\"Put the blade down, Soren. Let the weir open before the glacier buries everyone down there.\"",
-                                "\"วางดาบลงเถอะ โซเรน ปล่อยให้ประตูน้ำเปิดก่อนที่ธารน้ำแข็งจะฝังทุกคนข้างล่าง\""), "m_confirm"));
+                                "\"วางดาบลงเถอะ โซเรน ปล่อยให้ประตูน้ำเปิดก่อนธารน้ำแข็งจะฝังทุกคนข้างล่าง\""), "m_confirm"));
                     lines.add(new DialogueNode(t("Soren", "โซเรน"),
                         townHelps
-                            ? t("\"Don't expect forgiveness, Bram. My father's still dead.\" Slowly, he lets the worn notebook drop into the rushing meltwater below.",
-                                "\"ไม่ต้องหวังว่าผมจะยกโทษให้หรอกนะ บราม พ่อผมไม่ได้ฟื้นขึ้นมาหรอก\" เขาค่อยๆ ปล่อยสมุดแผนศึกเก่าให้ร่วงลงสู่สายน้ำละลายเบื้องล่าง")
+                            ? t("\"Don't expect forgiveness, Bram. My father's still dead.\" Slowly, he lets the Ledger fall into the meltwater below.",
+                                "\"ไม่ต้องหวังว่าฉันจะยกโทษให้หรอก บราม... พ่อไม่ได้ฟื้นขึ้นมา\" เขาค่อยๆ ปล่อยสมุดบัญชีแห่งคัลต์ร่วงลงสู่สายน้ำละลายเบื้องล่าง")
                             : t("\"You didn't come to save anyone—you just stood there waiting to get hit until you felt clean.\" Soren lowers his blade in quiet disgust.",
-                                "\"คุณไม่ได้คิดจะมาช่วยใครเลย—คุณแค่ยืนรอให้โดนฟันจนกว่าตัวเองจะรู้สึกหายผิด\" โซเรนลดดาบลงด้วยสายตาผิดหวัง"),
+                                "\"คุณไม่ได้คิดจะช่วยใครเลย แค่ยืนรอให้โดนฟันจนกว่าจะรู้สึกหายผิด\" โซเรนลดดาบลงด้วยสายตาผิดหวัง"),
                         "m_farewell", null, null, false, false, false, false, true));
                 } else {
                     lines.add(new DialogueNode(t("Soren", "โซเรน"),
-                        t("Soren slips to one knee in the wind-scoured snow, clutching the bloodied siege journal against his ribs. A quiet, hollow smile crosses his face.",
-                          "โซเรนทรุดเข่าข้างหนึ่งลงกลางหิมะ กอดสมุดแผนศึกเปื้อนเลือดแนบซี่โครงไว้แน่น รอยยิ้มจางๆ ที่ว่างเปล่าผุดขึ้นบนใบหน้า"), "m_death"));
+                        d("ACT4_POST_KILL_01",
+                          "Soren drops to one knee clutching the bloodied ledger. A quiet, hollow smile crosses his face.",
+                          "โซเรนทรุดเข่าลงกลางหิมะ กอดสมุดบัญชีแห่งคัลต์เปื้อนเลือดแน่น... รอยยิ้มว่างเปล่าผุดขึ้นแผ่วเบา"), "m_death"));
                     lines.add(new DialogueNode(t("Soren", "โซเรน"),
-                        t("\"...There you are.\"", "\"...นั่นไง... ตัวจริงของคุณ\""), "m_death"));
-                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานเขื่อนเหมันต์"),
-                        t("The royal horns echo closer down the pass as Bram turns the frozen sluice wheel alone—hand slick with snow and dark iron.",
-                          "เสียงแตรกองทัพหลวงดังใกล้เข้ามาเรื่อยๆ ขณะที่บรามหมุนล้อกว้านน้ำแข็งเปิดออกเพียงลำพัง—มือลื่นชุ่มด้วยหิมะและคราบเหล็ก"), null,
+                        d("ACT4_POST_KILL_02", "\"...There you are.\"", "\"...นั่นไง... ตัวจริงของคุณ\""), "m_death"));
+                    lines.add(new DialogueNode(t("The Sluice Bridge", "สะพานประตูน้ำเหมันต์"),
+                        t("Royal horns echo closer as Bram turns the frozen sluice wheel alone—hands slick with snow and dark iron.",
+                          "เสียงแตรกองทัพหลวงดังใกล้เข้ามา ขณะที่บรามหมุนล้อกว้านน้ำแข็งเปิดออกลำพัง—มือชุ่มหิมะและคราบเหล็ก"), null,
                         null, null, false, false, false, false, true));
                 }
             }

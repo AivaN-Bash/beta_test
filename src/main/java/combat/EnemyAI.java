@@ -312,29 +312,31 @@ public final class EnemyAI {
 
         if (e.canLayArms()) {
             return new Decision(ActionKind.STRIKE, 0f, false, 0, 0f, false, "talk_warm",
-                Loc.t(eName + " lowers the weapon completely. \"Say it plainly, then.\"",
-                      eName + " ลดอาวุธลงจนหมดแล้ว \"มีอะไรก็พูดมาตรงๆ เหอะ\""));
+                "siege_remnant".equals(e.id)
+                    ? Loc.t("[The frost-glow fades; the old bell falls silent.]", "[แสงเย็นใต้ผ้าคลุมดับลง ระฆังสงบเงียบ]")
+                    : Loc.t(eName + " lowers the weapon. \"Say it plainly.\"",
+                            eName + " ลดอาวุธลงแล้ว \"มีอะไรก็พูดมาตรงๆ\""));
         }
 
         // Deep Empathy Read (+2/+3 Talk): genuinely shakes enemy focus — cancels lethal heavy/SP/blind windup into a hesitant half-swing!
         if (e.deepSoftenedThisTurn) {
             return new Decision(ActionKind.STRIKE, 0.58f, false, 0, 0f, false, "hit_spark",
-                Loc.t(eName + " hesitates mid-step, thrown off by your words!",
-                      eName + " ชะงักจังหวะลงเพราะคำพูดของคุณ แรงฟันแผ่วลงมาก!"));
+                Loc.t(eName + " hesitates mid-step, shaken by your words!",
+                      eName + " ชะงักจังหวะลงเพราะคำพูด แรงฟันแผ่วลง!"));
         }
 
         switch (e.plannedKind) {
             case COUNTER_READY -> {
                 e.counterStance = true;
                 String line = switch (e.id) {
-                    case "soren" -> Loc.t("\"Same rhythm twice. Swing again and I'll take your wrist.\"",
-                                          "\"จังหวะเดิมซ้ำสองรอบแล้ว ฟันมาอีกครั้งผมตัดข้อมือคุณแน่\"");
-                    case "dain"  -> Loc.t("\"Still swinging straight at a shield wall, Bram? Try it!\"",
-                                          "\"ยังจะฟันดื้อๆ ใส่กำแพงโล่อีกเหรอวะบราม? ลองดูดิ!\"");
-                    case "gorge_prowler" -> Loc.t("The prowler slips low into the frost-mist, blade poised to counter!",
-                                                  "มือมีดช่องเขาย่อตัวต่ำในหมอกหิมะ เงื้อมมีดรอดักสวนกลับ!");
-                    default -> Loc.t("\"Swinging blind! Come on—try that cut again!\"",
-                                     "\"ฟันมั่วซั่วนักนะมึง! เข้ามา—ลองฟันท่าเดิมอีกทีดิ!\"");
+                    case "soren" -> Loc.t("\"Same rhythm twice. Swing again and lose a wrist.\"",
+                                          "\"จังหวะเดิมซ้ำสองรอบ... ฟันมาอีกฉันตัดข้อมือแน่\"");
+                    case "dain"  -> Loc.t("\"Still swinging straight at a shield wall, Chief?\"",
+                                          "\"ยังฟันใส่กำแพงโล่ตรงๆ อีกเหรอ หัวหน้า\"");
+                    case "gorge_prowler" -> Loc.t("The prowler sinks low, blade poised to counter!",
+                                                  "นักซุ่มย่อตัวต่ำในหมอก เงื้อมมีดดักสวนกลับ!");
+                    default -> Loc.t("\"Swinging blind! Try that cut again!\"",
+                                     "\"ฟันซ้ำท่าเดิมนักนะ... ลองเข้ามาอีกทีซะ!\"");
                 };
                 return new Decision(ActionKind.COUNTER_READY, 0.46f, false, 0, 0f, false, "parry", line);
             }
@@ -342,11 +344,11 @@ public final class EnemyAI {
             case IRON_GUARD -> {
                 e.ironGuard = true;
                 String line = switch (e.id) {
-                    case "soren" -> Loc.t("\"Rule One, chapter two. You wrote this stance yourself.\"",
-                                          "\"กฎข้อหนึ่ง บทที่สอง คุณเป็นคนเขียนท่าตั้งรับนี้เองกับมือ\"");
-                    case "dain"  -> Loc.t("\"Kalt Shield Wall! Still remember the drills, Ledger?\"",
-                                          "\"กำแพงโล่คาลท์! ยังจำท่าฝึกเดิมได้อยู่มั้ยวะ กุนซือ?\"");
-                    case "voss"  -> Loc.t("Voss locks his halberd shaft across his chest, bracing hard!",
+                    case "soren" -> Loc.t("\"Rule One, chapter two. You wrote this stance.\"",
+                                          "\"กฎข้อหนึ่ง บทสอง... คุณเขียนท่านี้เอง\"");
+                    case "dain"  -> Loc.t("\"Kalt Shield Wall! Still remember it, Chief?\"",
+                                          "\"กำแพงโล่คาลท์! ยังจำได้ใช่ไหม หัวหน้า\"");
+                    case "voss"  -> Loc.t("Voss locks his halberd shaft across his chest!",
                                           "วอสส์ยกด้ามง้าวขวางอกตั้งรับแน่น!");
                     default      -> Loc.t(eName + " tightens guard against direct blows.",
                                           eName + " ตั้งการ์ดแน่นรับแรงปะทะตรงๆ");
@@ -356,22 +358,22 @@ public final class EnemyAI {
 
             case SELF_HEAL -> {
                 String line = "marta".equals(e.id)
-                    ? Loc.t("Marta steadies her breathing behind the grain sacks, refusing to drop!",
-                            "มาร์ตาสูดลมหายใจลึกหลังกระสอบข้าว ไม่ยอมล้มลงง่ายๆ!")
-                    : Loc.t(eName + " draws freezing mist inward, mending its form!",
-                            eName + " ดูดไอหมอกเยือกแข็งฟื้นฟูร่างกาย!");
+                    ? Loc.t("Marta catches her breath behind the grain sacks!",
+                            "มาร์ตาสูดหายใจลึกหลังกระสอบข้าว ไม่ยอมล้ม!")
+                    : Loc.t("[Frost mist coils inward, mending its form.]",
+                            "[ไอหมอกเยือกแข็งหมุนวนเข้าซ่อมแซมร่าง]");
                 return new Decision(ActionKind.SELF_HEAL, 0f, false, 0, 0.16f, false, "holy_heal", line);
             }
 
             case BLIND_STRIKE -> {
-                String line = Loc.t("\"Stay back from the loft!\" Marta flings a blinding cloud of granary flour!",
-                                    "\"อย่าเข้าใกล้โรงฟางนะ!\" มาร์ตาสาดฝุ่นแป้งฟุ้งเข้าตาจนพร่ามัว!");
+                String line = Loc.t("\"Back off the loft!\" Flour dust blinds the air!",
+                                    "\"ถอยจากโรงฟาง!\" ฝุ่นแป้งสาดฟุ้งเข้าตา!");
                 return new Decision(ActionKind.BLIND_STRIKE, 0.92f, false, 0, 0f, true, "chimney_smoke", line);
             }
 
             case BAIT_OPENING -> {
-                String line = Loc.t("Dain drops his right shield edge deliberately—\"Right here, Bram. One clean cut.\"",
-                                    "เดนจงใจลดขอบโล่ขวาเปิดซี่โครงโล่ง—\"ตรงนี้แหละบราม ฟันให้จบสวยๆ สักที\"");
+                String line = Loc.t("\"Right here, Chief. One clean cut.\"",
+                                    "\"ตรงนี้เลย หัวหน้า... ฟันให้จบสวยๆ สักที\"");
                 return new Decision(ActionKind.BAIT_OPENING, 0.52f, false, 0, 0f, false, "hit_spark", line);
             }
 
@@ -379,11 +381,13 @@ public final class EnemyAI {
                 int drain = e.spDrainTelegraph > 0 ? e.spDrainTelegraph : 7;
                 String vfx = "voss".equals(e.id) ? "fireball" : "frost_nova";
                 String line = switch (e.id) {
-                    case "voss"  -> Loc.t("Voss kicks glowing coals from his stove across the planks!",
-                                          "วอสส์เตะถ่านแดงจากเตาไฟสาดเกลื่อนสะพาน!");
-                    case "soren" -> Loc.t("\"Feel what ten feet of glacier feels like, ferryman.\"",
-                                          "\"ลองรับรสไอเย็นของเขื่อนเหมันต์ดูหน่อยสิ พ่อคนแจวเรือ\"");
-                    default      -> Loc.t(eName + " unleashes a chilling wave that drains your breath!",
+                    case "voss"  -> Loc.t("Voss kicks glowing stove coals across the planks!",
+                                          "วอสส์เตะถ่านแดงจากเตาสาดเกลื่อนสะพาน!");
+                    case "soren" -> Loc.t("\"Feel ten feet of glacier ice, ferryman.\"",
+                                          "\"รับรสไอเย็นประตูน้ำเหมันต์ดูสิ คนเรือ\"");
+                    case "siege_remnant" -> Loc.t("[A glacial gust drains warmth from your chest.]",
+                                                  "[ลมน้ำแข็งพัดวูบ ดูดความอุ่นออกจากอก]");
+                    default      -> Loc.t(eName + " unleashes a chilling wave!",
                                           eName + " ปล่อยคลื่นไอเย็นจัดดูดแรงหายใจ!");
                 };
                 return new Decision(ActionKind.SP_CHILL, 1.08f, false, drain, 0f, false, vfx, line);
@@ -392,39 +396,39 @@ public final class EnemyAI {
             case RALLY_RAGE -> {
                 e.enraged = true;
                 String line = "snow_marauder".equals(e.id)
-                    ? Loc.t("Starved fury shakes the marauder—its next swings will hit harder!",
-                            "ความหิวโหยปลุกความคลั่ง—การฟาดครั้งต่อไปจะรุนแรงขึ้น!")
+                    ? Loc.t("Starved fury shakes the marauder!",
+                            "ความหิวโหยปลุกความคลั่ง การฟาดจะหนักขึ้น!")
                     : Loc.t("\"Fine—stop holding back and finish it!\"",
-                            "\"เออดี—เลิกออมมือแล้วจบๆ กันตรงนี้เลยโว้ย!\"");
+                            "\"เออ... เลิกออมมือแล้วจบกันตรงนี้ซะ!\"");
                 return new Decision(ActionKind.RALLY_RAGE, 0.65f, false, 0, 0f, false, "counter_burst", line);
             }
 
             case GUARD_PIERCE -> {
                 String line = switch (e.id) {
-                    case "soren"         -> Loc.t("\"Hiding behind your forearms won't clear this pass.\"",
-                                                  "\"เอาแต่ยกแขนบังหน้าไปเรื่อยๆ มันเปิดช่องเขาไม่ได้หรอก\"");
-                    case "gorge_prowler" -> Loc.t("A narrow frost blade hooks cleanly around your guard!",
-                                                  "คมมีดน้ำแข็งตวัดเกี่ยวอ้อมการ์ดเข้ามาเต็มๆ!");
-                    case "dain"          -> Loc.t("\"Quit turtling, Bram!\" Dain hooks his sword past your guard!",
-                                                  "\"เลิกมุดหัวตั้งการ์ดสักทีโว้ยบราม!\" เดนเกี่ยวดาบทะลุการ์ดเข้ามา!");
+                    case "soren"         -> Loc.t("\"Hiding behind your arms won't clear the pass.\"",
+                                                  "\"เอาแต่ตั้งแขนรับมันเปิดช่องเขาไม่ได้หรอก\"");
+                    case "gorge_prowler" -> Loc.t("A narrow frost blade hooks past your guard!",
+                                                  "คมมีดน้ำแข็งตวัดเกี่ยวอ้อมการ์ดเข้ามา!");
+                    case "dain"          -> Loc.t("\"Quit turtling, Chief!\" Dain hooks past guard!",
+                                                  "\"เลิกมุดการ์ดสักที หัวหน้า!\" เดนเกี่ยวดาบทะลุ!");
                     default              -> Loc.t(eName + " hooks right around your raised arms!",
-                                                  eName + " ตวัดอ้อมแขนที่ยกตั้งการ์ดเข้ามาเต็มๆ!");
+                                                  eName + " ตวัดอ้อมแขนที่ยกตั้งการ์ดเข้ามา!");
                 };
                 return new Decision(ActionKind.GUARD_PIERCE, 1.16f, true, 0, 0f, false, "spear_thrust", line);
             }
 
             case HEAVY_CLEAVE -> {
                 String line = switch (e.id) {
-                    case "voss"  -> Loc.t("\"Stay off that coal crate!\" Voss throws his whole weight into a sweep!",
-                                          "\"อย่าแตะลังถ่านกูโว้ย!\" วอสส์โถมทั้งตัวเหวี่ยงง้าวสุดแรง!");
-                    case "marta" -> Loc.t("\"Don't step near the hayloft!\" Marta swings the iron bar wide!",
-                                          "\"อย่าเข้าใกล้โรงฟางนะ!\" มาร์ตาเหวี่ยงท่อนเหล็กฟาดสุดวง!");
-                    case "dain"  -> Loc.t("\"Do it cleanly, Bram!\" Dain lunges heavy and fast!",
-                                          "\"ฟันให้จบสวยๆ สิวะบราม!\" เดนพุ่งโถมเข้ามาอย่างหนักหน่วง!");
-                    case "soren" -> Loc.t("Soren lunges with a razor Kalt thrust—his left shoulder dipping half an inch.",
-                                          "โซเรนพุ่งแทงด้วยท่าคาลท์คมกริบ—ไหล่ซ้ายเขาตกลงครึ่งนิ้วอย่างเคย");
-                    case "snow_marauder" -> Loc.t("The snow marauder charges with brutal weight!",
-                                                  "โจรหิวหิมะโถมพุ่งชนเข้ามาเต็มน้ำหนัก!");
+                    case "voss"  -> Loc.t("\"Stay off that coal crate!\" Voss sweeps wide!",
+                                          "\"ห้ามแตะลังถ่านข้า!\" วอสส์เหวี่ยงง้าวสุดแรง!");
+                    case "marta" -> Loc.t("\"Stay off the hayloft!\" Marta swings wide!",
+                                          "\"อย่ายุ่งกับโรงฟาง!\" มาร์ตาฟาดท่อนเหล็กเต็มวง!");
+                    case "dain"  -> Loc.t("\"Do it cleanly, Chief!\" Dain lunges heavy!",
+                                          "\"ฟันให้จบสวยๆ สิ หัวหน้า!\" เดนพุ่งโถมเข้ามา!");
+                    case "soren" -> Loc.t("Soren lunges—his left shoulder dipping half an inch.",
+                                          "โซเรนพุ่งแทง... ไหล่ซ้ายตกลงครึ่งนิ้วอย่างเคย");
+                    case "snow_marauder" -> Loc.t("The marauder charges with brutal weight!",
+                                                  "ผู้ปล้นเสบียงโถมพุ่งชนเข้ามาเต็มน้ำหนัก!");
                     default      -> Loc.t(eName + " charges with full weight!",
                                           eName + " พุ่งชนเข้ามาเต็มน้ำหนัก!");
                 };
@@ -440,21 +444,30 @@ public final class EnemyAI {
 
             default -> {
                 String reactive;
-                if ("BLADE".equals(e.lastPlayerMove) && e.humanBoss) {
+                if ("siege_remnant".equals(e.id)) {
+                    reactive = Loc.t("[White vapor hisses; frost arcs from its sleeve.]",
+                                     "[ไอขาวพ่นวาบ เกล็ดน้ำแข็งซัดออกจากแขนเสื้อ]");
+                } else if ("BLADE".equals(e.lastPlayerMove) && e.humanBoss) {
                     reactive = "soren".equals(e.id)
                         ? Loc.t("\"Same wrist angle. The ferryman was a lie.\"",
-                                "\"องศาข้อมือเดิมเป๊ะ ไอ้บทคนแจวเรือมันเรื่องโกหกชัดๆ\"")
-                        : Loc.t("\"Too fast for a river hand... Who are you?\"",
-                                "\"มือไวเกินคนแจวเรือแล้ว... แกเป็นใครกันแน่วะ?\"");
+                                "\"องศาข้อมือเดิมเป๊ะ... บทคนเรือมันเรื่องโกหก\"")
+                        : ("dain".equals(e.id)
+                            ? Loc.t("\"Still got the old speed, Chief...\"",
+                                    "\"มือยังไวเหมือนวันเก่าเลยนะ หัวหน้า...\"")
+                            : Loc.t("\"Too fast for a ferryman... Who are you?\"",
+                                    "\"มือไวเกินคนเรือแล้ว... แกเป็นใครกันแน่\""));
                 } else if ("OPEN_HANDS".equals(e.lastPlayerMove) && e.humanBoss) {
                     reactive = "soren".equals(e.id)
-                        ? Loc.t("\"Stop staring at my hands and fight.\"",
-                                "\"เลิกจ้องมือผมแล้วสู้สักที\"")
-                        : Loc.t("\"Keep your hands where I can see them!\"",
-                                "\"ยกมือไว้ให้กูเห็นชัดๆ นะโว้ย!\"");
+                        ? Loc.t("\"Stop staring at my hands and draw.\"",
+                                "\"เลิกจ้องมือฉันแล้วชักดาบสักที\"")
+                        : ("dain".equals(e.id)
+                            ? Loc.t("\"Don't pity me with open hands, Chief!\"",
+                                    "\"อย่ามายืนแบมือสงสารผมเลย หัวหน้า!\"")
+                            : Loc.t("\"Keep your hands where I can see them!\"",
+                                    "\"ยกมือไว้ให้ข้าเห็นชัดๆ นะ!\""));
                 } else if (p.calm < 42 && e.humanBoss) {
-                    reactive = Loc.t("\"Your eyes went flat. Cold as the glacier.\"",
-                                     "\"ตาแกเย็นชืดไปแล้ว... เย็นพอๆ กับธารน้ำแข็งเลยว่ะ\"");
+                    reactive = Loc.t("\"Your eyes went flat. Cold as glacier ice.\"",
+                                     "\"แววตาเย็นชืดไปแล้ว... เย็นเหมือนธารน้ำแข็ง\"");
                 } else {
                     reactive = Loc.t(eName + " presses forward with a sharp strike.",
                                      eName + " พุ่งโจมตีเข้ามาอย่างเฉียบคม");

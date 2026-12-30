@@ -2,79 +2,79 @@
   "voss": [
     {
       "cue": "SHAKING_GRIP",
-      "obs": {"en": "His knuckles are purple from the gorge wind; black coal dust coats his cuffs.", "th": "ข้อนิ้วเขาเขียวม่วงเพราะลมหุบเขา แต่ปลายแขนเสื้อกลับเปื้อนเขม่าถ่านหินสีดำ"},
-      "line": {"en": "\"Rule One says hold narrow stone! Stay back!\"", "th": "\"กฎข้อหนึ่งสั่งให้ยึดสะพานไว้! ถอยไปโว้ย!\""},
+      "obs": {"en": "Purple knuckles from the gorge wind; black coal dust coats his cuffs.", "th": "ข้อนิ้วเขียวม่วงจากลมหุบเขา ปลายแขนเสื้อเปื้อนเขม่าถ่านหินสีดำ"},
+      "line": {"en": "\"Stay back! The pass is shut!\"", "th": "\"ถอยไป! ช่องเขานี้ปิดตายแล้ว!\""},
       "options": [
         {
-          "text": {"en": "\"There's black coal dust under your nails. You're guarding that crate for your family's stove.\"", "th": "\"ซอกเล็บนายมีแต่ผงถ่านหิน... ที่ยืนขวางอยู่นี่เพราะเฝ้าลังถ่านไว้ให้เตาที่บ้านใช่ไหม\""},
+          "text": {"en": "\"Black coal dust under your nails. You're guarding that crate for your family's stove.\"", "th": "\"ซอกเล็บมีแต่ผงถ่านหิน... นายเฝ้าลังนั้นไว้ให้เตาที่บ้านใช่ไหม\""},
           "delta": 2,
-          "reply": {"en": "Voss freezes a heartbeat, glancing back at the coal crate. \"...Keep your voice down. Ration wardens take everything.\"", "th": "วอสส์ชะงักกึก รีบเหลียวกลับไปมองลังถ่าน \"...เบาเสียงหน่อยสิวะ พวกตรวจเสบียงมันริบเรียบถ้าเห็น!\""},
-          "bodyCue": {"en": "Voss's shoulders drop; he realizes you aren't here to strip his post.", "th": "ไหล่ของวอสส์ตกลง เขาเริ่มรู้แล้วว่านายไม่ได้มาปล้นลังถ่าน"},
+          "reply": {"en": "\"...Keep your voice down! Ration guards take everything.\"", "th": "\"...เบาเสียงหน่อย! พวกตรวจเสบียงเห็นเข้ามันริบเรียบ\""},
+          "bodyCue": {"en": "Voss's shoulders drop; he realizes you aren't taking his coal.", "th": "ไหล่วอสส์ตกลง เขารู้แล้วว่านายไม่ได้มาแย่งถ่าน"},
           "tag": "voss_coal"
         },
         {
-          "text": {"en": "\"You're shaking too hard to hold a halberd straight. Let's talk by the brazier.\"", "th": "\"มือสั่นขนาดนั้นจะถือง้าวตรงๆ ยังไม่ไหวเลย มาคุยกันข้างเตาผิงดีๆ เถอะ\""},
+          "text": {"en": "\"Your hands are shaking too hard to hold that shaft. Step by the fire.\"", "th": "\"มือสั่นจนจะถือง้าวไม่ไหวแล้ว ขยับเข้าใกล้เตาไฟเถอะ\""},
           "delta": 1,
-          "reply": {"en": "\"I can hold it fine!\" Yet he steps an inch closer to the warmth.", "th": "\"กูถือไหวโว้ย!\" ปากเถียงไปงั้น แต่เท้าแอบขยับเข้าใกล้ไออุ่นเตาถ่านอีกนิด"},
-          "bodyCue": {"en": "Voss steadies his breathing, watching your open hands.", "th": "วอสส์ค่อยๆ คุมลมหายใจ สายตาจับจ้องฝ่ามือเปล่าของนาย"}
+          "reply": {"en": "\"I can hold it fine!\" Yet his boot inches toward the stove.", "th": "\"ข้าถือไหวเว้ย!\" ปากเถียง แต่เท้าขยับเข้าหาเตาถ่าน"},
+          "bodyCue": {"en": "Voss steadies his breath, watching your open hands.", "th": "วอสส์คุมลมหายใจ สายตาจับจ้องมือเปล่าของนาย"}
         },
         {
           "text": {"en": "\"Drop the polearm before I break your wrist.\"", "th": "\"วางง้าวลงก่อนฉันจะหักข้อมือแก\""},
           "delta": -1,
-          "reply": {"en": "\"Come try it, lowlander!\"", "th": "\"ไอ้สัส! แน่จริงก็ลองเข้ามาหักดูก่อนดิ!\""},
-          "bodyCue": {"en": "Voss plants his boots wide and lunges wild!", "th": "วอสส์แยกขาตั้งหลักแล้วพุ่งแทงไม่คิดชีวิต!"},
+          "reply": {"en": "\"Come try it, lowlander!\"", "th": "\"แน่จริงก็เข้ามาลองดูซะสิ!\""},
+          "bodyCue": {"en": "Voss plants his boots wide and lunges wild!", "th": "วอสส์แยกขาตั้งหลักแล้วพุ่งแทงไม่ยั้ง!"},
           "tag": "voss_threatened"
         }
       ]
     },
     {
       "cue": "EYES_AVERTED",
-      "obs": {"en": "He keeps checking the south road for smoke—worried about a chimney gone cold in Veyr.", "th": "เขาแอบชำเลืองมองหาควันปล่องไฟทางฝั่งเมืองเวียร์ไม่หยุด เหมือนห่วงว่าเตาที่บ้านจะดับแล้ว"},
-      "line": {"en": "\"The commander gave me dry coal to hold this span. I won't let my kids freeze!\"", "th": "\"ผู้บัญชาการมันจ่ายถ่านแห้งให้แลกกับการเฝ้าสะพาน กูไม่ยอมให้ลูกกูหนาวตายหรอกโว้ย!\""},
+      "obs": {"en": "He keeps checking Veyr's rooftops for chimney smoke—worried about a dead stove.", "th": "เขาชำเลืองมองหาควันปล่องไฟฝั่งเมืองเวียร์ไม่หยุด เหมือนห่วงเตาที่บ้านดับ"},
+      "line": {"en": "\"...If that coal gets wet, my kids freeze tonight.\"", "th": "\"...ถ้าถ่านนั่นเปียก คืนนี้ลูกฉันแข็งตายแน่\""},
       "options": [
         {
-          "text": {"en": "\"Keep your coal, Voss. I only need the ward key to lift the frost off Veyr.\"", "th": "\"เก็บถ่านนายไว้เถอะ วอสส์ ฉันเอาแค่กุญแจผนึกไปเปิดประตูน้ำไล่ความหนาวออกจากเวียร์\""},
+          "text": {"en": "\"Keep your coal, Voss. I only need the ward key to open the Frost-Weir.\"", "th": "\"เก็บถ่านนายไว้เถอะ วอสส์ ฉันแค่จะขึ้นไปเปิดประตูน้ำเหมันต์\""},
           "delta": 2,
-          "reply": {"en": "Voss exhales a long plume of white steam. \"...You're with that lowland doctor, aren't you?\"", "th": "วอสส์ถอนหายใจพ่นควันขาวเฮือกใหญ่ \"...นายมากับแม่หมอเมืองล่างคนนั้นใช่ไหม\""},
-          "bodyCue": {"en": "The halberd tip sinks toward the bridge planks.", "th": "ปลายง้าวค่อยๆ ลดต่ำลงชี้แผ่นไม้สะพาน"},
+          "reply": {"en": "\"...You're with that lowland doctor, aren't you?\"", "th": "\"...นายมากับแม่หมอเมืองล่างคนนั้นใช่ไหม\""},
+          "bodyCue": {"en": "The halberd tip dips toward the bridge planks.", "th": "ปลายง้าวลดต่ำลงชี้แผ่นไม้สะพาน"},
           "tag": "voss_family"
         },
         {
-          "text": {"en": "\"That frost weir is why your family is freezing in the first place.\"", "th": "\"ก็เขื่อนผนึกเหมันต์นั่นแหละที่เป็นต้นเหตุให้บ้านนายหนาวจนเตาดับตั้งแต่แรก\""},
+          "text": {"en": "\"That Frost-Weir is why your stove ran dry in the first place.\"", "th": "\"ก็ประตูน้ำเหมันต์นั่นแหละที่ทำให้ฟืนบ้านนายขาดมือ\""},
           "delta": 1,
-          "reply": {"en": "\"Easy to say from downriver where the wood's dry...\"", "th": "\"อยู่เมืองล่างฟืนแห้งๆ มันก็พูดง่ายดิวะ...\""},
-          "bodyCue": {"en": "Voss winces, glancing up toward the glacier wall.", "th": "วอสส์หน้าเจื่อน แหงนมองขึ้นไปทางกำแพงธารน้ำแข็ง"}
+          "reply": {"en": "\"Easy to say where the wood's dry...\"", "th": "\"อยู่เมืองล่างฟืนแห้งๆ มันก็พูดง่ายล่ะ...\""},
+          "bodyCue": {"en": "Voss winces, glancing up toward the glacier.", "th": "วอสส์หน้าเจื่อน แหงนมองขึ้นไปทางธารน้ำแข็ง"}
         },
         {
-          "text": {"en": "\"Move aside—your family isn't my problem.\"", "th": "\"หลีกไป—ครอบครัวแกไม่ใช่ปัญหาของฉัน\""},
+          "text": {"en": "\"Move aside—your family isn't my problem.\"", "th": "\"หลีกไป... ครอบครัวแกไม่ใช่ปัญหาของฉัน\""},
           "delta": -1,
-          "reply": {"en": "\"Then bleed on my planks!\"", "th": "\"งั้นก็มานอนเลือดอาบสะพานกูตรงนี้แหละ ไอ้เหี้ย!\""},
-          "bodyCue": {"en": "Voss swings furiously across the bridge!", "th": "วอสส์เดือดดาลเหวี่ยงง้าวฟาดสุดแรง!"}
+          "reply": {"en": "\"Then bleed on my planks!\"", "th": "\"งั้นก็มานอนเลือดอาบสะพานซะ!\""},
+          "bodyCue": {"en": "Voss swings furiously across the bridge!", "th": "วอสส์เหวี่ยงง้าวฟาดสุดแรง!"}
         }
       ]
     },
     {
       "cue": "WIDE_STANCE",
-      "obs": {"en": "His boots slip slightly on the iced planks; he's exhausted from a double watch.", "th": "รองเท้าบู๊ตเขาไถลบนน้ำแข็งเล็กน้อย ท่าทางล้าเต็มทีจากการเข้าเวรติดกันสองกะ"},
-      "line": {"en": "\"Why aren't you drawing that blade under your coat?\"", "th": "\"ทำไมมึงไม่ชักดาบที่ซ่อนอยู่ใต้เสื้อออกมาฟันกูสักทีวะ?\""},
+      "obs": {"en": "His boots slip on the iced planks; worn thin from a double watch.", "th": "รองเท้าบู๊ตไถลบนน้ำแข็งเล็กน้อย ล้าเต็มทีจากการเข้าเวรติดสองกะ"},
+      "line": {"en": "\"Why aren't you drawing that blade under your coat?\"", "th": "\"ทำไมนายไม่ชักดาบใต้เสื้อออกมาสักที\""},
       "options": [
         {
-          "text": {"en": "\"Because I used to write rules like Rule One. I'm done hurting folk to get past a bridge.\"", "th": "\"เพราะฉันเคยเป็นคนเขียนกฎแบบกฎข้อหนึ่งมาก่อน และฉันพอแล้วกับการทำร้ายคนแค่เพื่อข้ามสะพาน\""},
+          "text": {"en": "\"I used to write rules like Rule One. I'm done hurting folk to cross a bridge.\"", "th": "\"ฉันเคยเขียนกฎแบบกฎข้อหนึ่งมาก่อน... พอแล้วกับการทำร้ายคนแค่เพื่อข้ามสะพาน\""},
           "delta": 2,
-          "reply": {"en": "Voss stares hard at your open palms, then hooks Ward Key One off his belt.", "th": "วอสส์จ้องฝ่ามือเปล่าของนายอยู่นาน ก่อนจะค่อยๆ ปลดกุญแจดอกที่หนึ่งออกจากเข็มขัด"},
-          "bodyCue": {"en": "Voss lowers his halberd completely—ready to step aside.", "th": "วอสส์วางง้าวลงจนหมดใจ พร้อมหลีกทางให้แล้ว"},
+          "reply": {"en": "\"...Take Ward Key One, ferryman. Just end this freeze.\"", "th": "\"...เอากุญแจดอกแรกไปเถอะ คนเรือ ขอให้หยุดหนาวที\""},
+          "bodyCue": {"en": "Voss lowers his halberd completely—ready to step aside.", "th": "วอสส์ลดง้าวลงจนหมดใจ พร้อมหลีกทางแล้ว"},
           "tag": "voss_truth"
         },
         {
-          "text": {"en": "\"Because the woman I'm looking for would scold me if I came back bloody.\"", "th": "\"เพราะผู้หญิงที่ฉันตามหาอยู่ คงบ่นหูชาแน่ถ้าฉันกลับไปแบบตัวเปื้อนเลือด\""},
+          "text": {"en": "\"The woman I'm looking for would scold me if I came back bloody.\"", "th": "\"คนที่ฉันตามหาคงบ่นหูชาแน่ ถ้าฉันกลับไปแบบเปื้อนเลือด\""},
           "delta": 1,
-          "reply": {"en": "\"...Fair enough. She had sharp eyes, that healer.\"", "th": "\"...เออ ก็จริง แม่หมอคนนั้นสายตาดุชะมัด\""},
+          "reply": {"en": "\"...Fair enough. Sharp eyes on that healer.\"", "th": "\"...เออ จริง แม่หมอคนนั้นสายตาดุชะมัด\""},
           "bodyCue": {"en": "Voss eases his grip on the ash shaft.", "th": "มือที่กำด้ามง้าวของวอสส์คลายแรงลง"}
         },
         {
           "text": {"en": "\"Because you aren't worth the steel.\"", "th": "\"เพราะแกไม่คุ้มให้เปลืองคมดาบ\""},
           "delta": -1,
-          "reply": {"en": "\"Bastard!\"", "th": "\"ไอ้เวรเอ๊ย!\""},
+          "reply": {"en": "\"Damn arrogant bastard!\"", "th": "\"ไอ้จองหองเอ๊ย! มานี่เลย!\""},
           "bodyCue": {"en": "Stung, Voss charges forward!", "th": "โดนจี้ใจดำ วอสส์พุ่งเข้าใส่ทันที!"}
         }
       ]
@@ -83,79 +83,79 @@
   "marta": [
     {
       "cue": "EYES_AVERTED",
-      "obs": {"en": "Every few seconds her eyes flick up to the granary hayloft slats—listening for a cough.", "th": "ทุกไม่กี่วินาทีสายตาเธอจะเหลือบขึ้นไปที่ช่องไม้โรงฟาง—เงี่ยหูฟังเสียงไอข้างบน"},
-      "line": {"en": "\"Rule Two says keep the grain shut! Don't step near the barn!\"", "th": "\"กฎข้อสองสั่งห้ามเปิดยุ้งฉาง! อย่าก้าวเข้ามาใกล้โรงนานะ!\""},
+      "obs": {"en": "Every few seconds her eyes flick up to the hayloft slats—listening for a cough.", "th": "ทุกไม่กี่วินาทีสายตาเธอเหลือบขึ้นไปที่ช่องไม้โรงฟาง... เงี่ยหูฟังเสียงไอข้างบน"},
+      "line": {"en": "\"One more step and you're down... Stay off this barn!\"", "th": "\"ก้าวอีกก้าวเดียวได้เลือดแน่... อย่ายุ่งกับยุ้งฉาง!\""},
       "options": [
         {
-          "text": {"en": "\"I heard the dry cough from the hayloft. You're only guarding this door for medicine.\"", "th": "\"ฉันได้ยินเสียงไอแห้งๆ จากโรงฟาง... เธอเฝ้าประตูนี้ก็เพราะรอยารักษาลูกใช่ไหม\""},
+          "text": {"en": "\"I heard the dry cough from the loft. You're guarding this door for medicine.\"", "th": "\"ได้ยินเสียงไอแห้งๆ จากโรงฟาง... เธอเฝ้าประตูนี้เพราะรอยารักษาลูกใช่ไหม\""},
           "delta": 2,
-          "reply": {"en": "Marta goes pale and freezes. \"...Keep your voice down! If the Keep hears she's still sick, they'll hold the vials back!\"", "th": "มาร์ตาหน้าซีดเผือดตัวแข็งทื่อ \"...เบาเสียงหน่อยสิ! ถ้าป้อมรู้ว่าแกยังไม่หาย เดี๋ยวเขาก็ยึดยาไว้ไม่ส่งมาให้หรอก!\""},
+          "reply": {"en": "\"...Quiet! If the Keep hears, they'll hold the vials!\"", "th": "\"...เบาเสียงหน่อย! ถ้าบนป้อมรู้เขาจะยึดยาไว้!\""},
           "bodyCue": {"en": "Marta lowers the iron bar an inch, trembling.", "th": "มาร์ตาลดท่อนเหล็กลงเล็กน้อย มือสั่นระริก"},
           "tag": "marta_loft"
         },
         {
-          "text": {"en": "\"I'm not here to steal your flour, Marta.\"", "th": "\"ฉันไม่ได้มาปล้นแป้งในยุ้งฉางเธอหรอก มาร์ตา\""},
+          "text": {"en": "\"I'm not here to steal your flour, Marta.\"", "th": "\"ฉันไม่ได้มาแย่งแป้งในยุ้งฉางเธอหรอก มาร์ตา\""},
           "delta": 1,
-          "reply": {"en": "\"Everybody says that till the snow hits the eaves.\"", "th": "\"ใครๆ ก็พูดแบบนั้นแหละ จนกว่าหิมะจะท่วมหลังคานั่นแหละ\""},
+          "reply": {"en": "\"Everyone says that till the snow hits the eaves.\"", "th": "\"ใครๆ ก็พูดงั้นแหละ จนกว่าหิมะจะท่วมหลังคา\""},
           "bodyCue": {"en": "Marta keeps her stance tight, watching your hands.", "th": "มาร์ตายังตั้งท่าแน่น แต่จับตาดูมือเปล่าของนายอยู่"}
         },
         {
           "text": {"en": "\"Starving your neighbors won't save your kid.\"", "th": "\"ปล่อยชาวบ้านอดตายมันช่วยลูกรอดไม่ได้หรอก\""},
           "delta": -1,
-          "reply": {"en": "\"Don't you dare talk about her!\"", "th": "\"อย่าเอาปากสกปรกมาพูดถึงลูกฉันนะ!\""},
-          "bodyCue": {"en": "Marta swings fiercely across the snow!", "th": "มาร์ตาเหวี่ยงเหล็กฟาดอย่างดุเดือดกลางหิมะ!"}
+          "reply": {"en": "\"Don't you dare talk about her!\"", "th": "\"อย่าเอาปากแกมาพูดถึงลูกฉันนะ!\""},
+          "bodyCue": {"en": "Marta swings fiercely across the snow!", "th": "มาร์ตาเหวี่ยงเหล็กฟาดกลางหิมะ!"}
         }
       ]
     },
     {
       "cue": "SHAKING_GRIP",
-      "obs": {"en": "An empty apothecary vial sticks out of her apron pocket—dried willow residue inside.", "th": "มีขวดยาเปล่าโผล่จากกระเป๋าผ้ากันเปื้อนของเธอ—ข้างในเหลือแค่คราบเปลือกหลิวแห้งๆ"},
-      "line": {"en": "\"That boy in the Keep promised fever-bark if I locked the granary! What else could I do?!\"", "th": "\"เด็กบนป้อมสัญญาจะให้เปลือกหลิวลดไข้ถ้าฉันยอมล็อกยุ้งฉาง! แล้วจะให้ฉันทำยังไงล่ะวะ?!\""},
+      "obs": {"en": "An empty apothecary vial sticks out of her apron pocket—dried willow dust inside.", "th": "ขวดยาเปล่าโผล่จากกระเป๋าผ้ากันเปื้อน ข้างในเหลือแค่คราบเปลือกไม้ลดไข้แห้งๆ"},
+      "line": {"en": "\"The Keep promised fever-bark if I locked the grain!\"", "th": "\"บนป้อมสัญญาจะส่งยาให้ถ้าฉันล็อกยุ้งฉาง!\""},
       "options": [
         {
-          "text": {"en": "Hold out Hana's spare lowland fever-bark tonic. \"Steep half a spoon in warm water. She'll break fever tonight.\"", "th": "ยื่นขวดยาต้มเปลือกหลิวของฮานะให้ \"ชงครึ่งช้อนในน้ำอุ่น คืนนี้ไข้แกจะลดลงเอง\""},
+          "text": {"en": "Hold out Hana's spare lowland fever-bark tonic. \"Steep half a spoon warm. She'll break fever tonight.\"", "th": "ยื่นขวดยาเปลือกไม้ลดไข้ของฮานะให้ \"ชงครึ่งช้อนในน้ำอุ่น คืนนี้ไข้แกลดแน่\""},
           "delta": 3,
-          "reply": {"en": "Marta stares at the dark glass bottle like it's gold. \"...Fresh lowland bark? You're giving it to me?\"", "th": "มาร์ตาจ้องขวดแก้วสีเข้มราวกับเห็นทองคำ \"...เปลือกหลิวลดไข้สดจากเมืองล่าง? นี่คุณ... ยกให้ฉันจริงๆ เหรอ?\""},
-          "bodyCue": {"en": "Tears sting Marta's eyes against the cold wind—her guard breaks open.", "th": "น้ำตาเอ่อคลอตามาร์ตาท่ามกลางลมหนาว—กำแพงในใจเธอพังทลายลง"},
+          "reply": {"en": "\"...Fresh lowland bark? You're giving it to me?\"", "th": "\"...เปลือกไม้ลดไข้สด? นี่คุณยกให้ฉันจริงๆ เหรอ\""},
+          "bodyCue": {"en": "Tears sting Marta's eyes against the wind—her guard breaks.", "th": "น้ำตาเอ่อคลอตามาร์ตา กำแพงในใจเธอพังลง"},
           "tag": "marta_tonic"
         },
         {
-          "text": {"en": "\"The healer he locked in the Keep is my friend. Let me up there and she'll treat your daughter.\"", "th": "\"หมอที่โดนขังอยู่บนป้อมเป็นคนรู้จักฉัน ให้ฉันขึ้นไปพาเธอลงมา เธอจะช่วยดูอาการลูกให้\""},
+          "text": {"en": "\"The healer locked in the Keep is my friend. Let me up and she'll treat your girl.\"", "th": "\"หมอที่ถูกขังบนป้อมคือคนรู้จักฉัน ให้ฉันขึ้นไปพาเธอลงมาดูอาการลูกให้\""},
           "delta": 2,
-          "reply": {"en": "\"...The lowland doctor? She looked at my girl's fever through the fence before they took her up.\"", "th": "\"...แม่หมอเมืองล่างคนนั้นเหรอ? ก่อนโดนพาขึ้นไป แกยังแวะดูอาการลูกฉันผ่านรั้วให้อยู่เลย\""},
-          "bodyCue": {"en": "Hope flickers across Marta's tired face.", "th": "แววความหวังสว่างวาบขึ้นบนใบหน้าอิดโรยของมาร์ตา"},
+          "reply": {"en": "\"...That lowland doctor? She checked my girl at dawn.\"", "th": "\"...แม่หมอเมืองล่างเหรอ เธอแวะดูลูกฉันเมื่อเช้า\""},
+          "bodyCue": {"en": "Hope flickers across Marta's tired face.", "th": "แววความหวังผุดขึ้นบนใบหน้าอิดโรยของมาร์ตา"},
           "tag": "marta_hana"
         },
         {
           "text": {"en": "\"Give me Ward Key Two and find your own medicine.\"", "th": "\"ส่งกุญแจดอกที่สองมา แล้วไปหายาเอาเอง\""},
           "delta": -1,
-          "reply": {"en": "\"Over my dead body!\"", "th": "\"ข้ามศพฉันไปก่อนเหอะ!\""},
-          "bodyCue": {"en": "Marta braces furiously in front of the door!", "th": "มาร์ตาตั้งหลักขวางประตูอย่างบ้าคลั่ง!"}
+          "reply": {"en": "\"Over my dead body!\"", "th": "\"ข้ามศพฉันไปก่อนเถอะ!\""},
+          "bodyCue": {"en": "Marta braces furiously in front of the door!", "th": "มาร์ตาตั้งหลักขวางประตูอย่างดุเดือด!"}
         }
       ]
     },
     {
       "cue": "BREATH_CATCH",
-      "obs": {"en": "Her breathing fogs heavily; she hasn't slept in two nights watching the loft.", "th": "ลมหายใจเธอหอบหนักเป็นไอขาว ท่าทางอดนอนเฝ้าไข้มาสองคืนติดแล้ว"},
-      "line": {"en": "\"If I hand over this key, what happens when the commander drops the ice?\"", "th": "\"ถ้าฉันส่งกุญแจให้ แล้วตอนผู้บัญชาการมันปล่อยน้ำแข็งลงมาพวกเราจะทำยังไง?\""},
+      "obs": {"en": "Her breath fogs heavily; two sleepless nights watching the hayloft.", "th": "ลมหายใจหอบเป็นไอขาว อดนอนเฝ้าไข้มาสองคืนติด"},
+      "line": {"en": "\"If I hand over this key, what when the ice drops?\"", "th": "\"ถ้าฉันส่งกุญแจให้ แล้วตอนน้ำแข็งถล่มล่ะ...\""},
       "options": [
         {
-          "text": {"en": "\"Then we open the weir together before he can. Go sit with your daughter, Marta.\"", "th": "\"เราก็ขึ้นไปช่วยกันเปิดประตูน้ำก่อนที่มันจะทำได้ไง ไปอยู่เป็นเพื่อนลูกเถอะ มาร์ตา\""},
+          "text": {"en": "\"Then we open the Frost-Weir together before he can. Go sit with your daughter.\"", "th": "\"เราก็ช่วยกันเปิดประตูน้ำเหมันต์ก่อนเขาก่อน... ไปอยู่กับลูกเถอะ มาร์ตา\""},
           "delta": 2,
-          "reply": {"en": "Marta slowly unclips Iron Ward Key Two from her apron string and holds it out.", "th": "มาร์ตาค่อยๆ แกะกุญแจผนึกดอกที่สองออกจากสายผ้ากันเปื้อนแล้วยื่นให้"},
-          "bodyCue": {"en": "Marta lowers her weapon completely.", "th": "มาร์ตาลดอาวุธลงอย่างสมบูรณ์"},
+          "reply": {"en": "\"...Take Ward Key Two, then. Hurry before dark.\"", "th": "\"...เอากุญแจดอกที่สองไปเถอะคุณ รีบไปก่อนมืด\""},
+          "bodyCue": {"en": "Marta lowers her weapon completely.", "th": "มาร์ตาลดอาวุธลงทั้งหมดแล้ว"},
           "tag": "marta_promise"
         },
         {
           "text": {"en": "\"I'll deal with the kid in the Keep myself.\"", "th": "\"เรื่องเด็กบนป้อม เดี๋ยวฉันจัดการเอง\""},
           "delta": 1,
-          "reply": {"en": "\"...Be careful. He talks like a stone wall.\"", "th": "\"...ระวังตัวด้วยนะ เด็กคนนั้นพูดจาเย็นชาอย่างกับกำแพงหิน\""},
-          "bodyCue": {"en": "Marta exhales and steps back from the barn door.", "th": "มาร์ตาถอนหายใจแล้วก้าวถอยจากประตูโรงนา"}
+          "reply": {"en": "\"...Be careful. He speaks like a stone wall.\"", "th": "\"...ระวังตัวด้วยนะคุณ เด็กนั่นเย็นชาเหมือนกำแพงหิน\""},
+          "bodyCue": {"en": "Marta exhales and steps back from the barn door.", "th": "มาร์ตาถอนหายใจแล้วก้าวถอยจากประตู"}
         },
         {
           "text": {"en": "\"Nothing I can promise.\"", "th": "\"ฉันรับปากอะไรไม่ได้หรอก\""},
           "delta": -1,
-          "reply": {"en": "\"Then stay out of my yard!\"", "th": "\"งั้นก็ไสหัวออกไปจากลานฉันเลย!\""},
+          "reply": {"en": "\"Then stay out of my yard!\"", "th": "\"งั้นก็ไสหัวออกไปจากลานฉัน!\""},
           "bodyCue": {"en": "She lashes out defensively!", "th": "เธอเหวี่ยงสวนเข้ามาทันที!"}
         }
       ]
@@ -164,78 +164,78 @@
   "dain": [
     {
       "cue": "GUARD_FLINCH",
-      "obs": {"en": "He leaves his right ribs deliberately open—inviting your blade like a man tired of waking up.", "th": "เขาจงใจเปิดช่องว่างตรงซี่โครงขวา—เหมือนเชิญให้แทง เหมือนคนที่เหนื่อยกับการตื่นขึ้นมาในทุกเช้าแล้ว"},
-      "line": {"en": "\"You know the seam, Bram! Draw steel and finish what we did at Kalt!\"", "th": "\"มึงรู้ช่องโหว่อยู่แล้วนี่บราม! ชักดาบออกมาจบๆ สิ่งที่พวกเราทำไว้ที่คาลท์ซะที!\""},
+      "obs": {"en": "He leaves his right ribs deliberately open—inviting your blade like a man tired of waking up.", "th": "เขาจงใจเปิดช่องว่างซี่โครงขวา... เหมือนรอให้ฟัน เหมือนคนที่เหนื่อยกับการตื่นเช้าแล้ว"},
+      "line": {"en": "\"Same old seam, Chief! Draw steel and finish Kalt!\"", "th": "\"ช่องโหว่เดิมเป๊ะเลยนะ หัวหน้า... ฟันจบๆ ซะที!\""},
       "options": [
         {
-          "text": {"en": "\"You're dropping your guard on purpose, Dain. I'm not going to be your executioner.\"", "th": "\"นายจงใจเปิดการ์ดเอง เดน ฉันไม่ยอมเป็นเพชฌฆาตให้ใครทั้งนั้น\""},
+          "text": {"en": "\"You're dropping your guard on purpose, Dain. I'm not going to be your executioner.\"", "th": "\"นายจงใจเปิดการ์ดเอง เดน... ฉันไม่ยอมเป็นเพชฌฆาตให้ใครทั้งนั้น\""},
           "delta": 2,
-          "reply": {"en": "Dain blinks hard, caught off balance. \"...Always noticed every damn angle. Even when I don't want you to.\"", "th": "เดนกะพริบตาถี่ ชะงักไปครู่หนึ่ง \"...แม่งเสือกตาไวเห็นทุกมุมเหมือนเดิมเลยนะมึง ขนาดตอนกูไม่อยากให้เห็นแท้ๆ\""},
-          "bodyCue": {"en": "Dain pulls his shield back up slightly—forced to face living.", "th": "เดนยกโล่กลับขึ้นมาเล็กน้อย—จำใจต้องสู้เพื่อมีชีวิตต่อ"},
+          "reply": {"en": "\"...Still spot every damn angle, don't you, Chief.\"", "th": "\"...ยังตาไวเห็นทุกมุมเหมือนเดิมเลยนะ หัวหน้า\""},
+          "bodyCue": {"en": "Dain raises his shield slightly—forced to face living.", "th": "เดนยกโล่กลับขึ้นมาเล็กน้อย จำใจต้องสู้เพื่อมีชีวิตต่อ"},
           "tag": "dain_suicide"
         },
         {
-          "text": {"en": "\"Put the sword down, Dain. Getting cut down in the snow doesn't undo Kalt.\"", "th": "\"วางดาบลงเถอะ เดน มานอนตายกลางหิมะมันลบเรื่องคาลท์ไม่ได้หรอก\""},
+          "text": {"en": "\"Put the sword down, Dain. Dying in the snow doesn't undo Kalt.\"", "th": "\"วางดาบลงเถอะ เดน นอนตายกลางหิมะมันลบคาลท์ไม่ได้หรอก\""},
           "delta": 1,
-          "reply": {"en": "\"Easy for the guy who vanished to a river dock...\"", "th": "\"ไอ้คนที่หนีไปอยู่ท่าเรือเงียบๆ มันก็พูดง่ายดิวะ...\""},
+          "reply": {"en": "\"Easy for the man who vanished downriver...\"", "th": "\"คนหนีไปอยู่ท่าน้ำเงียบๆ มันพูดง่ายนี่หัวหน้า...\""},
           "bodyCue": {"en": "Dain's voice turns hollow rather than angry.", "th": "น้ำเสียงเดนเปลี่ยนจากเกรี้ยวกราดเป็นว่างเปล่า"}
         },
         {
           "text": {"en": "\"If you want a clean cut, I'll oblige.\"", "th": "\"ถ้าอยากโดนฟันจบสวยๆ ฉันจัดให้ได้\""},
           "delta": -1,
-          "reply": {"en": "\"Good! Show me the Ledger again!\"", "th": "\"เออ ดี! เอาเดอะเล็ดเจอร์คนเดิมกลับมาให้กูดูหน่อย ไอ้สัส!\""},
+          "reply": {"en": "\"Good! Show me The Ledger again!\"", "th": "\"ดี! เอาผู้คุมบัญชีคนเดิมกลับมาให้ผมดูหน่อย!\""},
           "bodyCue": {"en": "Dain charges with reckless relief!", "th": "เดนพุ่งเข้าใส่เหมือนคนโล่งใจที่จะได้ตาย!"}
         }
       ]
     },
     {
       "cue": "BREATH_CATCH",
-      "obs": {"en": "His breath smells of cheap grain liquor; his free hand trembles around the old Kalt sergeant ring.", "th": "ลมหายใจเขามีกลิ่นเหล้าต้มถูกๆ มืออีกข้างสั่นเทาลูบแหวนนายสิบเก่าจากคาลท์"},
-      "line": {"en": "\"The kid showed up with your dropped notebook and looked right through me. Said I was Rule Three.\"", "th": "\"ไอ้เด็กนั่นถือสมุดเวรๆ ที่มึงทำตกไว้เดินเข้ามาจ้องทะลุหน้ากู แล้วบอกว่ากูคือกฎข้อสาม\""},
+      "obs": {"en": "Cheap grain liquor on his breath; his free hand trembles around an old Kalt sergeant ring.", "th": "กลิ่นเหล้าต้มคลุ้ง มืออีกข้างสั่นเทาลูบแหวนนายสิบเก่าจากคาลท์"},
+      "line": {"en": "\"Kid walked in with your Ledger. Called me Rule Three.\"", "th": "\"เด็กนั่นถือสมุดหัวหน้าเข้ามา... บอกผมคือกฎข้อสาม\""},
       "options": [
         {
-          "text": {"en": "\"We both followed terrible math at Kalt, Dain. Don't let a seventeen-year-old bury himself in my mistakes.\"", "th": "\"เราสองคนเคยทำตามตัวเลขเฮงซวยที่คาลท์ด้วยกัน เดน อย่าปล่อยให้เด็กอายุสิบเจ็ดต้องมาฝังตัวเองไปกับความผิดของฉันเลย\""},
+          "text": {"en": "\"We both followed bad math at Kalt, Dain. Don't let a seventeen-year-old bury himself in it.\"", "th": "\"เราเคยทำตามตัวเลขผิดๆ ที่คาลท์ด้วยกัน เดน อย่าปล่อยให้เด็กสิบเจ็ดต้องฝังตัวเองไปกับมัน\""},
           "delta": 2,
-          "reply": {"en": "Dain wipes snow from his brow. \"...He's just a boy, Bram. Barely sleeps. Sits over those wooden markers all night.\"", "th": "เดนปาดหิมะออกจากคิ้ว \"...มันยังแค่เด็กอยู่เลยนะบราม แทบไม่ยอมนอน นั่งจ้องหมากไม้พวกนั้นทั้งคืน\""},
-          "bodyCue": {"en": "The heavy anger drains from Dain's shoulders.", "th": "ความเกรี้ยวกราดหนักอึ้งค่อยๆ ไหลออกจากไหล่ของเดน"},
+          "reply": {"en": "\"...He's just a boy, Chief. Never sleeps up there.\"", "th": "\"...มันยังแค่เด็กนะหัวหน้า แทบไม่นอนเลยสักคืน\""},
+          "bodyCue": {"en": "The bitter anger drains from Dain's shoulders.", "th": "ความขมขื่นค่อยๆ ไหลออกจากไหล่ของเดน"},
           "tag": "dain_kalt"
         },
         {
-          "text": {"en": "\"That notebook should have burned five years ago.\"", "th": "\"สมุดเล่มนั้นมันควรโดนเผาทิ้งไปตั้งแต่ห้าปีก่อนแล้ว\""},
+          "text": {"en": "\"That ledger should have burned five years ago.\"", "th": "\"สมุดบัญชีแห่งคัลต์นั่นควรเผาทิ้งไปตั้งแต่ห้าปีก่อนแล้ว\""},
           "delta": 1,
-          "reply": {"en": "\"Yeah... lot of things should've burned five years ago.\"", "th": "\"เออ... หลายอย่างเลยว่ะที่ควรโดนเผาทิ้งไปตั้งแต่ห้าปีก่อน\""},
-          "bodyCue": {"en": "Dain lowers his point an inch.", "th": "ปลายดาบเดนลดต่ำลงอีกนิด"}
+          "reply": {"en": "\"Yeah... lot of things should've burned back then.\"", "th": "\"เออ... หลายอย่างเลยล่ะที่ควรไหม้ไปตั้งแต่วันนั้น\""},
+          "bodyCue": {"en": "Dain lowers his sword point an inch.", "th": "ปลายดาบเดนลดต่ำลงอีกนิด"}
         },
         {
           "text": {"en": "\"You're still taking orders from a kid.\"", "th": "\"นายยังยอมรับคำสั่งจากเด็กอยู่อีกเหรอ\""},
           "delta": -1,
-          "reply": {"en": "\"Shut up! At least he stayed in the cold!\"", "th": "\"หุบปากไปเลยไอ้เหี้ย! อย่างน้อยเด็กนั่นก็ยังอยู่สู้ลมหนาวตรงนี้ ไม่ได้หนีหางจุกตูด!\""},
-          "bodyCue": {"en": "Dain swings heavy and bitter!", "th": "เดนฟาดสวนเข้ามาหนักหน่วงด้วยความขมขื่น!"}
+          "reply": {"en": "\"Shut up! At least he stayed in the cold!\"", "th": "\"หุบปาก! อย่างน้อยเด็กนั่นก็ไม่ได้หนีไปไหน!\""},
+          "bodyCue": {"en": "Dain swings heavy and bitter!", "th": "เดนฟาดสวนหนักหน่วงด้วยความขมขื่น!"}
         }
       ]
     },
     {
       "cue": "EYES_AVERTED",
-      "obs": {"en": "He glances toward the upper winch towers visible above the Keep roof.", "th": "เขาแหงนมองขึ้นไปทางหอกว้านเหล็กที่โผล่พ้นหลังคาป้อมปราการ"},
-      "line": {"en": "\"Even if I hand you Key Three... what are you going to say to the captain's son?\"", "th": "\"ต่อให้กูยกกุญแจดอกที่สามให้มึง... แล้วมึงจะเอาหน้าไปพูดอะไรกับลูกชายนายกองวะ?\""},
+      "obs": {"en": "He glances toward the upper winch towers visible above the Keep roof.", "th": "เขาแหงนมองขึ้นไปทางหอกว้านเหล็กเหนือหลังคาป้อมปราการ"},
+      "line": {"en": "\"Even with Key Three... what'll you tell the captain's son?\"", "th": "\"ได้กุญแจสามไปแล้ว... หัวหน้าจะพูดอะไรกับเด็กนั่น\""},
       "options": [
         {
-          "text": {"en": "\"The truth—no excuses, no blade. And if the town needs hands on the weir winches, stay alive to help pull.\"", "th": "\"พูดความจริง—ไม่แก้ตัว ไม่ชักดาบ และถ้าชาวเมืองต้องการแรงหมุนกว้านประตูน้ำ นายต้องมีชีวิตอยู่ช่วยดึงด้วย\""},
+          "text": {"en": "\"The truth—no excuses, no blade. Stay alive to help pull the weir winches.\"", "th": "\"ความจริง... ไม่แก้ตัว ไม่ชักดาบ และนายต้องอยู่ช่วยชาวเมืองหมุนกว้านประตูน้ำด้วย\""},
           "delta": 2,
-          "reply": {"en": "Dain stares at you a long beat, then plants his sword in the snow and tosses Ward Key Three.", "th": "เดนจ้องหน้านายเงียบๆ พักใหญ่ ก่อนจะปักดาบลงพื้นหิมะแล้วโยนกุญแจดอกที่สามมาให้"},
-          "bodyCue": {"en": "Dain steps clear of the Keep door—his guard is gone.", "th": "เดนถอยพ้นประตูป้อม—เขายอมวางอาวุธแล้ว"},
+          "reply": {"en": "\"...Alright, Chief. Ward Key Three—yours.\"", "th": "\"...เออ ก็ได้หัวหน้า เอาไป กุญแจดอกที่สาม\""},
+          "bodyCue": {"en": "Dain plants his sword in the snow—his guard is gone.", "th": "เดนปักดาบลงหิมะ ยอมวางอาวุธแล้ว"},
           "tag": "dain_winch"
         },
         {
-          "text": {"en": "\"Whatever it takes to bring Hana down safely.\"", "th": "\"ทำทุกทางเพื่อให้พาฮานะลงเขาไปได้อย่างปลอดภัย\""},
+          "text": {"en": "\"Whatever it takes to bring Hana down safely.\"", "th": "\"ทำทุกทางเพื่อพาฮานะลงเขาไปให้ปลอดภัย\""},
           "delta": 1,
-          "reply": {"en": "\"...Go on inside, then. She's locked in the west infirmary, unharmed.\"", "th": "\"...งั้นก็เข้าไปข้างในเหอะ แกถูกขังอยู่ในห้องพยาบาลฝั่งตะวันตก ไม่ได้เป็นแผลอะไร\""},
-          "bodyCue": {"en": "Dain nods once, exhausted.", "th": "เดนพยักหน้าครั้งหนึ่งอย่างเหนื่อยล้า"}
+          "reply": {"en": "\"...Go inside, then. She's safe in the west wing.\"", "th": "\"...เข้าไปเถอะหัวหน้า หมอปลอดภัยอยู่ปีกตะวันตก\""},
+          "bodyCue": {"en": "Dain nods once, exhausted.", "th": "เดนพยักหน้าครั้งหนึ่งอย่างอ่อนล้า"}
         },
         {
           "text": {"en": "\"None of your concern, Sergeant.\"", "th": "\"ไม่ใช่เรื่องที่นายต้องรู้ จ่า\""},
           "delta": -1,
-          "reply": {"en": "\"Still giving cold orders!\"", "th": "\"สันดานออกคำสั่งเย็นชายังเหมือนเดิมเป๊ะ!\""},
+          "reply": {"en": "\"Still giving cold orders!\"", "th": "\"ยังออกคำสั่งเย็นชาเหมือนเดิมเลยนะ!\""},
           "bodyCue": {"en": "Dain slams his shield forward!", "th": "เดนกระแทกโล่พุ่งเข้าใส่เต็มแรง!"}
         }
       ]
@@ -244,104 +244,104 @@
   "soren": [
     {
       "cue": "WIDE_STANCE",
-      "obs": {"en": "His footwork matches Chapter Two of your siege journal to the millimeter—except his left shoulder drops a fraction before every parry.", "th": "จังหวะเท้าเขาเป๊ะตามบทที่สองในสมุดแผนศึกทุกกระเบียดนิ้ว—ยกเว้นไหล่ซ้ายที่ตกลงเสี้ยวหนึ่งก่อนปัดดาบทุกครั้ง"},
-      "line": {"en": "\"I memorized every line you wrote, Ledger. Formal steel won't touch me.\"", "th": "\"ผมท่องจำทุกบรรทัดที่คุณเขียนไว้แล้ว เดอะเล็ดเจอร์ ท่าดาบตามตำราแตะตัวผมไม่ได้หรอก\""},
+      "obs": {"en": "Footwork matches Chapter Two to the millimeter—except his left shoulder drops a fraction before every parry.", "th": "จังหวะเท้าเป๊ะตามบทที่สองทุกกระเบียดนิ้ว... ยกเว้นไหล่ซ้ายที่ตกลงเสี้ยวหนึ่งก่อนปัดดาบทุกครั้ง"},
+      "line": {"en": "\"I memorized every line, Ledger. Formal steel won't touch me.\"", "th": "\"ฉันท่องจำครบทุกบรรทัด... ท่าดาบในสมุดแตะฉันไม่ได้\""},
       "options": [
         {
-          "text": {"en": "\"Your left shoulder drops half an inch before you pivot. That isn't from my notebook—that's your father's stairwell stance at Kalt.\"", "th": "\"ไหล่ซ้ายนายตกครึ่งนิ้วก่อนหมุนตัว ท่านั้นไม่ได้มาจากสมุดฉัน—มันคือท่ายืนรับบนบันไดของพ่อนายคืนศึกคาลท์\""},
+          "text": {"en": "\"Your left shoulder drops half an inch before you pivot. That isn't from my notebook—that's your father's stairwell stance at Kalt.\"", "th": "\"ไหล่ซ้ายนายตกไปแล้ว... นั่นไม่ใช่ท่าในสมุดของฉัน แต่เป็นท่าตั้งรับของพ่อนายที่คาลต์\""},
           "delta": 2,
-          "reply": {"en": "Soren freezes dead on the ice. For the first time, his pale composure cracks. \"...Don't you speak about how he stood.\"", "th": "โซเรนชะงักค้างกลางลานน้ำแข็ง เป็นครั้งแรกที่สีหน้าเยือกเย็นร้าวฉาน \"...อย่าเอาปากคุณมาพูดถึงท่ายืนของพ่อผม\""},
-          "bodyCue": {"en": "Soren's breath catches; the cold tactical mask slips.", "th": "ลมหายใจโซเรนสะดุด หน้ากากนักวางแผนอันเย็นชาหลุดร่วง"},
+          "reply": {"en": "\"...Shut up! Don't you speak about how he stood!\"", "th": "\"...หุบปาก! อย่าเอาปากแกมาพูดถึงท่าของพ่อ!\""},
+          "bodyCue": {"en": "Soren's breath catches; his icy clinical mask cracks.", "th": "ลมหายใจโซเรนสะดุด หน้ากากเยือกเย็นเริ่มร้าวฉาน"},
           "tag": "soren_father_stance"
         },
         {
-          "text": {"en": "\"You studied a starving siege manual for five winters, Soren. You don't have to live inside it.\"", "th": "\"นายอ่านตำราล้อมเมืองหิวโหยมาห้าฤดูหนาวแล้ว โซเรน นายไม่จำเป็นต้องขังชีวิตตัวเองไว้ในนั้น\""},
+          "text": {"en": "\"You studied a starving siege manual for five winters, Soren. You don't have to live inside it.\"", "th": "\"นายอ่านสมุดบัญชีแห่งคัลต์มาห้าหน้าหนาวแล้ว โซเรน... ไม่จำเป็นต้องขังตัวเองไว้ในนั้น\""},
           "delta": 1,
-          "reply": {"en": "\"It's the only thing that made sense after that night.\"", "th": "\"มันเป็นสิ่งเดียวที่มีเหตุผลเหลืออยู่หลังคืนนั้น\""},
-          "bodyCue": {"en": "Soren's eyes narrow, watching your stillness.", "th": "โซเรนหรี่ตา จับจ้องความนิ่งสงบของนาย"}
+          "reply": {"en": "\"It was the only thing that still made sense.\"", "th": "\"มันเป็นสิ่งเดียวที่มีเหตุผลเหลืออยู่หลังคืนนั้น\""},
+          "bodyCue": {"en": "Soren's eyes narrow, studying your stillness.", "th": "โซเรนหรี่ตา จับจ้องความนิ่งของนาย"}
         },
         {
-          "text": {"en": "\"You're just mimicking tricks you barely understand.\"", "th": "\"นายก็แค่เลียนแบบลูกไม้ที่ตัวเองยังไม่เข้าใจด้วยซ้ำ\""},
+          "text": {"en": "\"You're just mimicking tricks you barely understand.\"", "th": "\"นายก็แค่ลอกลูกไม้ที่ตัวเองยังไม่เข้าใจ\""},
           "delta": -1,
-          "reply": {"en": "\"Then come break them yourself!\"", "th": "\"งั้นก็เข้ามาทำลายมันด้วยตัวเองสิ!\""},
+          "reply": {"en": "\"Then come break them yourself!\"", "th": "\"งั้นก็เข้ามาหักมันด้วยมือคุณเองสิ!\""},
           "bodyCue": {"en": "Soren lunges with razor precision!", "th": "โซเรนพุ่งแทงคมกริบอย่างแม่นยำ!"}
         }
       ]
     },
     {
       "cue": "SHAKING_GRIP",
-      "obs": {"en": "Dark sleepless hollows ring his eyes; he grips the hilt so tightly his knuckles bleed against the frost.", "th": "ขอบตาเขาดำคล้ำจากการอดนอน มือกำด้ามดาบแน่นจนข้อนิ้วแตกเลือดซึมในอากาศหนาว"},
-      "line": {"en": "\"Why did you drop the notebook on the floor beside my father and walk away? Was I supposed to thank you for mercy?\"", "th": "\"ทำไมคืนนั้นคุณถึงทิ้งสมุดไว้ข้างศพพ่อผมแล้วเดินหนีไป? คุณหวังให้ผมขอบคุณความเมตตางั้นเหรอ?\""},
+      "obs": {"en": "Dark sleepless hollows ring his eyes; his knuckles bleed against the frozen hilt.", "th": "ขอบตาดำคล้ำจากการอดนอน มือกำด้ามดาบแน่นจนข้อนิ้วแตกเลือดซึม"},
+      "line": {"en": "\"You dropped the Ledger beside my father and walked away!\"", "th": "\"ทิ้งฉันไว้กับศพพ่อแล้วหนีไปทำตัวเป็นคนดีเนี่ยนะ?!\""},
       "options": [
         {
-          "text": {"en": "\"It wasn't mercy, Soren. I ran because I couldn't stomach myself—and leaving you there with that book was cowardice.\"", "th": "\"มันไม่ใช่ความเมตตาหรอก โซเรน ฉันหนีเพราะรับตัวเองไม่ได้—และการทิ้งนายไว้ตรงนั้นกับสมุดเล่มนั้นมันคือความขี้ขลาด\""},
+          "text": {"en": "\"It wasn't mercy, Soren. I ran because I couldn't stomach myself—and leaving you there with that book was cowardice.\"", "th": "\"ไม่ใช่เมตตาหรอก โซเรน... ฉันหนีเพราะรับตัวเองไม่ได้ และทิ้งนายไว้กับสมุดนั่นคือความขี้ขลาด\""},
           "delta": 2,
-          "reply": {"en": "Soren's chest heaves once in the freezing wind. \"...Say it again. Don't dress it up.\"", "th": "อกโซเรนกระเพื่อมแรงกลางลมหนาว \"...พูดอีกทีสิ อย่าแต่งคำให้ดูดี\""},
-          "bodyCue": {"en": "The bitter edge in Soren's stance visibly falters.", "th": "คมแห่งความขมขื่นในท่ายืนของโซเรนสั่นไหวอย่างเห็นได้ชัด"},
+          "reply": {"en": "\"...Say it again. Don't dress it up.\"", "th": "\"...พูดอีกที อย่าแต่งคำให้ดูดี\""},
+          "bodyCue": {"en": "The bitter tension in Soren's shoulders visibly falters.", "th": "แรงตึงเครียดบนไหล่โซเรนสั่นไหวชัดเจน"},
           "tag": "soren_confessed_cowardice"
         },
         {
-          "text": {"en": "\"I couldn't swing again after seeing a twelve-year-old on those stairs.\"", "th": "\"ฉันฟันต่อไม่ลง หลังเห็นเด็กสิบสองขวบยืนอยู่บนบันไดตรงนั้น\""},
+          "text": {"en": "\"I couldn't swing again after seeing a twelve-year-old on those stairs.\"", "th": "\"ฉันฟันต่อไม่ลง หลังเห็นเด็กสิบสองขวบบนบันไดตรงนั้น\""},
           "delta": 1,
-          "reply": {"en": "\"So you left me with the math instead.\"", "th": "\"คุณเลยทิ้งตัวเลขพวกนั้นไว้ให้ผมแบกแทนสินะ\""},
+          "reply": {"en": "\"So you left me with the math instead.\"", "th": "\"คุณเลยทิ้งตัวเลขพวกนั้นไว้ให้ฉันแบกแทนสินะ\""},
           "bodyCue": {"en": "Soren hesitates, blade hovering low.", "th": "โซเรนลังเล ปลายดาบลดต่ำลงเล็กน้อย"}
         },
         {
-          "text": {"en": "\"I spared your life—don't waste it freezing a town.\"", "th": "\"ฉันไว้ชีวิตนายไว้—อย่าเอามันมาทิ้งกับการแช่แข็งทั้งเมือง\""},
+          "text": {"en": "\"I spared your life—don't waste it freezing a town.\"", "th": "\"ฉันไว้ชีวิตนายไว้... อย่าเอาไปทิ้งกับการแช่แข็งเมือง\""},
           "delta": -1,
-          "reply": {"en": "\"Don't call that sparing me!\"", "th": "\"อย่าเรียกเรื่องคืนนั้นว่าไว้ชีวิตผม!\""},
+          "reply": {"en": "\"Don't call that sparing me!\"", "th": "\"อย่าเรียกคืนนั้นว่าไว้ชีวิตแก!\""},
           "bodyCue": {"en": "Soren slashes sharply through the snow!", "th": "โซเรนตวัดดาบเฉือนฝ่าหิมะอย่างเฉียบคม!"}
         }
       ]
     },
     {
       "cue": "EYES_AVERTED",
-      "obs": {"en": "Royal horns echo up the gorge; he glances up toward the frozen winch housing—expecting the town to stay cowering indoors.", "th": "เสียงแตรกองทัพหลวงก้องขึ้นมาจากหุบเขา เขาเหลือบมองหอกว้านน้ำแข็ง—มั่นใจว่าชาวเมืองคงซ่อนตัวสั่นอยู่ในบ้าน"},
-      "line": {"en": "\"Your own rules say starving townsfolk turn on each other. Nobody's climbing out in this wind to save Veyr.\"", "th": "\"กฎของคุณเองเขียนไว้ว่าชาวเมืองที่หิวโหยจะหักหลังกันเอง ไม่มีใครกล้าปีนฝ่าพายุออกมาช่วยเวียร์หรอก\""},
+      "obs": {"en": "Royal horns echo up the gorge; he glances up at the winch deck expecting empty silence.", "th": "เสียงแตรทัพหลวงก้องขึ้นหุบเขา เขาเหลือบมองหอกว้านน้ำแข็งอย่างมั่นใจว่าไม่มีใครออกมา"},
+      "line": {"en": "\"Your Ledger says starving folk turn on each other!\"", "th": "\"สมุดคุณเขียนไว้ว่าคนหิวโหยจะหักหลังกันเอง!\""},
       "options": [
         {
-          "text": {"en": "\"Look up at the winch deck, Soren. Voss, Marta, Dain—they're turning the frozen wheels together without anyone forcing them.\"", "th": "\"เงยหน้าขึ้นไปดูหอกว้านสิ โซเรน วอสส์ มาร์ตา เดน—พวกเขากำลังช่วยกันหมุนล้อน้ำแข็งโดยไม่มีใครบังคับ\""},
+          "text": {"en": "\"Look up at the winch deck, Soren. Voss, Marta, Dain—they're turning the frozen wheels together without anyone forcing them.\"", "th": "\"เงยหน้าดูหอกว้านสิ โซเรน... วอสส์ มาร์ตา เดน ช่วยกันหมุนกว้านน้ำแข็งโดยไม่มีใครบังคับ\""},
           "delta": 2,
-          "reply": {"en": "Soren's gaze snaps upward as the iron chains groan in the snow. His knuckles whiten—and then slowly slacken.", "th": "โซเรนแหงนขวับขึ้นไปเมื่อเสียงโซ่เหล็กครางลั่นกลางหิมะ ข้อนิ้วที่กำแน่นจนขาวค่อยๆ คลายออกช้าๆ"},
-          "bodyCue": {"en": "The gears turn above the weir; Soren's certainty breaks.", "th": "ฟันเฟืองหมุนทำงานเหนือประตูน้ำ ความมั่นใจของโซเรนพังทลายลง"},
+          "reply": {"en": "\"...Impossible. Nobody gave them an order...\"", "th": "\"...เป็นไปไม่ได้ ไม่มีใครสั่งพวกเขาเลยนะ...\""},
+          "bodyCue": {"en": "The gears groan above the weir; Soren's certainty breaks.", "th": "ฟันเฟืองหมุนเหนือประตูน้ำ ความมั่นใจของโซเรนพังลง"},
           "tag": "soren_town_winches"
         },
         {
-          "text": {"en": "\"People aren't wooden markers on a map table, Soren.\"", "th": "\"คนไม่ใช่ตัวหมากไม้บนโต๊ะแผนที่หรอกนะ โซเรน\""},
+          "text": {"en": "\"People aren't wooden markers on a map table, Soren.\"", "th": "\"คนไม่ใช่ตัวหมากไม้บนโต๊ะแผนที่หรอก โซเรน\""},
           "delta": 1,
-          "reply": {"en": "\"...My father believed that too. Look where it put him.\"", "th": "\"...พ่อผมก็เคยเชื่อแบบนั้นเหมือนกัน แล้วดูจุดจบของพ่อสิ\""},
-          "bodyCue": {"en": "Soren's blade trembles slightly in the wind.", "th": "ดาบในมือโซเรนสั่นแผ่วกลางสายลม"}
+          "reply": {"en": "\"...My father believed that too. Look where it put him.\"", "th": "\"...พ่อฉันก็เคยเชื่อแบบนั้น แล้วดูจุดจบสิ\""},
+          "bodyCue": {"en": "Soren's blade trembles slightly in the wind.", "th": "ดาบในมือโซเรนสั่นแผ่วกลางลมหนาว"}
         },
         {
-          "text": {"en": "\"The vanguard will crush you anyway—give up.\"", "th": "\"ยังไงทัพหลวงก็บดขยี้นายอยู่ดี—ยอมแพ้ซะ\""},
+          "text": {"en": "\"The vanguard will crush you anyway—give up.\"", "th": "\"ยังไงทัพหลวงก็บดขยี้นายอยู่ดี ยอมแพ้ซะ\""},
           "delta": -1,
-          "reply": {"en": "\"Then the ice takes all of us!\"", "th": "\"งั้นก็ให้น้ำแข็งกลืนพวกเราทั้งหมดไปพร้อมกันเลย!\""},
-          "bodyCue": {"en": "Soren presses forward relentlessly!", "th": "โซเรนโถมบุกเข้ามาอย่างไม่ลดละ!"}
+          "reply": {"en": "\"Then the ice takes all of us!\"", "th": "\"งั้นก็ให้น้ำแข็งกลืนไปพร้อมกันหมดเลย!\""},
+          "bodyCue": {"en": "Soren presses forward relentlessly!", "th": "โซเรนโถมบุกเข้ามาไม่ลดละ!"}
         }
       ]
     },
     {
       "cue": "BREATH_CATCH",
-      "obs": {"en": "He holds the worn siege journal in his off-hand, thumb pressed against the torn thread where the final page used to be.", "th": "มืออีกข้างของเขากำสมุดแผนศึกเก่าไว้แน่น นิ้วโป้งกดลงบนรอยด้ายเย็บที่หน้าสุดท้ายเคยถูกฉีกออกไป"},
-      "line": {"en": "\"Tell me what was on the torn final page! What rule lets you survive what we did?!\"", "th": "\"บอกผมมาว่าหน้าสุดท้ายที่ถูกฉีกไปเขียนว่าอะไร! กฎข้อไหนที่ทำให้คนเรามีชีวิตอยู่ต่อไปได้หลังทำเรื่องแบบนั้น?!\""},
+      "obs": {"en": "He grips the worn ledger in his off-hand, thumb pressed over the torn thread of the last page.", "th": "มืออีกข้างกำสมุดบัญชีแห่งคัลต์ไว้แน่น นิ้วโป้งกดรอยด้ายที่หน้าสุดท้ายถูกฉีกไป"},
+      "line": {"en": "\"Tell me what was on the torn page! What rule lets us live?!\"", "th": "\"บอกมาว่าหน้าสุดท้ายเขียนว่าอะไร! กฎข้อไหนที่ทำให้รอด?!\""},
       "options": [
         {
-          "text": {"en": "\"It was blank, Soren. There is no Rule Four. You put the book down and live with what's left.\"", "th": "\"มันว่างเปล่า โซเรน ไม่มีกฎข้อสี่อะไรทั้งนั้น เราแค่วางสมุดลง... แล้วใช้ชีวิตอยู่กับสิ่งที่เหลืออยู่\""},
+          "text": {"en": "\"It was blank, Soren. There is no Rule Four. You put the book down and live with what's left.\"", "th": "\"มันว่างเปล่า โซเรน ไม่มีกฎข้อสี่... แค่วางสมุดลง แล้วอยู่กับสิ่งที่เหลืออยู่\""},
           "delta": 3,
-          "reply": {"en": "Silence drops over the catwalk—only wind and creaking iron. Soren stares at the torn binding... and his sword point finally sinks to the ice.", "th": "ความเงียบงันโรยตัวลงบนสะพาน—เหลือเพียงเสียงลมและเหล็กคราง โซเรนจ้องสันสมุดที่ฉีกขาด... แล้วปลายดาบก็ค่อยๆ ร่วงลงแตะน้ำแข็ง"},
-          "bodyCue": {"en": "Soren's guard falls completely.", "th": "โซเรนลดการ์ดลงทั้งหมดแล้ว"},
+          "reply": {"en": "\"...Blank. Five winters for an empty sheet.\"", "th": "\"...ว่างเปล่า ห้าหน้าหนาวเพื่อกระดาษเปล่าแผ่นเดียว\""},
+          "bodyCue": {"en": "Soren's sword point sinks to the ice—his guard falls completely.", "th": "ปลายดาบโซเรนร่วงแตะน้ำแข็ง ลดอาวุธลงทั้งหมดแล้ว"},
           "tag": "soren_blank_page"
         },
         {
-          "text": {"en": "\"Nothing worth reading. Let it drop into the gorge.\"", "th": "\"ไม่มีอะไรน่าอ่านหรอก ทิ้งมันลงหุบเขาไปเถอะ\""},
+          "text": {"en": "\"Nothing worth reading. Let it drop into the gorge.\"", "th": "\"ไม่มีอะไรน่าอ่านหรอก ปล่อยมันลงหุบเขาไปเถอะ\""},
           "delta": 1,
-          "reply": {"en": "\"...Five years for an empty sheet.\"", "th": "\"...ห้าปีเต็ม เพื่อกระดาษเปล่าแผ่นเดียว\""},
-          "bodyCue": {"en": "Soren exhales slowly, hollow and exhausted.", "th": "โซเรนผ่อนลมหายใจช้าๆ อย่างว่างเปล่าและอ่อนล้า"}
+          "reply": {"en": "\"...Five years chasing wind.\"", "th": "\"...ห้าปีที่วิ่งไล่ตามลมเปล่า\""},
+          "bodyCue": {"en": "Soren exhales slowly, hollow and exhausted.", "th": "โซเรนผ่อนลมหายใจช้าๆ อย่างว่างเปล่า"}
         },
         {
           "text": {"en": "\"There's nothing left to explain.\"", "th": "\"ไม่มีอะไรต้องอธิบายแล้ว\""},
           "delta": -1,
-          "reply": {"en": "\"Then finish me like you finished him!\"", "th": "\"งั้นก็ฆ่าผมให้จบเหมือนที่คุณทำกับพ่อผมเลย!\""},
+          "reply": {"en": "\"Then finish me like you finished him!\"", "th": "\"งั้นก็ฆ่าฉันให้จบเหมือนที่ทำกับพ่อเลย!\""},
           "bodyCue": {"en": "Soren drives forward one last time!", "th": "โซเรนโถมแทงเข้ามาเป็นครั้งสุดท้าย!"}
         }
       ]
@@ -350,52 +350,52 @@
   "ration_lookout": [
     {
       "cue": "BREATH_CATCH",
-      "obs": {"en": "His collar is stuffed with dry straw for warmth; eyes dart toward the shuttered homes.", "th": "เขายัดฟางแห้งไว้ในปกเสื้อกันหนาว ตาคอยเหลือบมองบ้านที่ปิดหน้าต่างเงียบเชียบ"},
-      "line": {"en": "\"Orders say keep outsiders off the granary steps!\"", "th": "\"คำสั่งบอกว่าห้ามคนนอกเฉียดบันไดยุ้งฉางเว้ย!\""},
+      "obs": {"en": "Straw stuffed inside his collar for warmth; eyes darting toward shuttered windows.", "th": "ยัดฟางแห้งในปกเสื้อกันหนาว ตาเหลือบมองบ้านที่ปิดหน้าต่างเงียบ"},
+      "line": {"en": "\"Curfew! Stay off the granary steps!\"", "th": "\"ห้ามคนนอกเฉียดบันไดยุ้งฉาง!\""},
       "options": [
         {
-          "text": {"en": "\"Nobody wants to fight in this snow. I'm carrying fever medicine for Marta's loft.\"", "th": "\"ไม่มีใครอยากตีกันกลางหิมะหรอก ฉันเอายาลดไข้มาให้ลูกมาร์ตาบนโรงฟาง\""},
+          "text": {"en": "\"I'm carrying fever medicine for Marta's loft. No need to fight.\"", "th": "\"ฉันเอายาลดไข้มาให้ลูกมาร์ตาบนโรงฟาง ไม่จำเป็นต้องสู้กัน\""},
           "delta": 2,
-          "reply": {"en": "His grip loosens right away. \"...Little girl's been coughing all week. Go quiet.\"", "th": "มือเขาคลายออกทันที \"...น้องไอมาทั้งอาทิตย์แล้ว รีบเดินเงียบๆ ไปเหอะ\""},
-          "bodyCue": {"en": "The lookout steps back toward the alley wall.", "th": "ยามตรวจเสบียงถอยชิดกำแพงตรอก"},
+          "reply": {"en": "\"...Kid's been coughing all week. Go quiet.\"", "th": "\"...น้องไอมาทั้งอาทิตย์แล้ว รีบเดินเงียบๆ ไป\""},
+          "bodyCue": {"en": "The lookout steps back toward the alley wall.", "th": "ยามเฝ้าด่านถอยชิดกำแพงตรอก"},
           "tag": "lookout_calmed"
         },
         {
-          "text": {"en": "\"I'm heading up to open the Frost-Weir so fuel can reach town.\"", "th": "\"ฉันกำลังขึ้นไปเปิดเขื่อนผนึกเหมันต์ ฟืนกับถ่านจะได้ส่งขึ้นมาได้\""},
+          "text": {"en": "\"I'm opening the Frost-Weir so coal can reach town.\"", "th": "\"ฉันกำลังขึ้นไปเปิดประตูน้ำเหมันต์ ฟืนจะได้ส่งขึ้นมาได้\""},
           "delta": 1,
-          "reply": {"en": "\"Sure... everyone promises thaw.\"", "th": "\"เออ... ใครๆ ก็สัญญาว่าน้ำแข็งจะละลายทั้งนั้นแหละ\""},
-          "bodyCue": {"en": "He eyes you skeptically, club lowered an inch.", "th": "เขามองอย่างระแวงแต่ก็ลดกระบองลงนิดหนึ่ง"}
+          "reply": {"en": "\"Sure... everyone promises thaw.\"", "th": "\"เออ... ใครๆ ก็สัญญาว่าน้ำแข็งจะละลายทั้งนั้น\""},
+          "bodyCue": {"en": "He eyes you skeptically, club lowered an inch.", "th": "เขามองอย่างระแวงแต่ลดกระบองลงนิดหนึ่ง"}
         },
         {
-          "text": {"en": "\"Get out of my way before I put you in a snowdrift.\"", "th": "\"หลบไปก่อนฉันจะอัดแกจมกองหิมะ\""},
+          "text": {"en": "\"Get out of my way before I drop you in the snow.\"", "th": "\"หลบไปก่อนฉันจะอัดแกจมกองหิมะ\""},
           "delta": -1,
-          "reply": {"en": "\"Try me!\"", "th": "\"เอาดิวะ!\""},
+          "reply": {"en": "\"Try me!\"", "th": "\"แน่จริงก็เข้ามา!\""},
           "bodyCue": {"en": "He swings wildly through the snowfall!", "th": "เขาเหวี่ยงกระบองฟาดฝ่าหิมะเข้ามา!"}
         }
       ]
     },
     {
       "cue": "SHAKING_GRIP",
-      "obs": {"en": "He keeps rubbing his frozen fingers between swings.", "th": "เขาคอยถูนิ้วที่แข็งจนไร้ความรู้สึกทุกครั้งหลังเหวี่ยงอาวุธ"},
-      "line": {"en": "\"If I leave my corner, they cut my bread tally!\"", "th": "\"ถ้ากูทิ้งเวร มันตัดโควต้าขนมปังกูแน่!\""},
+      "obs": {"en": "He keeps rubbing numb fingers between swings.", "th": "เขาคอยถูนิ้วที่ชาแข็งทุกครั้งหลังเหวี่ยงอาวุธ"},
+      "line": {"en": "\"Freezing out here for half a loaf a day...\"", "th": "\"ยืนหนาวแข็งแลกขนมปังวันละครึ่งก้อน...\""},
       "options": [
         {
-          "text": {"en": "\"Step inside out of the wind. Tell them I slipped past in the snow.\"", "th": "\"หลบเข้าไปข้างในพ้นลมเหอะ บอกเขาไปว่าหิมะหนาเลยมองไม่เห็นฉันเดินผ่าน\""},
+          "text": {"en": "\"Step inside out of the wind. I won't touch the storehouse.\"", "th": "\"เข้าข้างในหลบลมเถอะ ฉันไม่แตะคลังเสบียงหรอก\""},
           "delta": 2,
-          "reply": {"en": "\"...Yeah. Snow's thick enough. Don't tell Dain you saw me.\"", "th": "\"...เออ หิมะตกหนักขนาดนี้พออ้างได้ อย่าไปฟ้องเดนว่าเจอกูล่ะ\""},
-          "bodyCue": {"en": "He eases his weapon into his belt.", "th": "เขาเหน็บอาวุธกลับเข้าเอว"}
+          "reply": {"en": "\"...Fine. Not worth losing my toes over.\"", "th": "\"...เออ ก็ได้ ไม่คุ้มเสียปลายนิ้วเพราะเรื่องนี้\""},
+          "bodyCue": {"en": "He lowers his baton completely.", "th": "เขาลดกระบองลงอย่างสิ้นเชิง"}
         },
         {
-          "text": {"en": "\"Half a loaf isn't worth freezing for.\"", "th": "\"ขนมปังครึ่งก้อนมันไม่คุ้มให้ยืนแข็งตายหรอก\""},
+          "text": {"en": "\"Rations won't last a week like this.\"", "th": "\"ปันส่วนแบบนี้ไม่พ้นอาทิตย์ก็หมดแล้ว\""},
           "delta": 1,
-          "reply": {"en": "\"Tell my stomach that...\"", "th": "\"ไปบอกท้องกูโน่นสิวะ...\""},
-          "bodyCue": {"en": "His shoulders slump; the fight leaves him.", "th": "ไหล่เขาตกห่อเหี่ยว หมดใจจะสู้แล้ว"}
+          "reply": {"en": "\"Tell the kid in the Keep that...\"", "th": "\"เอาไปบอกเด็กบนป้อมนู่น...\""},
+          "bodyCue": {"en": "He shifts back uneasily.", "th": "เขาขยับถอยอย่างลังเล"}
         },
         {
-          "text": {"en": "\"Keep shivering, then.\"", "th": "\"งั้นก็ยืนสั่นต่อไปเหอะ\""},
+          "text": {"en": "\"Then quit whining and fight.\"", "th": "\"งั้นก็เลิกบ่นแล้วสู้มา\""},
           "delta": -1,
-          "reply": {"en": "\"Smart mouth!\"", "th": "\"ปากดีนักนะมึง!\""},
-          "bodyCue": {"en": "He rushes forward angrily!", "th": "เขาพุ่งเข้ามาอย่างฉุนเฉียว!"}
+          "reply": {"en": "\"Shut your mouth!\"", "th": "\"หุบปากไปเลย!\""},
+          "bodyCue": {"en": "He charges through the snow!", "th": "เขาพุ่งฟาดฝ่าหิมะเข้ามา!"}
         }
       ]
     }
@@ -403,44 +403,44 @@
   "kalt_deserter": [
     {
       "cue": "GUARD_FLINCH",
-      "obs": {"en": "He holds his sword in the exact stiff Kalt parade grip—eyes darting toward the open gate.", "th": "เขาจับดาบด้วยท่าฝึกเกร็งๆ แบบกองทัพคาลท์เป๊ะ แต่ตาแอบเหลือบมองประตูที่เปิดอยู่"},
-      "line": {"en": "\"Rule Three says cowards hold the door! I'm not running this time!\"", "th": "\"กฎข้อสามบอกว่าคนขี้ขลาดต้องเฝ้าประตู! รอบนี้กูไม่หนีแล้วโว้ย!\""},
+      "obs": {"en": "Stiff Kalt parade grip—eyes darting toward the open courtyard gate.", "th": "จับดาบด้วยท่าฝึกเกร็งแบบคาลท์ แต่ตาแอบเหลือบมองประตูที่เปิดอยู่"},
+      "line": {"en": "\"Rule Three says hold the door! I'm not running again!\"", "th": "\"กฎข้อสามสั่งเฝ้าประตู! รอบนี้ข้าไม่หนีแล้ว!\""},
       "options": [
         {
-          "text": {"en": "\"I wrote Rule Three to scare recruits into standing still. Walk away—nobody's calling you a coward.\"", "th": "\"ฉันเขียนกฎข้อสามไว้แค่ขู่ทหารใหม่ให้ยืนนิ่งๆ เดินออกไปเหอะ—ไม่มีใครว่านายขี้ขลาดหรอก\""},
+          "text": {"en": "\"I wrote Rule Three to scare recruits into standing still. Walk away—nobody's calling you a coward.\"", "th": "\"ฉันเขียนกฎข้อสามไว้ขู่ทหารใหม่... เดินออกไปเถอะ ไม่มีใครว่านายขี้ขลาดหรอก\""},
           "delta": 2,
-          "reply": {"en": "His jaw tightens, then slackens. \"...Wait. You're the Ledger? God... I just want to go home.\"", "th": "กรามเขาขบแน่นแล้วค่อยคลายออก \"...เดี๋ยวนะ คุณคือเดอะเล็ดเจอร์เหรอ? ให้ตายเหอะ... ผมแค่อยากกลับบ้าน\""},
+          "reply": {"en": "\"...Wait—you're The Ledger? God... I just want home.\"", "th": "\"...เดี๋ยว ผู้คุมบัญชีเหรอ... ข้าแค่อยากกลับบ้าน\""},
           "bodyCue": {"en": "He lets his blade drop toward the flagstones.", "th": "เขาลดปลายดาบลงชี้พื้นหิน"}
         },
         {
-          "text": {"en": "\"Nobody needs to die in a freezing yard tonight.\"", "th": "\"คืนนี้ไม่จำเป็นต้องมีใครมานอนตายกลางลานหนาวๆ นี่หรอก\""},
+          "text": {"en": "\"Nobody needs to die in a freezing yard tonight.\"", "th": "\"คืนนี้ไม่จำเป็นต้องมีใครตายกลางลานหนาวๆ นี่หรอก\""},
           "delta": 1,
-          "reply": {"en": "\"...Tell Captain Dain that.\"", "th": "\"...เอาคำนั้นไปบอกกัปตันเดนเหอะ\""},
+          "reply": {"en": "\"...Tell Captain Dain that.\"", "th": "\"...เอาคำนั้นไปบอกกัปตันเดนเถอะ\""},
           "bodyCue": {"en": "He hesitates, shuffling back a step.", "th": "เขาลังเล ถอยเท้ากลับไปหนึ่งก้าว"}
         },
         {
           "text": {"en": "\"Then stand still and fight.\"", "th": "\"งั้นก็ยืนนิ่งๆ แล้วสู้มา\""},
           "delta": -1,
-          "reply": {"en": "\"Damn right I will!\"", "th": "\"เออ กูสู้แน่!\""},
+          "reply": {"en": "\"Damn right I will!\"", "th": "\"เออ ข้าสู้แน่!\""},
           "bodyCue": {"en": "He lunges across the snow!", "th": "เขาพุ่งฟันฝ่าหิมะเข้ามา!"}
         }
       ]
     },
     {
       "cue": "EYES_AVERTED",
-      "obs": {"en": "His boots are wrapped in torn rags—frostbite creeping up his heels.", "th": "รองเท้าบู๊ตพันผ้าขี้ริ้วขาดๆ ไว้ ส้นเท้าเริ่มเขียวช้ำเพราะหิมะกัด"},
-      "line": {"en": "\"If I step aside, what's left for folk like us?\"", "th": "\"ถ้ากูหลีกทางให้ แล้วคนอย่างพวกกูจะเหลืออะไรวะ?\""},
+      "obs": {"en": "Boots wrapped in torn rags—frostbite creeping up his heels.", "th": "รองเท้าบู๊ตพันผ้าขาดๆ ส้นเท้าเริ่มเขียวช้ำจากหิมะกัด"},
+      "line": {"en": "\"If I step aside, what's left for folk like us?\"", "th": "\"ถ้าข้าหลีกทางให้ แล้วคนอย่างพวกข้าจะเหลืออะไร\""},
       "options": [
         {
-          "text": {"en": "\"Warmth by the brazier and a pass open by morning. Step off the flagstones.\"", "th": "\"เตาผิงอุ่นๆ กับทางลงเขาที่เปิดตอนเช้า ถอยออกไปจากลานเถอะ\""},
+          "text": {"en": "\"Warmth by the brazier and an open pass by morning. Step off the stones.\"", "th": "\"เตาผิงอุ่นๆ กับทางลงเขาตอนเช้า... ถอยออกไปจากลานเถอะ\""},
           "delta": 2,
-          "reply": {"en": "He exhales heavily and turns back toward the brazier.", "th": "เขาถอนหายใจเฮือกใหญ่แล้วหันหลังกลับไปทางเตาผิง"},
+          "reply": {"en": "\"...Alright. I'm done freezing for ghosts.\"", "th": "\"...เออ พอแล้วกับการยืนแข็งตายให้ผีศึกเก่า\""},
           "bodyCue": {"en": "He sheaths his sword and yields the yard.", "th": "เขาเก็บดาบเข้าฝักแล้วยอมเปิดทาง"}
         },
         {
           "text": {"en": "\"Staying alive is a start.\"", "th": "\"อย่างน้อยก็ยังรอดชีวิตอยู่\""},
           "delta": 1,
-          "reply": {"en": "\"...Fair enough.\"", "th": "\"...เออ ก็จริงว่ะ\""},
+          "reply": {"en": "\"...Fair enough.\"", "th": "\"...ก็จริงของนาย\""},
           "bodyCue": {"en": "His guard drops quietly.", "th": "ท่าตั้งรับเขาอ่อนลงเงียบๆ"}
         },
         {
@@ -455,26 +455,26 @@
   "mire_scavenger": [
     {
       "cue": "BREATH_CATCH",
-      "obs": {"en": "Mud-caked boots, eyeing your dry coat more than your throat.", "th": "รองเท้าเปื้อนโคลนเขรอะ สายตามันจ้องเสื้อโค้ตแห้งๆ มากกว่าคอหอยนายซะอีก"},
-      "line": {"en": "\"Empty your pockets, ferryman!\"", "th": "\"เทกระเป๋าออกมาให้หมด ไอ้คนแจวเรือ!\""},
+      "obs": {"en": "Mud-caked boots, eyeing your dry coat more than your throat.", "th": "รองเท้าเปื้อนโคลน สายตาจ้องเสื้อคลุมแห้งมากกว่าคอหอยเสียอีก"},
+      "line": {"en": "\"Empty your pockets, ferryman!\"", "th": "\"เทกระเป๋าออกมาให้หมด คนเรือ!\""},
       "options": [
         {
-          "text": {"en": "Toss a dry ration crust into the reeds and step wide.", "th": "โยนขนมปังแห้งเข้าไปในกอหญ้าแล้วค่อยๆ ก้าวหลีก"},
+          "text": {"en": "Toss a dry ration crust into the reeds and step wide.", "th": "โยนขนมปังแห้งเข้ากอหญ้าแล้วค่อยๆ ก้าวหลีก"},
           "delta": 2,
-          "reply": {"en": "He snatches the crust and backs into the tall grass.", "th": "มันรีบคว้าขนมปังแล้วถอยหายกลับเข้าพงหญ้าสูงไป"},
-          "bodyCue": {"en": "The scavenger backs off—no blood needed.", "th": "โจรลุ่มน้ำยอมถอยไป—ไม่ต้องเสียเลือด"}
+          "reply": {"en": "\"...Dry bread? Fine—keep your road!\"", "th": "\"...ขนมปังแห้ง? เออ เอาทางไปเลย!\""},
+          "bodyCue": {"en": "The scavenger backs off—no blood needed.", "th": "ผู้คุ้ยซากยอมถอยไป ไม่ต้องนองเลือด"}
         },
         {
           "text": {"en": "\"Nothing worth bleeding for out here.\"", "th": "\"แถวนี้ไม่มีอะไรคุ้มให้มานองเลือดหรอก\""},
           "delta": 1,
-          "reply": {"en": "\"Hmph... maybe not.\"", "th": "\"ฮึ... ก็อาจจะจริงของมึง\""},
+          "reply": {"en": "\"Hmph... maybe not.\"", "th": "\"ฮึ... ก็อาจจะจริง\""},
           "bodyCue": {"en": "He shifts his footing uneasily.", "th": "มันขยับเท้าไปมาอย่างลังเล"}
         },
         {
-          "text": {"en": "\"Come take it.\"", "th": "\"แน่จริงก็เข้ามาเอาเองดิ\""},
+          "text": {"en": "\"Come take it.\"", "th": "\"แน่จริงก็เข้ามาเอาเอง\""},
           "delta": -1,
-          "reply": {"en": "\"Gladly!\"", "th": "\"จัดให้เลยโว้ย!\""},
-          "bodyCue": {"en": "He lunges straight out of the tall grass!", "th": "มันพุ่งพรวดออกจากพงหญ้าสูงทันที!"}
+          "reply": {"en": "\"Gladly!\"", "th": "\"จัดให้เลย!\""},
+          "bodyCue": {"en": "He lunges out of the reeds!", "th": "มันพุ่งพรวดออกจากกอหญ้าทันที!"}
         }
       ]
     }
@@ -482,26 +482,26 @@
   "gorge_prowler": [
     {
       "cue": "SHAKING_GRIP",
-      "obs": {"en": "Frost rims his knife hilt; he hugs the snow-brush out of the wind.", "th": "เกล็ดน้ำแข็งเกาะด้ามมีดของมัน มันขดตัวหลบลมอยู่หลังพุ่มหิมะ"},
-      "line": {"en": "\"Pass is closed—drop your salt and firewood!\"", "th": "\"ทางปิดแล้ว—วางเกลือกับฟืนลงมาให้หมด!\""},
+      "obs": {"en": "Frost rims his knife hilt; crouched tight out of the wind.", "th": "เกล็ดน้ำแข็งเกาะด้ามมีด ขดตัวหลบลมอยู่หลังพุ่มหิมะ"},
+      "line": {"en": "\"Pass is closed—drop your salt and firewood!\"", "th": "\"ทางปิดแล้ว... วางเกลือกับฟืนลงมา!\""},
       "options": [
         {
-          "text": {"en": "\"Keep your cloak dry and let me pass. I'm opening the weir up above.\"", "th": "\"เก็บเสื้อคลุมไว้ให้อุ่นแล้วปล่อยฉันผ่านไปเถอะ ฉันกำลังขึ้นไปเปิดประตูน้ำข้างบน\""},
+          "text": {"en": "\"Keep your cloak dry and let me pass. I'm opening the Frost-Weir above.\"", "th": "\"เก็บเสื้อคลุมให้อุ่นแล้วปล่อยฉันผ่านเถอะ ฉันจะขึ้นไปเปิดประตูน้ำเหมันต์\""},
           "delta": 2,
-          "reply": {"en": "He squints up the glacier mist and lowers the knife.", "th": "มันหรี่ตามองหมอกธารน้ำแข็งด้านบนแล้วลดมีดลง"},
-          "bodyCue": {"en": "He eases back into the scrub.", "th": "มันถอยหลบกลับเข้าไปในพุ่มไม้หิมะ"}
+          "reply": {"en": "\"...Opening the weir? Pass quick, then.\"", "th": "\"...จะเปิดประตูน้ำเหรอ รีบผ่านไปเลย\""},
+          "bodyCue": {"en": "He eases back into the scrub.", "th": "เขาถอยหลบกลับเข้าไปในพุ่มไม้หิมะ"}
         },
         {
           "text": {"en": "\"I'm not carrying coal or coin.\"", "th": "\"ฉันไม่มีทั้งถ่านทั้งเงินติดตัวหรอก\""},
           "delta": 1,
-          "reply": {"en": "\"Everyone says that...\"", "th": "\"ใครผ่านมาก็พูดงี้หมดแหละวะ...\""},
-          "bodyCue": {"en": "He hesitates, shivering in the draft.", "th": "มันลังเล ตัวสั่นในกระแสลมหนาว"}
+          "reply": {"en": "\"Everyone says that...\"", "th": "\"ใครผ่านมาก็พูดแบบนี้ทั้งนั้น...\""},
+          "bodyCue": {"en": "He hesitates, shivering in the draft.", "th": "เขาลังเล ตัวสั่นในลมหนาว"}
         },
         {
-          "text": {"en": "\"Step out of the bushes and fight.\"", "th": "\"มุดหัวออกจากพุ่มมาสู้กันเลยดีกว่า\""},
+          "text": {"en": "\"Step out of the bushes and fight.\"", "th": "\"ออกมาจากพุ่มแล้วสู้กันตรงๆ\""},
           "delta": -1,
-          "reply": {"en": "\"Your funeral!\"", "th": "\"รนหาที่ตายเองนะมึง!\""},
-          "bodyCue": {"en": "He dashes straight through the frost-scrub!", "th": "มันพุ่งฝ่าพุ่มน้ำแข็งเข้ามา!"}
+          "reply": {"en": "\"Your funeral!\"", "th": "\"รนหาที่ตายเองนะ!\""},
+          "bodyCue": {"en": "He dashes straight through the frost-scrub!", "th": "เขาพุ่งฝ่าพุ่มหิมะเข้ามา!"}
         }
       ]
     }
@@ -509,26 +509,26 @@
   "snow_marauder": [
     {
       "cue": "EYES_AVERTED",
-      "obs": {"en": "Ration tags dangle torn from his belt; ribs hollow under a patched coat.", "th": "ป้ายปันส่วนขาดวิ่นห้อยอยู่ข้างเอว ร่างผอมโซใต้เสื้อโค้ตปะชุน"},
-      "line": {"en": "\"Granary's locked tight! Hand over whatever's in your bag!\"", "th": "\"แม่งเอ๊ย ยุ้งฉางก็ล็อกสนิท! มีอะไรในย่ามส่งมาให้หมด!\""},
+      "obs": {"en": "Ration tags dangle torn from his belt; hollow under a patched coat.", "th": "ป้ายปันส่วนขาดวิ่นห้อยข้างเอว ร่างผอมโซใต้เสื้อโค้ตปะชุน"},
+      "line": {"en": "\"Granary's locked tight! Hand over your bag!\"", "th": "\"ยุ้งฉางปิดตาย! ส่งย่ามของแกมา!\""},
       "options": [
         {
-          "text": {"en": "\"Granary's opening once the weir lifts. Don't throw your life away in a snowdrift.\"", "th": "\"เดี๋ยวประตูน้ำเปิด ยุ้งฉางก็เปิดด้วย อย่ามาทิ้งชีวิตกลางกองหิมะเลย\""},
+          "text": {"en": "\"Granary opens once the weir lifts. Don't throw your life away in a drift.\"", "th": "\"ประตูน้ำเปิดเมื่อไหร่ ยุ้งฉางก็เปิดด้วย อย่ามาทิ้งชีวิตกลางกองหิมะเลย\""},
           "delta": 2,
-          "reply": {"en": "\"...You mean that? Fine. Clear off before I change my mind.\"", "th": "\"...พูดจริงเหรอวะ? เออ รีบไสหัวไปก่อนกูเปลี่ยนใจ\""},
-          "bodyCue": {"en": "The marauder lowers his club quietly.", "th": "โจรหิวหิมะลดกระบองลงเงียบๆ"}
+          "reply": {"en": "\"...Mean that? Fine—clear off quick.\"", "th": "\"...พูดจริงเหรอ เออ รีบเดินผ่านไปเลย\""},
+          "bodyCue": {"en": "The marauder lowers his club quietly.", "th": "ผู้ปล้นเสบียงลดกระบองลงเงียบๆ"}
         },
         {
-          "text": {"en": "\"Take a breath—I'm not with the Keep.\"", "th": "\"ใจเย็นก่อน—ฉันไม่ได้อยู่ฝ่ายป้อม\""},
+          "text": {"en": "\"Take a breath—I'm not with the Keep.\"", "th": "\"ใจเย็นก่อน... ฉันไม่ได้อยู่ฝ่ายป้อม\""},
           "delta": 1,
           "reply": {"en": "\"Could've fooled me...\"", "th": "\"ดูทรงก็ไม่น่าไว้ใจหรอก...\""},
           "bodyCue": {"en": "He lowers his shoulders slightly.", "th": "ไหล่เขาลดระดับลงเล็กน้อย"}
         },
         {
-          "text": {"en": "\"Try taking it off me.\"", "th": "\"เก่งจริงก็ลองแย่งไปดิ\""},
+          "text": {"en": "\"Try taking it off me.\"", "th": "\"เก่งจริงก็ลองแย่งไปสิ\""},
           "delta": -1,
-          "reply": {"en": "\"Freeze in the snow, then!\"", "th": "\"งั้นก็แข็งตายตรงนี้แหละมึง!\""},
-          "bodyCue": {"en": "He charges furiously through the drifts!", "th": "มันพุ่งฝ่ากองหิมะเข้ามาอย่างบ้าคลั่ง!"}
+          "reply": {"en": "\"Freeze in the snow, then!\"", "th": "\"งั้นก็แข็งตายตรงนี้ซะ!\""},
+          "bodyCue": {"en": "He charges furiously through the drifts!", "th": "เขาพุ่งฝ่ากองหิมะเข้ามาอย่างบ้าคลั่ง!"}
         }
       ]
     }
@@ -536,25 +536,25 @@
   "siege_remnant": [
     {
       "cue": "GUARD_FLINCH",
-      "obs": {"en": "Pale runic frost curls inside its tattered red cloak; an old iron Kalt watch-bell dangles from its belt.", "th": "ไอเยือกแข็งอาถรรพ์พวยพุ่งจากผ้าคลุมแดงขาดวิ่น ระฆังเฝ้ายามเหล็กเก่าจากคาลท์ห้อยแกว่งอยู่ข้างเอว"},
-      "line": {"en": "\"No one crosses the weir without paying Kalt's winter debt...\"", "th": "\"ไม่มีใครข้ามเขื่อนเหมันต์ได้... หากยังไม่ชดใช้หนี้หน้าหนาวแห่งคาลท์...\""},
+      "obs": {"en": "[Pale frost curls inside its tattered cloak; an old Kalt watch-bell chimes softly.]", "th": "[ไอเย็นจับตัวใต้ผ้าคลุมขาด ระฆังยามเหล็กเก่าจากคาลท์ดังแผ่ว]"},
+      "line": {"en": "[White vapor hisses from its helm. The rusted bell tolls once.]", "th": "[ลมหายใจพ่นเป็นไอขาว เสียงระฆังขึ้นสนิมดังก้องหนึ่งครั้ง]"},
       "options": [
         {
-          "text": {"en": "\"The siege ended five winters ago. Let the cold rest.\"", "th": "\"ศึกคาลท์มันจบไปตั้งแต่ห้าหน้าหนาวก่อนแล้ว ปล่อยความหนาวเย็นนี้พักเถอะ\""},
+          "text": {"en": "\"The siege ended five winters ago. Let the cold rest.\"", "th": "\"ศึกคาลท์จบไปห้าหน้าหนาวแล้ว... ปล่อยความหนาวนี้พักเถอะ\""},
           "delta": 2,
-          "reply": {"en": "The frost-light beneath the cowl dims into quiet snow.", "th": "แสงเย็นเยียบใต้ผ้าคลุมค่อยๆ หรี่ดับกลายเป็นเกล็ดหิมะเงียบงัน"},
-          "bodyCue": {"en": "The wraith drifts backward into the snowfall.", "th": "ภูตเขื่อนเหมันต์ลอยถอยสลายไปกับหิมะ"}
+          "reply": {"en": "[Frost-light beneath the hood dims into quiet snow.]", "th": "[แสงเย็นใต้ผ้าคลุมหรี่ดับกลายเป็นเกล็ดหิมะเงียบงัน]"},
+          "bodyCue": {"en": "The echo drifts backward into the snowfall.", "th": "เงาเฝ้ายามลอยถอยสลายไปกับหิมะ"}
         },
         {
-          "text": {"en": "\"I'm lifting the sluice above Veyr—no one else has to freeze.\"", "th": "\"ฉันกำลังขึ้นไปเปิดเขื่อนเหมันต์—จะไม่มีใครต้องหนาวตายอีก\""},
+          "text": {"en": "\"I'm lifting the Frost-Weir above Veyr—no one else freezes.\"", "th": "\"ฉันกำลังขึ้นไปเปิดประตูน้ำเหมันต์ จะไม่มีใครต้องหนาวตายอีก\""},
           "delta": 1,
-          "reply": {"en": "\"...The iron gears still groan...\"", "th": "\"...ฟันเฟืองเหล็กยังคงครางไม่หยุด...\""},
+          "reply": {"en": "[Its stance loosens; ice crystals fall silent off its sleeves.]", "th": "[ท่ายืนคลายลง เกล็ดน้ำแข็งร่วงเงียบจากปลายแขนเสื้อ]"},
           "bodyCue": {"en": "Its glacial chill eases slightly.", "th": "ไอเย็นรอบกายมันอ่อนลงเล็กน้อย"}
         },
         {
-          "text": {"en": "\"Vanish back into the gorge.\"", "th": "\"ไสหัวกลับลงเหวไปซะ\""},
+          "text": {"en": "\"Vanish back into the gorge.\"", "th": "\"สลายกลับลงเหวไปซะ\""},
           "delta": -1,
-          "reply": {"en": "\"Then freeze with the rest!\"", "th": "\"งั้นก็แข็งตายไปพร้อมกันเลย!\""},
+          "reply": {"en": "[The watch-bell shrieks; jagged frost spears surge upward!]", "th": "[ระฆังกรีดเสียงแหลม หอกน้ำแข็งพุ่งทะยานขึ้นรอบตัว!]"},
           "bodyCue": {"en": "Frost arcs violently from its sleeves!", "th": "เกล็ดน้ำแข็งพุ่งซัดออกจากแขนเสื้ออย่างเกรี้ยวกราด!"}
         }
       ]

@@ -505,8 +505,10 @@ public final class CombatEngine {
                     : Loc.t(sName + " hit " + skill.type.label + " WEAKNESS — Guard Cracked (DEF down)!",
                             sName + " ซัดเข้าจุดอ่อน (" + Loc.dmgLabel(skill.type) + ") — การ์ดแตก (พลังป้องกันลดลง)!");
                 setEnemyBark("soren".equals(enemy.id)
-                    ? Loc.t("\"Ugly street-fighting... That wasn't in the notebook.\"", "\"ลูกไม้สู้ข้างถนน... ในสมุดไม่มีท่านี้เลยนะ\"")
-                    : (enemy.humanBoss ? Loc.t("\"Tch—broke my guard! Won't stay open long!\"", "\"ชิ—การ์ดแตกจนได้! อย่าหวังว่าจะเปิดช่องนานนักล่ะ!\"")
+                    ? TsvDialogueLoader.text("BARK_SOREN_WEAK",
+                        "\"Ugly street tricks... Not in your Ledger.\"",
+                        "\"ลูกไม้ข้างถนน... ไม่มีในสมุดของคุณเลยนะ\"")
+                    : (enemy.humanBoss ? Loc.t("\"Tch—broke my guard!\"", "\"ชิ—การ์ดแตกจนได้!\"")
                                        : Loc.t(eName + " reels as its guard cracks!", eName + " เซถลาจนการ์ดแตก!")), true);
             } else if (sorenParry) {
                 lastFloatingText = Loc.t("PARRIED -", "ปัดป้อง -") + raw;
@@ -515,9 +517,10 @@ public final class CombatEngine {
                 pendingImpactSfx = "cancel";
                 battleLog = Loc.t(
                     "Soren parries your formal Kalt blade cleanly (" + raw + " dmg). Hit WEAK to crack his guard!",
-                    "โซเรนปัดท่าดาบคาลท์ได้หมดจด (" + raw + " ดาเมจ) ซัดจุดอ่อนเพื่อเจาะการ์ดเขา!");
-                setEnemyBark(Loc.t("\"Chapter two, line four. I practiced your parries before I was thirteen.\"",
-                                   "\"บทที่สอง บรรทัดที่สี่ ผมซ้อมปัดท่านี้ของคุณมาตั้งแต่อายุยังไม่สิบสาม\""), true);
+                    "โซเรนปัดท่าดาบคาลท์ได้หมดจด (" + raw + " ดาเมจ) ซัดจุดอ่อนให้การ์ดแตก!");
+                setEnemyBark(TsvDialogueLoader.text("BARK_SOREN_PARRY",
+                    "\"Chapter two, line four. Memorized it at twelve.\"",
+                    "\"บทที่สอง บรรทัดสี่... ฉันจำได้ตั้งแต่สิบสอง\""), true);
             } else {
                 lastFloatingText = "-" + raw + (blindMult < 1f ? Loc.t(" (BLIND)", " (ตาพร่า)") : (isResist ? Loc.t(" (RES)", " (ต้าน)") : ""));
                 pendingShake = 0.11f;
@@ -739,9 +742,9 @@ public final class CombatEngine {
         battleLog = Loc.t(eName + " lowers the weapon into the winter quiet.",
                           eName + " ค่อยๆ ลดอาวุธลงท่ามกลางความเงียบของฤดูหนาว");
         setEnemyBark("soren".equals(enemy.id)
-            ? Loc.t("\"...Turn the winches, then. I'm done playing your book.\"", "\"...หมุนกว้านเปิดเถอะ ผมพอแล้วกับการเล่นตามสมุดของคุณ\"")
-            : (enemy.humanBoss ? Loc.t("\"...Take the ward key. Nobody bleeds today.\"", "\"...เอากุญแจไปเหอะ วันนี้ไม่ต้องมีใครเลือดออก\"")
-                               : Loc.t(eName + " backs off quietly into the brush.", eName + " ถอยเงียบๆ กลับเข้าพุ่มไม้ไป")), false);
+            ? Loc.t("\"...Turn the winches, then. I'm done with your book.\"", "\"...หมุนกว้านเปิดเถอะ ฉันพอกับสมุดคุณแล้ว\"")
+            : (enemy.humanBoss ? Loc.t("\"...Take the ward key. Nobody bleeds today.\"", "\"...เอากุญแจไปเถอะ วันนี้ไม่ต้องมีใครเลือดออก\"")
+                               : Loc.t(eName + " backs off quietly.", eName + " ถอยเงียบๆ กลับไป")), false);
         sfxToPlay = "chime";
         pendingEnemyTurn = false;
         phase = Phase.PLAYER_ANIM;

@@ -63,7 +63,7 @@
       "classVoice": {
         "LOCKWRIGHT": {
           "en": "(White-oak heartwood—cut from the upper gorge timber sluice. The weir water hasn't moved in three days.)",
-          "th": "(ไม้โอ๊คแก่นขาวจากรางน้ำด้านบน... แสดงว่าประตูน้ำเขื่อนเหมันต์ถูกปิดตายมาไม่ต่ำกว่าสามวันแล้ว)"
+          "th": "(ไม้โอ๊คแก่นขาวจากรางน้ำด้านบน... แสดงว่าประตูน้ำเหมันต์ถูกปิดตายมาไม่ต่ำกว่าสามวันแล้ว)"
         },
         "DRIFTBLADE": {
           "en": "(Clean knife nick along the twine—the courier cut his own pack loose to outrun a pursuit detail.)",
@@ -271,7 +271,7 @@
     "soren_warroom": {
       "LOCKWRIGHT": {
         "en": "(He mapped the gorge sluice pressure to the exact inch—if those three iron locks drop together, the valley floor drowns under ice.)",
-        "th": "(เขาคำนวณแรงดันน้ำเขื่อนเหมันต์ไว้เป๊ะทุกนิ้ว—ถ้าสลักเหล็กทั้งสามร่วงลงพร้อมกัน พื้นหุบเขาข้างล่างจะจมน้ำแข็งมิด)"
+        "th": "(เขาคำนวณแรงดันประตูน้ำเหมันต์ไว้เป๊ะทุกนิ้ว—ถ้าสลักเหล็กทั้งสามร่วงลงพร้อมกัน พื้นหุบเขาข้างล่างจะจมน้ำแข็งมิด)"
       },
       "DRIFTBLADE": {
         "en": "(Six wooden vanguard blocks pinned at the choke bend. My exact Kalt pincer spacing—improved by half a pace.)",
@@ -296,7 +296,7 @@
   "hanaMirror": {
     "RELAPSE": {
       "en": "Look at your sleeves, Bram—and look at your eyes. They're flat as winter slate again. You're already moving like The Ledger. If you walk onto that Sluice Bridge reaching for steel, you'll cut that boy down and prove every cruel page of your book right.",
-      "th": "ก้มดูแขนเสื้อนายสิบราม... แล้วดูแววตาตัวเองด้วย มันเย็นชืดเหมือนหินหน้าหนาวอีกแล้ว นายกำลังเดินกลับไปเป็น 'เดอะเล็ดเจอร์' เต็มตัว ถ้านายก้าวขึ้นสะพานเขื่อนเหมันต์พร้อมคมดาบในหัว นายก็จะฟันเด็กคนนั้นลง แล้วพิสูจน์ว่าทุกบรรทัดโหดเหี้ยมในสมุดนายมันถูกหมด"
+      "th": "ดูแววตาตัวเองสิบราม... เย็นชืดเหมือนหินหน้าหนาวอีกแล้ว นั่นมันท่าเดินของผู้คุมบัญชี ถ้าชักดาบขึ้นสะพานประตูน้ำเหมันต์ไป นายจะพิสูจน์เองว่าสมุดบัญชีแห่งคัลต์ถูกทุกบรรทัด"
     },
     "DEBT": {
       "en": "And listen to me carefully, Bram—I know that look on your face. You held back from killing, yet you're still swinging half-cold or soaking up hits like penance. If you walk onto that bridge hoping Soren beats the guilt out of you—or hiding the ugly truth about Kalt—you'll trap yourself up here in empty penance forever.",
@@ -369,8 +369,8 @@
       }
     },
     "siege_remnant": {
-      "name": { "en": "Glacier Wraith", "th": "ภูตเขื่อนเหมันต์" },
-      "title": { "en": "FROST-WEIR ECHO", "th": "เงาอาถรรพ์เขื่อนเหมันต์" },
+      "name": { "en": "Glacier Wraith", "th": "เงาเฝ้ายามแห่งเหมันต์" },
+      "title": { "en": "FROST-WEIR ECHO", "th": "เงาอาถรรพ์ประตูน้ำเหมันต์" },
       "intro": {
         "en": "Cold runic mist coils around an old Kalt watch-bell dangling from a tattered cloak... 'Five winters unpaid...'",
         "th": "ไอหมอกอาถรรพ์เยือกแข็งพันรอบระฆังยามเหล็กเก่าจากคาลท์ใต้ผ้าคลุมขาดวิ่น... 'ห้าหน้าหนาวที่ยังไม่ได้ชดใช้...'"
