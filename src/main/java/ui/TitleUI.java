@@ -208,9 +208,18 @@ public final class TitleUI {
         PlayerClass chosen = classes[classCursor];
         Difficulty diff = diffs[diffCursor];
 
-        // Bram animated pixel sprite + header
-        BufferedImage frame = atlas.playerIdleDown[((int) (timeSec * 5)) % atlas.playerIdleDown.length];
-        g2.drawImage(frame, cx + 22, cy + 16, 86, 86, null);
+        // Bram animated chibi-ink bust with 1px ivory sticker rim inside twilight-slate frame!
+        BufferedImage frame = atlas.withStickerRim(
+            atlas.playerIdleDown[((int) (timeSec * 5)) % atlas.playerIdleDown.length],
+            new Color(245, 239, 226));
+        g2.setColor(new Color(30, 26, 40));
+        g2.fillRect(cx + 24, cy + 16, 78, 78);
+        g2.setColor(Theme.GOLD_DIM);
+        g2.drawRect(cx + 24, cy + 16, 78, 78);
+        Shape oldClip = g2.getClip();
+        g2.setClip(cx + 25, cy + 17, 76, 76);
+        g2.drawImage(frame, cx + 24 - 57, cy + 16 - 40, 192, 192, null); // exact 3x integer head+shoulders portrait!
+        g2.setClip(oldClip);
         g2.setFont(Theme.HEADER);
         g2.setColor(Theme.IVORY);
         g2.drawString(Loc.t("Bram", "บราม"), cx + 118, cy + 48);
@@ -263,30 +272,43 @@ public final class TitleUI {
         g2.setColor(Theme.PARCHMENT);
         Theme.drawWrappedText(g2, Loc.diffSummary(diff), cx + 34, cy + 496, cw - 68, 22);
 
-        // Right parchment panel: Animated Battle Stance Preview!
+        // Right Enamel Showcase Card (Ref Image 2 style adapted to dark medieval twilight slate + brass double frame!)
         int rx = 1004, ry = 88, rw = 248, rh = 562;
-        Theme.drawSmokyColumn(g2, rx, ry, rw, rh);
+        g2.setColor(new Color(28, 24, 38, 242));
+        g2.fillRect(rx, ry, rw, rh);
+        g2.setColor(Theme.GOLD);
+        g2.drawRect(rx, ry, rw - 1, rh - 1);
+        g2.drawRect(rx + 1, ry + 1, rw - 3, rh - 3);
+        g2.setColor(new Color(186, 152, 92, 90));
+        g2.drawRect(rx + 6, ry + 6, rw - 13, rh - 13);
+
+        // Circular Vocation Index Badge (01 / 02 / 03) + Title
+        g2.setColor(new Color(164, 58, 56));
+        g2.fillOval(rx + 18, ry + 16, 30, 30);
+        g2.setColor(Theme.INK_BG);
+        g2.drawOval(rx + 18, ry + 16, 30, 30);
+        g2.setFont(Theme.NUM_SM);
+        g2.setColor(Theme.IVORY);
+        g2.drawString("0" + (classCursor + 1), rx + 25, ry + 36);
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.GOLD);
-        g2.drawString(Loc.t("Combat Stance Preview", "ตัวอย่างท่าต่อสู้"), rx + 24, ry + 34);
-        Theme.drawOctoDivider(g2, rx + 20, ry + 48, rw - 40, Theme.HAIRLINE);
+        g2.drawString(Loc.className(chosen), rx + 58, ry + 36);
+        Theme.drawOctoDivider(g2, rx + 18, ry + 56, rw - 36, Theme.HAIRLINE);
 
-        BufferedImage[] previewSheet = switch (chosen) {
-            case LOCKWRIGHT -> atlas.battleCrush;
-            case DRIFTBLADE -> atlas.battleSlice;
-            case LANTERN_KEEPER -> atlas.battleCast;
-        };
-        BufferedImage pFrame = previewSheet[((int) (timeSec * 8)) % previewSheet.length];
-        g2.setColor(new Color(10, 9, 8, 125));
-        g2.fillOval(rx + 66, ry + 216, 116, 26);
-        g2.drawImage(pFrame, rx + 30, ry + 78, 188, 188, null);
+        // Giant 4x exact-integer sticker-rimmed Bram holding his exact vocation tool/weapon!
+        BufferedImage[] previewSheet = atlas.bramClassPreview[classCursor];
+        BufferedImage pFrame = previewSheet[((int) (timeSec * 5)) % previewSheet.length];
+        g2.setColor(new Color(12, 10, 16, 165));
+        g2.fillOval(rx + 68, ry + 232, 112, 22);
+        g2.drawImage(pFrame, rx + (rw - 256) / 2, ry + 42, 256, 256, null);
+        Theme.drawOctoDivider(g2, rx + 28, ry + 272, rw - 56, Theme.HAIRLINE);
 
         g2.setFont(Theme.BODY_SM);
         g2.setColor(Theme.PARCHMENT);
         Theme.drawWrappedText(g2,
             Loc.t("Every encounter can be broken with steel (Blade Stance) or resolved without blood by reading tells (Open Hands).",
                   "ทุกการปะทะเลือกได้ว่าจะฟันให้จบไวๆ ด้วยคมดาบ หรือยอมรับแรงกระแทกแล้วอ่านใจคุยให้วางอาวุธแบบไม่นองเลือด"),
-            rx + 22, ry + 292, rw - 44, 22);
+            rx + 22, ry + 298, rw - 44, 24);
 
         // Quiet bottom control bar (Ref Image 5 & 6)
         g2.setColor(Theme.GLASS_HEADER);

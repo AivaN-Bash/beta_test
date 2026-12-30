@@ -71,19 +71,27 @@ public final class DialogueUI {
         Theme.drawOctoDivider(g2, px - 12, py, pw + 24, Theme.HAIRLINE_BRIGHT);
         Theme.drawOctoDivider(g2, px - 12, py + ph, pw + 24, Theme.HAIRLINE);
 
-        // Speaker Portrait Medallion on left side (real animated Pixel Crawler sprite!)
+        // Speaker Portrait Medallion on left side (Ref Image 2 twilight enamel pin + 1px ivory sticker rim!)
         BufferedImage portrait = resolvePortrait(n.speaker, atlas, timeSec);
         int textLeft = px + 34;
         if (portrait != null) {
             int bx = px + 22, by = py + 24, bs = 104;
-            g2.setColor(new Color(24, 21, 18, 235));
+            g2.setColor(new Color(28, 24, 38, 242));
             g2.fillRect(bx, by, bs, bs);
-            g2.setColor(Theme.GOLD_DIM);
+            g2.setColor(Theme.GOLD);
             g2.drawRect(bx, by, bs, bs);
-            g2.setColor(new Color(245, 239, 226, 40));
+            g2.setColor(new Color(245, 239, 226, 60));
             g2.drawRect(bx + 3, by + 3, bs - 6, bs - 6);
-            int dw = portrait.getWidth() <= 32 ? 78 : 108;
-            g2.drawImage(portrait, bx + (bs - dw) / 2, by + (bs - dw) / 2 + 4, dw, dw, null);
+            BufferedImage rimmed = atlas.withStickerRim(portrait, new Color(245, 239, 226));
+            Shape oldClip = g2.getClip();
+            g2.setClip(bx + 4, by + 4, bs - 8, bs - 8);
+            if (rimmed.getWidth() <= 32) {
+                g2.drawImage(rimmed, bx + (bs - 96) / 2, by + (bs - 96) / 2 + 4, 96, 96, null);
+            } else {
+                // Exact 3x integer (192x192) tightly framed on expressive chibi head + shoulders!
+                g2.drawImage(rimmed, bx + (bs - 192) / 2, by - 36, 192, 192, null);
+            }
+            g2.setClip(oldClip);
             textLeft = bx + bs + 26;
         }
 

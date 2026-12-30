@@ -28,6 +28,9 @@ public final class SpriteAtlas {
     // Player 2D Battle Action Animations (Right & Left pre-cached)
     public BufferedImage[] battleIdle, battleRun, battleSlice, battlePierce, battleCrush, battleCast, battleGuard, battleHit, battleDeath;
     public BufferedImage[] battleIdleL, battleRunL, battleSliceL, battlePierceL, battleCrushL, battleCastL, battleGuardL, battleHitL, battleDeathL;
+    // Class Select Showcase Previews (0=Lockwright, 1=Driftblade, 2=Lantern Keeper) with ivory sticker rim!
+    public BufferedImage[][] bramClassPreview = new BufferedImage[3][];
+    private final Map<BufferedImage, Map<Integer, BufferedImage>> stickerCache = new java.util.IdentityHashMap<>();
 
     public enum PostureState { HOSTILE, IDLE_CALMED }
 
@@ -47,9 +50,14 @@ public final class SpriteAtlas {
 
         public AnimSet(BufferedImage[] idleR, BufferedImage[] runR, BufferedImage[] attackR,
                        BufferedImage[] hitR, BufferedImage[] deathR, boolean bodyA) {
+            this(idleR, runR, attackR, hitR, deathR, null, bodyA);
+        }
+
+        public AnimSet(BufferedImage[] idleR, BufferedImage[] runR, BufferedImage[] attackR,
+                       BufferedImage[] hitR, BufferedImage[] deathR, BufferedImage[] calmedR, boolean bodyA) {
             this.idleRight = idleR;
             this.idleLeft = flipAll(idleR);
-            this.softenedRight = buildSoftenedPosture(idleR, bodyA);
+            this.softenedRight = (calmedR != null && calmedR.length > 0) ? calmedR : buildSoftenedPosture(idleR, bodyA);
             this.idleCalmedRight = this.softenedRight;
             this.runRight = runR != null ? runR : idleR;
             this.runLeft = flipAll(this.runRight);
@@ -172,27 +180,34 @@ public final class SpriteAtlas {
         worldMapImg = loadRaw("resources/maps/world_map.jpg");
     }
 
+    /** Boot/lazy-cached 1px outer enamel-sticker rim around any sprite (zero per-frame GC allocation!). */
+    public BufferedImage withStickerRim(BufferedImage src, Color rimColor) {
+        if (src == null || rimColor == null) return src;
+        Map<Integer, BufferedImage> byCol = stickerCache.computeIfAbsent(src, k -> new HashMap<>(4));
+        return byCol.computeIfAbsent(rimColor.getRGB(), rgb -> ChibiPixelCraft.addStickerRim(src, rimColor));
+    }
+
     private void loadPlayerAnimations() {
-        String base = CRAWLER + "player/";
-        playerIdleDown  = dressHero(sliceHorizontal(base + "Idle_Down-Sheet.png", 64, 64), 0);
-        playerIdleUp    = dressHero(sliceHorizontal(base + "Idle_Up-Sheet.png", 64, 64), 1);
-        playerIdleRight = dressHero(sliceHorizontal(base + "Idle_Side-Sheet.png", 64, 64), 2);
+        ChibiPixelCraft.CharSpec bram = ChibiPixelCraft.BRAM_BASE;
+        playerIdleDown  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.DOWN,  ChibiPixelCraft.Pose.IDLE, 4);
+        playerIdleUp    = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.UP,    ChibiPixelCraft.Pose.IDLE, 4);
+        playerIdleRight = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.IDLE, 4);
         playerIdleLeft  = flipAll(playerIdleRight);
 
-        playerWalkDown  = dressHero(sliceHorizontal(base + "Walk_Down-Sheet.png", 64, 64), 0);
-        playerWalkUp    = dressHero(sliceHorizontal(base + "Walk_Up-Sheet.png", 64, 64), 1);
-        playerWalkRight = dressHero(sliceHorizontal(base + "Walk_Side-Sheet.png", 64, 64), 2);
+        playerWalkDown  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.DOWN,  ChibiPixelCraft.Pose.WALK, 4);
+        playerWalkUp    = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.UP,    ChibiPixelCraft.Pose.WALK, 4);
+        playerWalkRight = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.WALK, 4);
         playerWalkLeft  = flipAll(playerWalkRight);
 
         battleIdle   = playerIdleRight;
-        battleRun    = dressHero(sliceHorizontal(base + "Run_Side-Sheet.png", 64, 64), 2);
-        battleSlice  = dressHero(stripWhiteSmearAll(sliceHorizontal(base + "Slice_Side-Sheet.png", 64, 64)), 2);
-        battlePierce = dressHero(sliceHorizontal(base + "Pierce_Side-Sheet.png", 64, 64), 2);
-        battleCrush  = dressHero(sliceHorizontal(base + "Crush_Side-Sheet.png", 64, 64), 2);
-        battleCast   = buildCastStance(battleIdle);
-        battleGuard  = buildGuardStance(battleIdle);
-        battleHit    = dressHero(sliceHorizontal(base + "Hit_Side-Sheet.png", 64, 64), 2);
-        battleDeath  = dressHero(sliceHorizontal(base + "Death_Side-Sheet.png", 64, 64), 2);
+        battleRun    = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.WALK,   4);
+        battleSlice  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.SLICE,  6);
+        battlePierce = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.PIERCE, 6);
+        battleCrush  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.CRUSH,  6);
+        battleCast   = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.CAST,   6);
+        battleGuard  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.GUARD,  4);
+        battleHit    = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.HIT,    4);
+        battleDeath  = ChibiPixelCraft.buildAnim(bram, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.DEATH,  4);
 
         battleIdleL   = flipAll(battleIdle);
         battleRunL    = flipAll(battleRun);
@@ -203,6 +218,21 @@ public final class SpriteAtlas {
         battleGuardL  = flipAll(battleGuard);
         battleHitL    = flipAll(battleHit);
         battleDeathL  = flipAll(battleDeath);
+
+        // Class-Select Showcase Previews (Ref Image 2 enamel sticker pin look!)
+        ChibiPixelCraft.CharSpec[] classSpecs = {
+            ChibiPixelCraft.BRAM_LOCKWRIGHT,
+            ChibiPixelCraft.BRAM_DRIFTBLADE,
+            ChibiPixelCraft.BRAM_LANTERN
+        };
+        Color ivoryRim = new Color(245, 239, 226);
+        for (int i = 0; i < 3; i++) {
+            BufferedImage[] raw = ChibiPixelCraft.buildAnim(classSpecs[i], ChibiPixelCraft.Dir.DOWN, ChibiPixelCraft.Pose.IDLE, 4);
+            bramClassPreview[i] = new BufferedImage[raw.length];
+            for (int f = 0; f < raw.length; f++) {
+                bramClassPreview[i][f] = ChibiPixelCraft.addStickerRim(raw[f], ivoryRim);
+            }
+        }
     }
 
     /** Strips the raw flat-white MS-Paint smear blob from Slice_Side-Sheet frames 3-4 so PVFX slash arcs shine cleanly! */
@@ -735,71 +765,64 @@ public final class SpriteAtlas {
         return out;
     }
 
+    private static AnimSet buildChibiBoss(ChibiPixelCraft.CharSpec spec, ChibiPixelCraft.Pose atkPose) {
+        return new AnimSet(
+            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.IDLE,   4),
+            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.WALK,   4),
+            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, atkPose,                     6),
+            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.HIT,    4),
+            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.DEATH,  4),
+            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.CALMED, 4),
+            true
+        );
+    }
+
+    private static AnimSet buildChibiNpc(ChibiPixelCraft.CharSpec spec) {
+        return new AnimSet(
+            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.DOWN,  ChibiPixelCraft.Pose.IDLE, 4),
+            ChibiPixelCraft.buildAnim(spec, ChibiPixelCraft.Dir.RIGHT, ChibiPixelCraft.Pose.WALK, 4),
+            null, null, null, null, true
+        );
+    }
+
     private void loadActorAnimations() {
         String a = CRAWLER + "actors/";
-        String p = CRAWLER + "player/";
-        BufferedImage[] baseIdle   = sliceHorizontal(p + "Idle_Side-Sheet.png", 64, 64);
-        BufferedImage[] baseRun    = sliceHorizontal(p + "Run_Side-Sheet.png", 64, 64);
-        BufferedImage[] basePierce = sliceHorizontal(p + "Pierce_Side-Sheet.png", 64, 64);
-        BufferedImage[] baseHit    = sliceHorizontal(p + "Hit_Side-Sheet.png", 64, 64);
-        BufferedImage[] baseDeath  = sliceHorizontal(p + "Death_Side-Sheet.png", 64, 64);
 
-        // Bespoke Soren (17yo Kalt Prodigy) & Weathered Male Villager (Aldric, Garrick, Rowan, Orin, Willem, Tomasz!)
-        BufferedImage[] baseDownIdle = sliceHorizontal(p + "Idle_Down-Sheet.png", 64, 64);
-        actors.put("soren", new AnimSet(
-            dressSoren(baseIdle), dressSoren(baseRun), dressSoren(basePierce),
-            dressSoren(baseHit), dressSoren(baseDeath), true));
-        actors.put("villager_m", new AnimSet(
-            dressMaleVillager(baseDownIdle), dressMaleVillager(baseIdle), null, null, null, true));
+        // Unified Hand-Crafted Chibi-Ink Story Cast & All 4 Human Bosses (w/ dedicated lowered-weapon IDLE_CALMED!)
+        actors.put("soren",      buildChibiBoss(ChibiPixelCraft.SOREN, ChibiPixelCraft.Pose.PIERCE));
+        actors.put("rogue",      buildChibiBoss(ChibiPixelCraft.VOSS,  ChibiPixelCraft.Pose.CRUSH));
+        actors.put("marta",      buildChibiBoss(ChibiPixelCraft.MARTA, ChibiPixelCraft.Pose.PIERCE));
+        actors.put("knight",     buildChibiBoss(ChibiPixelCraft.DAIN,  ChibiPixelCraft.Pose.SLICE));
+        actors.put("tavern_a",   buildChibiNpc(ChibiPixelCraft.HANA));
+        actors.put("peasant",    buildChibiNpc(ChibiPixelCraft.PEASANT_F));
+        actors.put("villager_m", buildChibiNpc(ChibiPixelCraft.VILLAGER_M));
+        actors.put("tavern_b",   buildChibiNpc(ChibiPixelCraft.TRADER_M));
 
-        // Authentic Hand-Pixelled Pixel Crawler Bosses, Townspeople & Regional Monsters!
-        actors.put("knight", new AnimSet(
-            sliceHorizontal(a + "knight_idle.png", 32, 32),
-            sliceHorizontal(a + "knight_run.png", 64, 64),
-            sliceHorizontal(a + "knight_death.png", 48, 32)));
-        actors.put("rogue", new AnimSet(
-            sliceHorizontal(a + "rogue_idle.png", 32, 32),
-            sliceHorizontal(a + "rogue_run.png", 64, 64),
-            sliceHorizontal(a + "rogue_death.png", 64, 32)));
+        // Authentic Hand-Pixelled Pixel Crawler Monster Crews with reinforced #19141E dark ink outlines!
         actors.put("wizzard", new AnimSet(
-            sliceHorizontal(a + "wizzard_idle.png", 32, 32),
-            sliceHorizontal(a + "wizzard_run.png", 64, 64),
-            sliceHorizontal(a + "wizzard_death.png", 64, 32)));
-        actors.put("peasant", new AnimSet(
-            sliceHorizontal(a + "peasant_idle.png", 64, 64),
-            sliceHorizontal(a + "peasant_walk.png", 64, 64), null, null, null, true));
-        BufferedImage[] tavAIdle = sliceHorizontal(a + "tavern_a_idle.png", 64, 64);
-        BufferedImage[] tavAWalk = sliceHorizontal(a + "tavern_a_walk.png", 64, 64);
-        actors.put("tavern_a", new AnimSet(tavAIdle, tavAWalk, null, null, null, true));
-        // Marta uses authentic hand-pixelled tavern_a with a warm winter-crimson shawl glaze!
-        actors.put("marta", new AnimSet(
-            harmonizeAll(tavAIdle, 0.92f, 0.90f, new Color(110, 32, 42, 36)),
-            harmonizeAll(tavAWalk, 0.92f, 0.90f, new Color(110, 32, 42, 36)), null, null, null, true));
-        actors.put("tavern_b", new AnimSet(
-            sliceHorizontal(a + "tavern_b_idle.png", 64, 64),
-            sliceHorizontal(a + "tavern_b_walk.png", 64, 64), null, null, null, true));
-
-        // Authentic Hand-Pixelled Pixel Crawler Monster Crews (classic crisp Pixel Crawler colors!)
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "wizzard_idle.png", 32, 32)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "wizzard_run.png", 64, 64)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "wizzard_death.png", 64, 32))));
         actors.put("orc_rogue", new AnimSet(
-            sliceHorizontal(a + "orc_rogue_idle.png", 32, 32),
-            sliceHorizontal(a + "orc_rogue_run.png", 64, 64),
-            sliceHorizontal(a + "orc_rogue_death.png", 64, 64)));
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_rogue_idle.png", 32, 32)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_rogue_run.png", 64, 64)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_rogue_death.png", 64, 64))));
         actors.put("orc_warrior", new AnimSet(
-            sliceHorizontal(a + "orc_warrior_idle.png", 32, 32),
-            sliceHorizontal(a + "orc_warrior_run.png", 64, 64),
-            sliceHorizontal(a + "orc_warrior_death.png", 96, 80)));
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_warrior_idle.png", 32, 32)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_warrior_run.png", 64, 64)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "orc_warrior_death.png", 96, 80))));
         actors.put("skel_warrior", new AnimSet(
-            sliceHorizontal(a + "skel_warrior_idle.png", 32, 32),
-            sliceHorizontal(a + "skel_warrior_run.png", 64, 64),
-            sliceHorizontal(a + "skel_warrior_death.png", 64, 48)));
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_warrior_idle.png", 32, 32)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_warrior_run.png", 64, 64)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_warrior_death.png", 64, 48))));
         actors.put("skel_rogue", new AnimSet(
-            sliceHorizontal(a + "skel_rogue_idle.png", 32, 32),
-            sliceHorizontal(a + "skel_rogue_run.png", 64, 64),
-            sliceHorizontal(a + "skel_rogue_death.png", 64, 64)));
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_rogue_idle.png", 32, 32)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_rogue_run.png", 64, 64)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_rogue_death.png", 64, 64))));
         actors.put("skel_mage", new AnimSet(
-            sliceHorizontal(a + "skel_mage_idle.png", 32, 32),
-            sliceHorizontal(a + "skel_mage_run.png", 64, 64),
-            sliceHorizontal(a + "skel_mage_death.png", 64, 64)));
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_mage_idle.png", 32, 32)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_mage_run.png", 64, 64)),
+            ChibiPixelCraft.reinforceInkOutline(sliceHorizontal(a + "skel_mage_death.png", 64, 64))));
     }
 
     private void loadRealTilesAndProps() {

@@ -527,43 +527,55 @@ public final class HD2DRenderer {
             renderQueue.add(new DrawableItem(pr.sortY, () -> drawProp(g2, pr, fCamX, fCamY, tile, timeSec, isAlpine, emptyRack, onPaved, fMapId, veyrBarred)));
         }
 
-        // NPCs
+        // NPCs (2x exact integer chibi scaling + Ref-3 tabletop focus/hostile 1px sticker rims!)
         int idleIdx = ((int) (timeSec * 5.0)) % 4;
+        final Color hostileRim = new Color(218, 86, 86, 185);
+        final Color talkRim    = new Color(242, 214, 146, 205);
+        final Color bramRim    = new Color(244, 236, 220, 175);
         for (NPC npc : map.npcs) {
             if (npc.removed) continue;
             final int sortY = npc.worldY + tile - 4;
+            final boolean nearPlayer = drawPlayerAndTags && player != null
+                && Math.abs(npc.worldX - player.worldX) <= tile * 2
+                && Math.abs(npc.worldY - player.worldY) <= tile * 2;
             renderQueue.add(new DrawableItem(sortY, () -> {
                 int nx = npc.worldX - fCamX;
                 int ny = npc.worldY - fCamY;
-                drawShadow(g2, nx + 10, ny + 36, 28, 10);
+                drawShadow(g2, nx + 7, ny + 35, 34, 11);
                 SpriteAtlas.AnimSet set = atlas.actors.getOrDefault(npc.spriteKey, atlas.actors.get("peasant"));
                 BufferedImage frame = set.idleRight[idleIdx % set.idleRight.length];
-                int drawSize = frame.getWidth() <= 32 ? 56 : 84;
-                int ox = (tile - drawSize) / 2;
-                int oy = tile - drawSize + 10;
-                g2.drawImage(frame, nx + ox, ny + oy, drawSize, drawSize, null);
+                if (npc.triggersCombat) frame = atlas.withStickerRim(frame, hostileRim);
+                else if (nearPlayer) frame = atlas.withStickerRim(frame, talkRim);
+                if (frame.getWidth() <= 32) {
+                    int drawSize = 64; // exact 2x integer for 32x32 wild creatures
+                    g2.drawImage(frame, nx + (tile - drawSize) / 2, ny + tile - drawSize + 4, drawSize, drawSize, null);
+                } else {
+                    // exact 2x integer (128x128) for 64x64 chibi cast (footY=50 -> 100px resting on shadow at ny+42!)
+                    g2.drawImage(frame, nx - 40, ny - 58, 128, 128, null);
+                }
                 if (drawPlayerAndTags) {
                     String nLabel = story.Loc.npcName(npc.id, npc.name);
                     g2.setFont(Theme.BODY_SM);
                     int tw = g2.getFontMetrics().stringWidth(nLabel);
                     int lx = nx + (tile - tw) / 2;
-                    g2.setColor(new Color(14, 12, 11, 182));
-                    g2.fillRect(lx - 6, ny - 23, tw + 12, 19);
+                    int tagY = (frame.getWidth() <= 32) ? (ny - 22) : (ny - 38);
+                    g2.setColor(new Color(14, 12, 11, 188));
+                    g2.fillRect(lx - 6, tagY - 14, tw + 12, 19);
                     g2.setColor(npc.triggersCombat ? Theme.GOLD : Theme.IVORY);
-                    g2.drawString(nLabel, lx, ny - 9);
+                    g2.drawString(nLabel, lx, tagY);
                 }
             }));
         }
 
-        // Player (Bram)
+        // Player (Bram — exact 2x integer chibi scaling + subtle warm ivory tabletop rim!)
         if (drawPlayerAndTags && player != null) {
             final int sortY = player.worldY + tile - 4;
             renderQueue.add(new DrawableItem(sortY, () -> {
                 int px = player.worldX - fCamX;
                 int py = player.worldY - fCamY;
-                drawShadow(g2, px + 10, py + 36, 28, 10);
-                BufferedImage pFrame = selectPlayerOverworldFrame(player);
-                g2.drawImage(pFrame, px - 20, py - 24, 88, 88, null);
+                drawShadow(g2, px + 7, py + 35, 34, 11);
+                BufferedImage pFrame = atlas.withStickerRim(selectPlayerOverworldFrame(player), bramRim);
+                g2.drawImage(pFrame, px - 40, py - 58, 128, 128, null);
             }));
         }
 

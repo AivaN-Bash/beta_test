@@ -146,11 +146,11 @@ public final class BattleUI {
             int[] b = SpriteAtlas.measureOpaqueBounds(sprite);
             int bw = Math.max(12, b[2] - b[0] + 1);
             int bh = Math.max(12, b[3] - b[1] + 1);
-            float sc = (r * 1.95f) / Math.max(bw, bh * 0.85f);
+            float sc = (r * 2.15f) / Math.max(bw, bh * 0.80f);
             int dw = Math.round(sprite.getWidth() * sc);
             int dh = Math.round(sprite.getHeight() * sc);
             int headCx = Math.round(((b[0] + b[2]) * 0.5f) * sc);
-            int headCy = Math.round((b[1] + bh * 0.36f) * sc);
+            int headCy = Math.round((b[1] + bh * 0.28f) * sc);
             g2.drawImage(sprite, cx - headCx, cy - headCy, dw, dh, null);
         }
         g2.setClip(oldClip);
@@ -328,22 +328,28 @@ public final class BattleUI {
             enemyFootPx = eset.idleFootY;
         }
 
-        // UNIFIED PIXEL-PERFECT SCALING: zero stretch on 48x32 Knight death, zero shrink on 96x80 Orc Warrior death!
-        float eScale = eset.bodyA ? 3.15f : 4.55f;
+        // UNIFIED INTEGER PIXEL SCALING: exact 4.0x (256x256) for chibi human cast, 4.55x for 32x32 wild creatures!
+        float eScale = eset.bodyA ? 4.0f : 4.55f;
         int eW = Math.round(enemyFrame.getWidth() * eScale);
         int eH = Math.round(enemyFrame.getHeight() * eScale);
         int eDrawX = enemyCenterX - eW / 2;
         int eDrawY = (floorY + 14) - Math.round((enemyFootPx + 1) * eScale) + (enemyFaintKO ? 14 : 0);
         int enemyBaseX = enemyAnchorX - 76;
 
+        // Subtle state-reactive 1px enamel sticker rim (sky-ivory when Ready for Mercy, crimson on hostile windup!)
+        Color enemyRim = (e.canLayArms() || e.spared)
+            ? new Color(162, 216, 246, 220)
+            : (eng.phase == CombatEngine.Phase.ENEMY_ANIM ? new Color(224, 92, 92, 210) : new Color(235, 224, 206, 130));
+        BufferedImage enemyDrawFrame = enemyFaintKO ? enemyFrame : atlas.withStickerRim(enemyFrame, enemyRim);
+
         // Soft grounded contact shadow
         g2.setColor(new Color(8, 7, 6, enemyFaintKO ? 115 : 168));
-        int shW = eset.bodyA ? 108 : 118;
+        int shW = eset.bodyA ? 114 : 118;
         g2.fillOval(enemyCenterX - shW / 2, floorY + 2, shW, 24);
 
         Composite oldComp = g2.getComposite();
         if (enemyFaintKO) g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.58f));
-        g2.drawImage(enemyFrame, eDrawX, eDrawY, eW, eH, null);
+        g2.drawImage(enemyDrawFrame, eDrawX, eDrawY, eW, eH, null);
         // Crisp 100ms pixel-exact white silhouette hit-flash directly on struck enemy (ZERO flat oval!)
         if (enemyImpactHit && eng.hitFlashTimer > 0f && !SpringValue.reducedMotion) {
             float fa = Math.min(0.72f, eng.hitFlashTimer / 0.12f * 0.72f);
@@ -529,10 +535,17 @@ public final class BattleUI {
             g2.fillRect(lx - 86, ly - 86, 172, 172);
             g2.setPaint(oldP);
         }
-        g2.drawImage(bramFrame, bramX, bramY, 192, 192, null);
+        // Exact 4x integer scale (256x256) matching enemy bosses eye-to-eye + active turn ivory-gold sticker rim!
+        int bDrawX = bramX - 32;
+        int bDrawY = (floorY + 14) - (render.ChibiPixelCraft.FOOT_Y + 1) * 4;
+        Color bramRim = (eng.phase == CombatEngine.Phase.PLAYER_MENU || eng.phase == CombatEngine.Phase.SPEAK_CHOICE)
+            ? new Color(245, 236, 214, 225)
+            : (eng.playerEnduring ? new Color(152, 206, 244, 215) : new Color(238, 226, 204, 150));
+        BufferedImage bramDrawFrame = atlas.withStickerRim(bramFrame, bramRim);
+        g2.drawImage(bramDrawFrame, bDrawX, bDrawY, 256, 256, null);
         if (bramImpactHit && eng.hitFlashTimer > 0f && !SpringValue.reducedMotion && !eng.playerEnduring) {
             float fa = Math.min(0.68f, eng.hitFlashTimer / 0.12f * 0.68f);
-            drawPixelFlash(g2, bramFrame, bramX, bramY, 192, 192, new Color(255, 218, 204), fa);
+            drawPixelFlash(g2, bramFrame, bDrawX, bDrawY, 256, 256, new Color(255, 218, 204), fa);
         }
 
         // Optional Manual Guard Brace timing prompt directly above Bram right before impact!
