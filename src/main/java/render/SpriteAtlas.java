@@ -194,6 +194,8 @@ public final class SpriteAtlas {
         BufferedImage[] walkDown  = sliceHorizontal(c + "bram_walk_down.png",   96, 96);
         BufferedImage[] walkUp    = sliceHorizontal(c + "bram_walk_up.png",     96, 96);
         BufferedImage[] walkSide  = sliceHorizontal(c + "bram_walk_side.png",   96, 96);
+        BufferedImage[] idleDown  = sliceHorizontal(c + "bram_idle_down.png",   96, 96);
+        BufferedImage[] idleSide  = sliceHorizontal(c + "bram_idle_side.png",   96, 96);
         BufferedImage[] cbtIdle   = sliceHorizontal(c + "bram_combat_idle.png", 96, 96);
         BufferedImage[] slash4    = sliceHorizontal(c + "bram_slash.png",       96, 96);
         BufferedImage[] open4     = sliceHorizontal(c + "bram_open.png",        96, 96);
@@ -203,20 +205,20 @@ public final class SpriteAtlas {
         BufferedImage[] crush4    = sliceHorizontal(c + "bram_crush.png",       96, 96);
         BufferedImage[] voc4      = sliceHorizontal(c + "bram_vocations.png",   96, 96);
 
-        // Silky 8-frame anatomical overworld walk cycles (ZERO blink-while-walking!) + smooth 16-frame breathing/blink idles!
-        playerWalkDown  = ChibiPixelCraft.animateWalk(walkDown[0]);
-        playerWalkUp    = ChibiPixelCraft.animateWalk(walkUp[0]);
-        playerWalkRight = ChibiPixelCraft.animateWalk(walkSide[0]);
+        // REAL hand-drawn 4-way walk strips expanded into silky 8-frame rhythmic gaits (ZERO leg-stretching / ZERO walk-blinking!)
+        playerWalkDown  = ChibiPixelCraft.smoothRealWalk(walkDown);
+        playerWalkUp    = ChibiPixelCraft.smoothRealWalk(walkUp);
+        playerWalkRight = ChibiPixelCraft.smoothRealWalk(walkSide);
         playerWalkLeft  = flipAll(playerWalkRight);
 
-        BufferedImage downBlink = walkDown.length >= 2 ? walkDown[1] : walkDown[0];
-        playerIdleDown  = ChibiPixelCraft.buildNaturalIdle(walkDown[0], downBlink);
-        playerIdleUp    = ChibiPixelCraft.buildNaturalIdle(walkUp[0], walkUp[0]);
-        playerIdleRight = ChibiPixelCraft.smoothIdleCycle(cbtIdle);
+        // Calm relaxed overworld standing idles (distinct from drawn-sword battle stance!)
+        playerIdleDown  = ChibiPixelCraft.expandBlinkCycle(idleDown);
+        playerIdleUp    = ChibiPixelCraft.buildNaturalIdle(walkUp[1 % walkUp.length], walkUp[1 % walkUp.length]);
+        playerIdleRight = ChibiPixelCraft.expandBlinkCycle(idleSide);
         playerIdleLeft  = flipAll(playerIdleRight);
 
-        // Full Smooth Frame-by-Frame Combat Suite (with action-synced anime facial expressions!)
-        battleIdle   = playerIdleRight;
+        // Full Real Drawn Combat Suite (sword-ready combat idle + real 4-frame drawn slash!)
+        battleIdle   = ChibiPixelCraft.smoothIdleCycle(cbtIdle);
         battleRun    = playerWalkRight;
         battleSlice  = ChibiPixelCraft.punchyAttackCycle(slash4);
         battlePierce = ChibiPixelCraft.punchyAttackCycle(slash4);
@@ -781,6 +783,10 @@ public final class SpriteAtlas {
     }
 
     private AnimSet buildChibiBossStrip(String prefix) {
+        return buildChibiBossStrip(prefix, null);
+    }
+
+    private AnimSet buildChibiBossStrip(String prefix, String realWalkPath) {
         BufferedImage[] idle4   = sliceHorizontal(prefix + "_idle.png",   96, 96);
         BufferedImage[] atk4    = sliceHorizontal(prefix + "_attack.png", 96, 96);
         BufferedImage[] calmed2 = sliceHorizontal(prefix + "_calmed.png", 96, 96);
@@ -788,9 +794,12 @@ public final class SpriteAtlas {
         BufferedImage[] death1  = sliceHorizontal(prefix + "_death.png",  96, 96);
         BufferedImage[] hit4    = new BufferedImage[]{ hit1[0], hit1[0], idle4[0], idle4[0] };
         BufferedImage[] death4  = new BufferedImage[]{ hit1[0], death1[0], death1[0], death1[0] };
+        BufferedImage[] walk8   = (realWalkPath != null)
+            ? ChibiPixelCraft.smoothRealWalk(sliceHorizontal(realWalkPath, 96, 96))
+            : ChibiPixelCraft.animateWalk(idle4[0]);
         return new AnimSet(
             ChibiPixelCraft.smoothIdleCycle(idle4),
-            ChibiPixelCraft.animateWalk(idle4[0]),
+            walk8,
             ChibiPixelCraft.punchyAttackCycle(atk4),
             hit4,
             death4,
@@ -800,10 +809,17 @@ public final class SpriteAtlas {
     }
 
     private AnimSet buildChibiNpcStrip(String idleStripPath) {
+        return buildChibiNpcStrip(idleStripPath, null);
+    }
+
+    private AnimSet buildChibiNpcStrip(String idleStripPath, String realWalkPath) {
         BufferedImage[] pair = sliceHorizontal(idleStripPath, 96, 96);
+        BufferedImage[] walk8 = (realWalkPath != null)
+            ? ChibiPixelCraft.smoothRealWalk(sliceHorizontal(realWalkPath, 96, 96))
+            : ChibiPixelCraft.animateWalk(pair[0]);
         return new AnimSet(
             ChibiPixelCraft.expandBlinkCycle(pair),
-            ChibiPixelCraft.animateWalk(pair[0]),
+            walk8,
             null, null, null, null, true
         );
     }
@@ -811,28 +827,28 @@ public final class SpriteAtlas {
     private void loadActorAnimations() {
         String c = "resources/sprites/chibi/";
 
-        // High-Craft 96x96 Frame-by-Frame TFT-Style Japanese Chibi Story Cast & All 4 Bosses!
+        // High-Craft 96x96 Soren-Style Anime-Chibi Story Cast & All 4 Bosses (with REAL drawn 4F attacks!)
         actors.put("soren",      buildChibiBossStrip(c + "soren"));
         actors.put("rogue",      buildChibiBossStrip(c + "voss"));
         actors.put("marta",      buildChibiBossStrip(c + "marta"));
         actors.put("knight",     buildChibiBossStrip(c + "dain"));
         actors.put("tavern_a",   buildChibiNpcStrip(c + "hana_idle.png"));
-        actors.put("peasant",    buildChibiNpcStrip(c + "nora_idle.png"));
-        actors.put("villager_m", buildChibiNpcStrip(c + "aldric_idle.png"));
-        actors.put("tavern_b",   buildChibiNpcStrip(c + "henrik_idle.png"));
+        actors.put("peasant",    buildChibiNpcStrip(c + "nora_idle.png",    c + "nora_walk.png"));
+        actors.put("villager_m", buildChibiNpcStrip(c + "aldric_idle.png",  c + "aldric_walk.png"));
+        actors.put("tavern_b",   buildChibiNpcStrip(c + "henrik_idle.png",  c + "henrik_walk.png"));
 
-        // 7 Unique Biome-Matched Townspeople Variants (zero clones; Veyr villagers dressed for blizzard!)
-        actors.put("edith",      buildChibiNpcStrip(c + "edith_idle.png"));
-        actors.put("tomasz",     buildChibiNpcStrip(c + "tomasz_idle.png"));
+        // 7 Unique Hand-Drawn Townspeople (ZERO clones; strolling townsfolk use REAL 4-frame side-profile walk cycles!)
+        actors.put("edith",      buildChibiNpcStrip(c + "edith_idle.png",   c + "edith_walk.png"));
+        actors.put("tomasz",     buildChibiNpcStrip(c + "tomasz_idle.png",  c + "tomasz_walk.png"));
         actors.put("courier",    buildChibiNpcStrip(c + "courier_idle.png"));
         actors.put("rowan",      buildChibiNpcStrip(c + "rowan_idle.png"));
-        actors.put("garrick",    buildChibiNpcStrip(c + "garrick_idle.png"));
+        actors.put("garrick",    buildChibiNpcStrip(c + "garrick_idle.png", c + "garrick_walk.png"));
         actors.put("willem",     buildChibiNpcStrip(c + "willem_idle.png"));
-        actors.put("orin",       buildChibiNpcStrip(c + "orin_idle.png"));
+        actors.put("orin",       buildChibiNpcStrip(c + "orin_idle.png",    c + "orin_walk.png"));
 
-        // 6 Redesigned Grounded Medieval-Winter TFT-Chibi Regional Encounters (ZERO green orcs / cartoon skeletons!)
+        // 6 Brand-New Unique Medieval-Winter Regional Foes (Hostile + Calmed, ZERO boss clones or green orcs!)
         AnimSet mireScav  = buildChibiBossStrip(c + "mire_scavenger");
-        AnimSet rationLk  = buildChibiBossStrip(c + "ration_lookout");
+        AnimSet rationLk  = buildChibiBossStrip(c + "ration_lookout", c + "ration_lookout_walk.png");
         AnimSet gorgePrw  = buildChibiBossStrip(c + "gorge_prowler");
         AnimSet snowMar   = buildChibiBossStrip(c + "snow_marauder");
         AnimSet kaltDes   = buildChibiBossStrip(c + "kalt_deserter");

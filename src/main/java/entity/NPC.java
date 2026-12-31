@@ -28,6 +28,7 @@ public final class NPC extends Entity {
     public final int homeRow;
     public final int wanderRadius;
     public final float animSeed;
+    public boolean facingLeft = false;
     public float walkAnimTime = 0f;
 
     private final float maxSpeed;
@@ -58,8 +59,9 @@ public final class NPC extends Entity {
         this.wanderRadius = defaultWanderRadius(id, triggersCombat);
         this.rng = new Random(id.hashCode() * 31L + col * 17L + row * 13L);
         this.animSeed = rng.nextFloat() * 5.0f;
-        this.maxSpeed = triggersCombat ? 36f : (38f + rng.nextFloat() * 6f);
-        this.pauseTimer = 0.9f + rng.nextFloat() * 2.4f;
+        // Exact 60.0 px/s cruise (= 1.000 px/frame at 60 FPS -> ZERO 3:2 integer-pixel judder!)
+        this.maxSpeed = 60.0f;
+        this.pauseTimer = 1.0f + rng.nextFloat() * 2.4f;
         this.lookTimer = 1.4f + rng.nextFloat() * 2.2f;
     }
 
@@ -87,6 +89,7 @@ public final class NPC extends Entity {
         int dy = py - this.worldY;
         if (Math.abs(dx) >= Math.abs(dy)) {
             this.direction = (dx < 0) ? Direction.LEFT : Direction.RIGHT;
+            this.facingLeft = (dx < 0);
         } else {
             this.direction = (dy < 0) ? Direction.UP : Direction.DOWN;
         }
@@ -136,13 +139,13 @@ public final class NPC extends Entity {
 
             // Smooth ease-in acceleration & ease-out braking (only brake on final tile of a multi-tile stroll!)
             float desiredSpeed = maxSpeed;
-            if (stepsRemaining <= 1 && dist < 16f) {
-                desiredSpeed = Math.max(11f, maxSpeed * (dist / 16f));
+            if (stepsRemaining <= 1 && dist < 14f) {
+                desiredSpeed = Math.max(15f, maxSpeed * (dist / 14f));
             }
             if (currentSpeed < desiredSpeed) {
-                currentSpeed = Math.min(desiredSpeed, currentSpeed + 135f * clampedDt);
+                currentSpeed = Math.min(desiredSpeed, currentSpeed + 220f * clampedDt);
             } else {
-                currentSpeed = Math.max(desiredSpeed, currentSpeed - 175f * clampedDt);
+                currentSpeed = Math.max(desiredSpeed, currentSpeed - 240f * clampedDt);
             }
 
             float step = currentSpeed * clampedDt;
@@ -151,7 +154,7 @@ public final class NPC extends Entity {
                 fy = targetY;
                 worldX = targetX;
                 worldY = targetY;
-                walkPhase += dist / 6.8f;
+                walkPhase += dist / 10.5f;
                 walkAnimTime += clampedDt;
                 stepsRemaining--;
 
@@ -162,8 +165,8 @@ public final class NPC extends Entity {
                 moving = false;
                 currentSpeed = 0f;
                 stepsRemaining = 0;
-                pauseTimer = (triggersCombat ? 2.1f : 2.5f) + rng.nextFloat() * 2.8f;
-                lookTimer = 0.9f + rng.nextFloat() * 1.4f;
+                pauseTimer = (triggersCombat ? 2.4f : 2.8f) + rng.nextFloat() * 3.0f;
+                lookTimer = 1.2f + rng.nextFloat() * 1.6f;
             } else {
                 float nx = dx / dist;
                 float ny = dy / dist;
@@ -171,7 +174,7 @@ public final class NPC extends Entity {
                 fy += ny * step;
                 worldX = Math.round(fx);
                 worldY = Math.round(fy);
-                walkPhase += step / 6.8f; // Distance-locked stride cadence (ZERO ice-skating!)
+                walkPhase += step / 10.5f; // Relaxed human gait cadence locked to ground distance!
                 walkAnimTime += clampedDt;
             }
             return;
@@ -217,11 +220,11 @@ public final class NPC extends Entity {
             if (Math.abs(nc - homeCol) + Math.abs(nr - homeRow) > wanderRadius) continue;
             if (!canStepTo(nc, nr, map, player, tileSize)) continue;
 
-            int score = rng.nextInt(30);
-            if (preferForward && dc == lastDirCol && dr == lastDirRow) score += 45;
-            if (dc == -lastDirCol && dr == -lastDirRow) score -= 28; // avoid robotic ping-pong!
-            // Prefer gentle horizontal strolls so side-facing anime profiles read clearly
-            if (dc != 0) score += 10;
+            int score = rng.nextInt(24);
+            if (preferForward && dc == lastDirCol && dr == lastDirRow) score += 52;
+            if (dc == -lastDirCol && dr == -lastDirRow) score -= 34; // avoid robotic ping-pong!
+            // Prefer scenic horizontal strolling lanes so real hand-drawn side-profile walk cycles shine!
+            if (dc != 0) score += 34;
             if (score > bestScore) {
                 bestScore = score;
                 bestIdx = i;
@@ -233,8 +236,8 @@ public final class NPC extends Entity {
         targetY = (curRow + dr) * tileSize;
         lastDirCol = dc;
         lastDirRow = dr;
-        if (dc < 0) direction = Direction.LEFT;
-        else if (dc > 0) direction = Direction.RIGHT;
+        if (dc < 0) { direction = Direction.LEFT; facingLeft = true; }
+        else if (dc > 0) { direction = Direction.RIGHT; facingLeft = false; }
         else if (dr < 0) direction = Direction.UP;
         else direction = Direction.DOWN;
         moving = true;

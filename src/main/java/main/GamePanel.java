@@ -481,7 +481,8 @@ public final class GamePanel extends JPanel implements Runnable {
             if (movedDist > 0.05f) {
                 player.moving = true;
                 int prevBeat = ((int) player.walkPhase) & 7;
-                player.walkPhase += movedDist / 7.4f;
+                // Natural JRPG stride cadence: 1 full 2-step cycle every ~92px (~1.9 tiles)
+                player.walkPhase += movedDist / 11.5f;
                 int curBeat = ((int) player.walkPhase) & 7;
                 // Sync footstep audio right to boot-plant contact frames (0 and 4)!
                 if (curBeat != prevBeat && (curBeat == 0 || curBeat == 4) && stepSfxTimer <= 0f) {

@@ -571,19 +571,20 @@ public final class HD2DRenderer {
                 int nx = Math.round(npc.fx) - fCamX;
                 int ny = Math.round(npc.fy) - fCamY;
                 SpriteAtlas.AnimSet set = atlas.actors.getOrDefault(npc.spriteKey, atlas.actors.get("peasant"));
-                boolean faceLeft = (npc.direction == entity.Direction.LEFT);
+                boolean faceLeft = (npc.direction == entity.Direction.LEFT)
+                    || ((npc.direction == entity.Direction.UP || npc.direction == entity.Direction.DOWN) && npc.facingLeft);
                 BufferedImage[] seq = npc.moving
                     ? (faceLeft ? set.runLeft : set.runRight)
                     : (faceLeft ? set.idleLeft : set.idleRight);
                 int fIdx = npc.moving
                     ? Math.floorMod((int) npc.walkPhase, seq.length)
                     : Math.floorMod((int) ((timeSec + npc.animSeed) * 6.0f), seq.length);
-                // Subtle shadow breath during passing step lift (fIdx 2 & 6) + crisp footstep dust on push-off!
-                boolean lifted = npc.moving && (fIdx == 2 || fIdx == 6);
+                // Subtle shadow breath during passing step lift (fIdx 3 & 7) + crisp footstep dust on push-off!
+                boolean lifted = npc.moving && (fIdx == 3 || fIdx == 7);
                 drawShadow(g2, nx + (lifted ? 9 : 7), ny + 35, lifted ? 30 : 34, lifted ? 9 : 11);
                 if (npc.moving && (fIdx == 1 || fIdx == 5)) {
                     g2.setColor(map.id.alpine ? new Color(214, 226, 238, 118) : new Color(184, 166, 134, 102));
-                    int stepSide = (npc.direction == entity.Direction.LEFT) ? 31 : 11;
+                    int stepSide = faceLeft ? 31 : 11;
                     g2.fillRect(nx + stepSide, ny + 38, 3, 2);
                 }
                 BufferedImage frame = seq[fIdx];
@@ -601,22 +602,33 @@ public final class HD2DRenderer {
                     int tw = g2.getFontMetrics().stringWidth(nLabel);
                     int lx = nx + (tile - tw) / 2;
                     int tagY = (frame.getWidth() <= 32) ? (ny - 22) : (ny - 34);
+                    boolean thai = story.Loc.isThai();
+                    int boxY = tagY - (thai ? 19 : 14);
+                    int boxH = thai ? 25 : 19;
                     g2.setColor(new Color(14, 12, 11, 188));
-                    g2.fillRect(lx - 6, tagY - 14, tw + 12, 19);
+                    g2.fillRect(lx - 6, boxY, tw + 12, boxH);
                     g2.setColor(npc.triggersCombat ? Theme.GOLD : Theme.IVORY);
                     g2.drawString(nLabel, lx, tagY);
                 }
             }));
         }
 
-        // Player (Bram — exact 1:1 native 96x96 Soren-style chibi + distance-locked 8-frame walk & footstep shadow!)
+        // Player (Bram — exact 1:1 native 96x96 Soren-style chibi + subtle ground light UNDER boots so sprites never wash out!)
         if (drawPlayerAndTags && player != null) {
             final int sortY = player.worldY + tile - 4;
             renderQueue.add(new DrawableItem(sortY, () -> {
                 int px = Math.round(player.fx) - fCamX;
                 int py = Math.round(player.fy) - fCamY;
+                if (map.fogDensity > 0.25f || map.interior) {
+                    BufferedImage footHalo = (map.id == MapId.VEYR_KEEP || map.id == MapId.SLUICE_BRIDGE || coldness >= 0.55f)
+                        ? coldLanternGlow : lanternGlow;
+                    Composite oldH = g2.getComposite();
+                    g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, map.id == MapId.VEYR_KEEP ? 0.36f : 0.52f));
+                    g2.drawImage(footHalo, px + tile / 2 - 86, py + tile / 2 - 86, 172, 172, null);
+                    g2.setComposite(oldH);
+                }
                 int pBeat = Math.floorMod((int) player.walkPhase, 8);
-                boolean lifted = player.moving && (pBeat == 2 || pBeat == 6);
+                boolean lifted = player.moving && (pBeat == 3 || pBeat == 7);
                 drawShadow(g2, px + (lifted ? 9 : 7), py + 35, lifted ? 30 : 34, lifted ? 9 : 11);
                 if (player.moving && (pBeat == 1 || pBeat == 5)) {
                     g2.setColor(map.id.alpine ? new Color(214, 226, 238, 124) : new Color(184, 166, 134, 108));
@@ -695,11 +707,7 @@ public final class HD2DRenderer {
                 g2.fillRect(Math.round(mx), Math.round(my), 2, 2);
             }
         }
-        if (drawPlayerAndTags && player != null && (map.fogDensity > 0.25f || map.interior)) {
-            int px = player.worldX - camX + tile / 2;
-            int py = player.worldY - camY + tile / 2;
-            g2.drawImage(glowImg, px - 108, py - 108, 216, 216, null);
-        }
+        // (Subtle player floor light now renders beneath Bram's boots in Pass 3 so his crisp pixel colors never wash out!)
 
         // Distinct Veyr Alpine Zone Visual Silhouettes (so every winter zone reads immediately distinct!)
         if (map.id == MapId.VEYR_GRANARY) {

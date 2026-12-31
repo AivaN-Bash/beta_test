@@ -100,13 +100,41 @@ public final class ChibiPixelCraft {
         };
     }
 
-    /** Smooth 8-frame combat strike curve: anticipation -> windup -> mid-cut -> lunge peak -> impact hold -> follow -> recover. */
+    /**
+     * Expands a REAL hand-drawn 4-frame walk strip [strideL, passA, strideR, passB] into an
+     * ultra-silky 8-frame walk cycle with natural weight beats (Contact -> Down-Weight -> Passing -> Apex Lift).
+     * Uses real drawn swinging arms & crossing boots — ZERO artificial leg-stretching!
+     */
+    public static BufferedImage[] smoothRealWalk(BufferedImage[] f4) {
+        if (f4 == null || f4.length == 0) return new BufferedImage[]{ fallback() };
+        if (f4.length < 4) return animateWalk(f4[0]);
+        BufferedImage sL = f4[0], pA = f4[1], sR = f4[2], pB = f4[3];
+        BufferedImage sLDown = deformUpperSmooth(sL, 0f, 1.0f);
+        BufferedImage pALift = shiftVerticalClamped(pA, -1);
+        BufferedImage sRDown = deformUpperSmooth(sR, 0f, 1.0f);
+        BufferedImage pBLift = shiftVerticalClamped(pB, -1);
+        return new BufferedImage[]{ sL, sLDown, pA, pALift, sR, sRDown, pB, pBLift };
+    }
+
+    private static BufferedImage shiftVerticalClamped(BufferedImage src, int dy) {
+        int w = src.getWidth(), h = src.getHeight();
+        BufferedImage dst = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++) {
+            int ny = y + dy;
+            if (ny < 0 || ny >= h) continue;
+            for (int x = 0; x < w; x++) {
+                int argb = src.getRGB(x, y);
+                if (((argb >>> 24) & 0xFF) > 16) dst.setRGB(x, ny, argb);
+            }
+        }
+        return dst;
+    }
+
+    /** Smooth 8-frame combat strike curve preserving real hand-drawn anticipation -> mid-swing -> impact -> follow-through! */
     public static BufferedImage[] punchyAttackCycle(BufferedImage[] f4) {
         if (f4 == null || f4.length == 0) return new BufferedImage[]{ fallback() };
         if (f4.length < 4) return f4;
-        BufferedImage windDeep = deformUpperSmooth(f4[0], -1.5f, 0.6f);
-        BufferedImage peakPush = deformUpperSmooth(f4[2], 1.5f, 0f);
-        return new BufferedImage[]{ windDeep, f4[0], f4[1], peakPush, f4[2], f4[2], f4[3], f4[3] };
+        return new BufferedImage[]{ f4[0], f4[0], f4[1], f4[1], f4[2], f4[2], f4[3], f4[3] };
     }
 
     /** 4-frame subtle breathing idle for compact previews (boots 100% locked to footY). */
