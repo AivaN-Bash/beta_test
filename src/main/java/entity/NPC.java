@@ -81,6 +81,7 @@ public final class NPC extends Entity {
         this.stepsRemaining = 0;
         this.targetX = this.worldX;
         this.targetY = this.worldY;
+        this.talkBounce = 1.0f;
         faceToward(px, py);
     }
 
@@ -102,6 +103,14 @@ public final class NPC extends Entity {
             return;
         }
         float clampedDt = Math.min(0.05f, Math.max(0f, dt));
+        // Continuous 60 FPS kinematic blending (turn-flip, idle<->walk blend, greeting bounce!)
+        float targetFacing = facingLeft ? -1f : 1f;
+        if (facingScaleX < targetFacing) facingScaleX = Math.min(targetFacing, facingScaleX + 22.0f * clampedDt);
+        else if (facingScaleX > targetFacing) facingScaleX = Math.max(targetFacing, facingScaleX - 22.0f * clampedDt);
+        float targetBlend = moving ? Math.min(1f, currentSpeed / Math.max(1f, maxSpeed)) : 0f;
+        if (moveBlend < targetBlend) moveBlend = Math.min(targetBlend, moveBlend + 6.5f * clampedDt);
+        else if (moveBlend > targetBlend) moveBlend = Math.max(targetBlend, moveBlend - 6.0f * clampedDt);
+        if (talkBounce > 0f) talkBounce = Math.max(0f, talkBounce - 3.6f * clampedDt);
 
         // Stationary narrative anchors still gently turn to acknowledge Bram nearby!
         if (wanderRadius <= 0) {
@@ -155,6 +164,7 @@ public final class NPC extends Entity {
                 worldX = targetX;
                 worldY = targetY;
                 walkPhase += dist / 10.5f;
+                walkRad += dist * 0.135f;
                 walkAnimTime += clampedDt;
                 stepsRemaining--;
 
@@ -175,6 +185,7 @@ public final class NPC extends Entity {
                 worldX = Math.round(fx);
                 worldY = Math.round(fy);
                 walkPhase += step / 10.5f; // Relaxed human gait cadence locked to ground distance!
+                walkRad += step * 0.135f;
                 walkAnimTime += clampedDt;
             }
             return;
@@ -194,7 +205,9 @@ public final class NPC extends Entity {
         if (lookTimer <= 0f) {
             lookTimer = 1.6f + rng.nextFloat() * 2.4f;
             int g = rng.nextInt(4);
-            this.direction = (g == 0) ? Direction.LEFT : (g == 1 ? Direction.RIGHT : Direction.DOWN);
+            if (g == 0) { this.direction = Direction.LEFT; this.facingLeft = true; }
+            else if (g == 1) { this.direction = Direction.RIGHT; this.facingLeft = false; }
+            else { this.direction = Direction.DOWN; }
         }
 
         pauseTimer -= clampedDt;

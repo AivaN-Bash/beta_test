@@ -28,6 +28,8 @@ public final class SpriteAtlas {
     // Player 2D Battle Action Animations (Right & Left pre-cached)
     public BufferedImage[] battleIdle, battleRun, battleSlice, battlePierce, battleCrush, battleCast, battleGuard, battleHit, battleDeath;
     public BufferedImage[] battleIdleL, battleRunL, battleSliceL, battlePierceL, battleCrushL, battleCastL, battleGuardL, battleHitL, battleDeathL;
+    // Boot-cached 60 FPS articulated rigs for Bram (Down, Up, Side, Combat!)
+    public ChibiRig60 bramRigDown, bramRigUp, bramRigSide, bramRigCombat;
     // Class Select Showcase Previews (0=Lockwright, 1=Driftblade, 2=Lantern Keeper) with ivory sticker rim!
     public BufferedImage[][] bramClassPreview = new BufferedImage[3][];
     public BufferedImage bramWarmSmile, bramSternFace;
@@ -40,6 +42,8 @@ public final class SpriteAtlas {
         public final BufferedImage[] attackRight, attackLeft, hitRight, hitLeft, deathRight, deathLeft;
         public final BufferedImage[] softenedRight; // Physical lowered-guard / slumped-shoulders posture for Mercy breakthroughs!
         public final BufferedImage[] idleCalmedRight; // Explicit Ticket-04 IDLE_CALMED state alias (locked to idleFootY!)
+        public final ChibiRig60 rig;        // Boot-cached 60 FPS articulated puppet rig (Hostile/Standard)
+        public final ChibiRig60 calmedRig;  // Boot-cached 60 FPS articulated puppet rig (Calmed/Relieved)
         public final boolean bodyA;
         public final boolean hasDedicatedDeath;
         // Cached exact pixel anchor per animation state so feet NEVER jump, stretch, or shrink across 32x32 / 48x32 / 64x64 / 96x80 sheets!
@@ -70,6 +74,11 @@ public final class SpriteAtlas {
             this.deathRight = deathR != null ? deathR : idleR;
             this.deathLeft = flipAll(this.deathRight);
             this.bodyA = bodyA;
+            BufferedImage idleBlink = (idleR != null && idleR.length >= 14) ? idleR[13] : (idleR != null && idleR.length > 1 ? idleR[1] : null);
+            BufferedImage calmedBlink = (this.softenedRight != null && this.softenedRight.length >= 14) ? this.softenedRight[13] : null;
+            this.rig = (bodyA && idleR != null && idleR.length > 0) ? ChibiRig60.build(idleR[0], idleBlink) : null;
+            this.calmedRig = (bodyA && this.softenedRight != null && this.softenedRight.length > 0)
+                ? ChibiRig60.build(this.softenedRight[0], calmedBlink) : this.rig;
             int[] ib = measureOpaqueBounds(idleR[0]);
             int[] rb = measureOpaqueBounds(this.runRight[0]);
             int[] db = measureOpaqueBounds(this.deathRight[0]);
@@ -216,6 +225,12 @@ public final class SpriteAtlas {
         playerIdleUp    = ChibiPixelCraft.buildNaturalIdle(walkUp[1 % walkUp.length], walkUp[1 % walkUp.length]);
         playerIdleRight = ChibiPixelCraft.expandBlinkCycle(idleSide);
         playerIdleLeft  = flipAll(playerIdleRight);
+
+        // Boot-cached 60 FPS articulated rigs for Bram (zero per-frame allocation!)
+        bramRigDown   = ChibiRig60.build(idleDown[0], idleDown.length > 1 ? idleDown[1] : idleDown[0]);
+        bramRigUp     = ChibiRig60.build(walkUp[1 % walkUp.length], walkUp[1 % walkUp.length]);
+        bramRigSide   = ChibiRig60.build(idleSide[0], idleSide.length > 1 ? idleSide[1] : idleSide[0]);
+        bramRigCombat = ChibiRig60.build(cbtIdle[0], cbtIdle.length >= 4 ? cbtIdle[3] : cbtIdle[0]);
 
         // Full Real Drawn Combat Suite (sword-ready combat idle + real 4-frame drawn slash!)
         battleIdle   = ChibiPixelCraft.smoothIdleCycle(cbtIdle);
@@ -827,28 +842,28 @@ public final class SpriteAtlas {
     private void loadActorAnimations() {
         String c = "resources/sprites/chibi/";
 
-        // High-Craft 96x96 Soren-Style Anime-Chibi Story Cast & All 4 Bosses (with REAL drawn 4F attacks!)
+        // High-Craft 96x96 Soren-Style Anime-Chibi Story Cast & All 4 Bosses (with REAL 4F attacks + 60 FPS rigs!)
         actors.put("soren",      buildChibiBossStrip(c + "soren"));
         actors.put("rogue",      buildChibiBossStrip(c + "voss"));
         actors.put("marta",      buildChibiBossStrip(c + "marta"));
         actors.put("knight",     buildChibiBossStrip(c + "dain"));
         actors.put("tavern_a",   buildChibiNpcStrip(c + "hana_idle.png"));
-        actors.put("peasant",    buildChibiNpcStrip(c + "nora_idle.png",    c + "nora_walk.png"));
-        actors.put("villager_m", buildChibiNpcStrip(c + "aldric_idle.png",  c + "aldric_walk.png"));
-        actors.put("tavern_b",   buildChibiNpcStrip(c + "henrik_idle.png",  c + "henrik_walk.png"));
+        actors.put("peasant",    buildChibiNpcStrip(c + "nora_idle.png"));
+        actors.put("villager_m", buildChibiNpcStrip(c + "aldric_idle.png"));
+        actors.put("tavern_b",   buildChibiNpcStrip(c + "henrik_idle.png"));
 
-        // 7 Unique Hand-Drawn Townspeople (ZERO clones; strolling townsfolk use REAL 4-frame side-profile walk cycles!)
-        actors.put("edith",      buildChibiNpcStrip(c + "edith_idle.png",   c + "edith_walk.png"));
-        actors.put("tomasz",     buildChibiNpcStrip(c + "tomasz_idle.png",  c + "tomasz_walk.png"));
+        // 7 Unique Hand-Drawn Townspeople (ZERO clones; animated continuously at 60 FPS via ChibiRig60 — ZERO style morphing!)
+        actors.put("edith",      buildChibiNpcStrip(c + "edith_idle.png"));
+        actors.put("tomasz",     buildChibiNpcStrip(c + "tomasz_idle.png"));
         actors.put("courier",    buildChibiNpcStrip(c + "courier_idle.png"));
         actors.put("rowan",      buildChibiNpcStrip(c + "rowan_idle.png"));
-        actors.put("garrick",    buildChibiNpcStrip(c + "garrick_idle.png", c + "garrick_walk.png"));
+        actors.put("garrick",    buildChibiNpcStrip(c + "garrick_idle.png"));
         actors.put("willem",     buildChibiNpcStrip(c + "willem_idle.png"));
-        actors.put("orin",       buildChibiNpcStrip(c + "orin_idle.png",    c + "orin_walk.png"));
+        actors.put("orin",       buildChibiNpcStrip(c + "orin_idle.png"));
 
         // 6 Brand-New Unique Medieval-Winter Regional Foes (Hostile + Calmed, ZERO boss clones or green orcs!)
         AnimSet mireScav  = buildChibiBossStrip(c + "mire_scavenger");
-        AnimSet rationLk  = buildChibiBossStrip(c + "ration_lookout", c + "ration_lookout_walk.png");
+        AnimSet rationLk  = buildChibiBossStrip(c + "ration_lookout");
         AnimSet gorgePrw  = buildChibiBossStrip(c + "gorge_prowler");
         AnimSet snowMar   = buildChibiBossStrip(c + "snow_marauder");
         AnimSet kaltDes   = buildChibiBossStrip(c + "kalt_deserter");

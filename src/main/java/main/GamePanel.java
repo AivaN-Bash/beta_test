@@ -483,6 +483,7 @@ public final class GamePanel extends JPanel implements Runnable {
                 int prevBeat = ((int) player.walkPhase) & 7;
                 // Natural JRPG stride cadence: 1 full 2-step cycle every ~92px (~1.9 tiles)
                 player.walkPhase += movedDist / 11.5f;
+                player.walkRad += movedDist * 0.145f;
                 int curBeat = ((int) player.walkPhase) & 7;
                 // Sync footstep audio right to boot-plant contact frames (0 and 4)!
                 if (curBeat != prevBeat && (curBeat == 0 || curBeat == 4) && stepSfxTimer <= 0f) {
@@ -491,6 +492,14 @@ public final class GamePanel extends JPanel implements Runnable {
                 }
             }
         }
+        // Continuous 60 FPS kinematic blending for Bram (smooth Idle<->Walk ramp & smooth Left<->Right turn-flip!)
+        float pDt = Math.min(0.05f, Math.max(0f, dt));
+        float pTargetBlend = player.moving ? 1f : 0f;
+        if (player.moveBlend < pTargetBlend) player.moveBlend = Math.min(pTargetBlend, player.moveBlend + 8.5f * pDt);
+        else if (player.moveBlend > pTargetBlend) player.moveBlend = Math.max(pTargetBlend, player.moveBlend - 8.0f * pDt);
+        float pTargetFace = (player.direction == Direction.LEFT) ? -1f : 1f;
+        if (player.facingScaleX < pTargetFace) player.facingScaleX = Math.min(pTargetFace, player.facingScaleX + 24.0f * pDt);
+        else if (player.facingScaleX > pTargetFace) player.facingScaleX = Math.max(pTargetFace, player.facingScaleX - 24.0f * pDt);
         if (stepSfxTimer > 0f) stepSfxTimer = Math.max(0f, stepSfxTimer - dt);
 
         // Living world: townsfolk gently stroll work zones & regional foes patrol choke points!
